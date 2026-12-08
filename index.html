@@ -80,6 +80,23 @@ footer{text-align:center;font-size:12px;color:var(--suave);padding:18px;border-t
   <section id="telaAmbiente" class="oculto">
     <p><button class="sec" onclick="mostrar('telaAmbientes')">← Meus ambientes</button></p>
     <div class="card"><h2 id="ambTitulo"></h2><p class="suave" id="ambDesc"></p><ul class="lista" id="ambLista"></ul></div>
+    <div class="card oculto" id="equipeCard">
+      <h2>Equipe do Educa Army</h2>
+      <p class="suave">Inclua quem entra e encerre quem sai. Ninguém é apagado: o histórico fica guardado. Se a pessoa já tiver cadastro no MAP (mesmo e-mail ou telefone), o sistema usa a ficha que já existe.</p>
+      <div class="grade">
+        <div><label for="eqNome">Nome completo</label><input id="eqNome"></div>
+        <div><label for="eqEmail">E-mail</label><input id="eqEmail" type="email"></div>
+        <div><label for="eqTel">Telefone (com DDD)</label><input id="eqTel" inputmode="tel"></div>
+        <div><label for="eqLugar">Onde atua</label><select id="eqLugar" style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:10px;font:inherit"></select></div>
+        <div><label for="eqFuncao">Função</label><select id="eqFuncao" style="width:100%;padding:12px;border:1px solid var(--borda);border-radius:10px;font:inherit">
+          <option value="coordenacao">Coordenação</option><option value="apoio_admin">Apoio administrativo</option><option value="professor">Professor(a)</option>
+          <option value="monitor">Monitor(a)</option><option value="mediador">Mediador(a) / Facilitador(a)</option><option value="voluntario">Voluntário(a)</option></select></div>
+      </div>
+      <p><button id="bEq" onclick="incluirEquipe()">Incluir na equipe</button></p>
+      <div id="msgEq" class="msg"></div>
+      <h3 style="margin-top:14px">Quem está na equipe agora</h3>
+      <ul class="lista" id="eqLista"><li class="suave">Carregando…</li></ul>
+    </div>
     <div class="card"><p class="suave" id="ambProximo">As ferramentas deste ambiente (aulas, materiais, frequência, atividades e avaliações) aparecem aqui conforme cada projeto for ativado.</p></div>
   </section>
 
@@ -164,6 +181,8 @@ function abrirAmbiente(k) {
   $('ambTitulo').textContent = AMB[k].nome; $('ambDesc').textContent = AMB[k].desc;
   $('ambLista').innerHTML = vs.map(v => '<li><b>' + esc(v.turma ? v.turma.nome : v.unidade.nome) + '</b><br><span class="suave">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) +
     (v.turma ? ' · ' + esc(v.unidade.nome) : '') + '</span></li>').join('');
+  $('equipeCard').classList.toggle('oculto', k !== 'gestao');
+  if (k === 'gestao') telaEquipe();
   mostrar('telaAmbiente');
 }
 
@@ -195,6 +214,46 @@ async function enviarPedido() {
 }
 
 async function sair() { await sb.auth.signOut(); eu = null; vinculos = []; $('bSair').classList.add('oculto'); voltarEmail(); mostrar('telaEntrada'); }
+let EQ = { lugares: [] };
+async function telaEquipe() {
+  const n = sb.schema('nucleo');
+  const [u, t] = await Promise.all([
+    n.from('unidades').select('id, nome, slug, tipo').like('slug', 'educa%').neq('situacao', 'encerrado').order('slug'),
+    n.from('turmas').select('id, nome, unidade_id, unidade:unidades(slug)').in('situacao', ['planejada','inscricoes','andamento']).order('nome')]);
+  EQ.lugares = (u.data || []).map(x => ({ v: 'u:' + x.id, unidade: x.id, turma: null, nome: (x.tipo === 'subprojeto' ? '— ' : '') + x.nome }))
+    .concat((t.data || []).filter(x => x.unidade && x.unidade.slug.indexOf('educa') === 0).map(x => ({ v: 't:' + x.id, unidade: x.unidade_id, turma: x.id, nome: 'Turma: ' + x.nome })));
+  $('eqLugar').innerHTML = EQ.lugares.map(l => '<option value="' + l.v + '">' + esc(l.nome) + '</option>').join('');
+  listarEquipe();
+}
+async function listarEquipe() {
+  const { data, error } = await sb.schema('nucleo').from('vinculos')
+    .select('id, funcao, inicio, pessoa:pessoas(nome, codigo_map), unidade:unidades(nome, slug), turma:turmas(nome)')
+    .neq('funcao', 'aluno').neq('funcao', 'gestao_geral').eq('situacao', 'ativo').order('inicio', { ascending: false });
+  const vs = (data || []).filter(v => v.unidade && v.unidade.slug.indexOf('educa') === 0);
+  $('eqLista').innerHTML = error ? '<li class="erro">Não foi possível carregar.</li>' : (vs.length ? vs.map(v => '<li><b>' + esc(v.pessoa ? v.pessoa.nome : '') + '</b> <span class="suave">' + esc(v.pessoa ? v.pessoa.codigo_map : '') + '</span><br>' +
+    esc(NOME_FUNCAO[v.funcao] || v.funcao) + ' · ' + esc(v.turma ? v.turma.nome : v.unidade.nome) + ' <span class="suave">· desde ' + esc((v.inicio || '').split('-').reverse().join('/')) + '</span>' +
+    '<br><button class="sec" style="margin-top:6px" onclick="encerrarEquipe(\'' + v.id + '\')">Encerrar participação</button></li>').join('') : '<li class="suave">Ninguém cadastrado ainda.</li>');
+}
+async function incluirEquipe() {
+  const l = EQ.lugares.find(x => x.v === $('eqLugar').value), nome = $('eqNome').value.trim(), email = $('eqEmail').value.trim().toLowerCase();
+  if (!l || !nome || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return msg('msgEq', 'Preencha nome, e-mail válido e onde a pessoa atua.', 'erro');
+  $('bEq').disabled = true; msg('msgEq', 'Salvando…');
+  const n = sb.schema('nucleo');
+  const r = await n.rpc('encontrar_ou_criar_pessoa', { p_unidade: l.unidade, p_nome: nome, p_email: email, p_telefone: $('eqTel').value.trim() || null });
+  let erro = r.error;
+  if (!erro) { const r2 = await n.from('vinculos').insert({ pessoa_id: r.data, unidade_id: l.unidade, turma_id: l.turma, funcao: $('eqFuncao').value }); erro = r2.error; }
+  $('bEq').disabled = false;
+  if (erro) return msg('msgEq', 'Não foi possível incluir: ' + erro.message, 'erro');
+  msg('msgEq', nome + ' foi incluída(o). Ela entra no portal com o e-mail ' + email + '.', 'ok');
+  ['eqNome','eqEmail','eqTel'].forEach(id => $(id).value = ''); listarEquipe();
+}
+async function encerrarEquipe(id) {
+  const motivo = prompt('Motivo da saída (fica no histórico):');
+  if (motivo === null) return;
+  const { error } = await sb.schema('nucleo').from('vinculos').update({ situacao: 'encerrado', motivo_saida: motivo || 'Não informado' }).eq('id', id);
+  if (error) return alert('Não foi possível encerrar: ' + error.message);
+  listarEquipe();
+}
 iniciar();
 </script>
 </body>
