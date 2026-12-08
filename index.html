@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Educa Army | MAP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--roxo:#4b1d6b;--roxo2:#7b2fa3;--rosa:#d6337f;--ciano:#19a7b8;--fundo:#f6f2fa;--texto:#2b2233;--suave:#6f6478;--borda:#e4dcea}
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(120deg,var(--roxo),var(--roxo2) 60%,var(--rosa));color:#fff;padding:18px 18px 22px}
+header .lin{max-width:980px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{margin:0;font-size:22px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
+header button{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4)}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:18px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(75,29,107,.05)}
+h2{margin:0 0 6px;font-size:19px;color:var(--roxo)}h3{margin:0 0 4px;font-size:16px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input{width:100%;padding:12px;border:1px solid var(--borda);border-radius:10px;font:inherit;font-size:15px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;background:var(--roxo2);color:#fff}
+button.sec{background:#efe6f5;color:var(--roxo)}button:disabled{opacity:.6;cursor:wait}
+.lk{background:none;color:var(--roxo2);padding:0;text-decoration:underline;font-weight:600}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.amb{cursor:pointer;border:2px solid var(--borda);transition:.15s}.amb:hover{border-color:var(--roxo2)}
+.tag{display:inline-block;font-size:12px;background:#efe6f5;color:var(--roxo);border-radius:20px;padding:3px 10px;margin:3px 4px 0 0}
+.msg{font-size:14px;margin-top:10px}.erro{color:#b3261e}.ok{color:#1d7a46}
+.suave{color:var(--suave);font-size:14px}.oculto{display:none}
+ul.lista{list-style:none;padding:0;margin:8px 0 0}ul.lista li{padding:10px 0;border-top:1px solid var(--borda)}
+footer{text-align:center;font-size:12px;color:var(--suave);padding:18px;border-top:1px solid var(--borda);background:#fff}
+</style>
+</head>
+<body>
+<header><div class="lin"><div><h1>Educa Army</h1><p>Movimento Army Power · Educação</p></div><button id="bSair" class="oculto" onclick="sair()">Sair</button></div></header>
+<main>
+
+  <!-- Entrada -->
+  <section id="telaEntrada">
+    <div class="card">
+      <h2>Entrar</h2>
+      <p class="suave">Use o mesmo e-mail do seu cadastro no MAP. Você recebe um código de acesso no e-mail.</p>
+      <div id="passoEmail">
+        <label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com">
+        <p><button id="bCodigo" onclick="enviarCodigo()">Receber código</button></p>
+      </div>
+      <div id="passoCodigo" class="oculto">
+        <label for="codigo">Código recebido no e-mail</label><input id="codigo" inputmode="numeric" maxlength="8" placeholder="Digite o código">
+        <p><button id="bEntrar" onclick="confirmarCodigo()">Entrar</button> <button class="sec" onclick="voltarEmail()">Trocar e-mail</button></p>
+      </div>
+      <div id="msgEntrada" class="msg"></div>
+      <p class="suave" style="margin-top:14px">Não tem mais acesso ao e-mail do cadastro? <button class="lk" onclick="mostrar('telaPerdi')">Pedir ajuda à coordenação</button></p>
+    </div>
+    <div class="card"><h2>Turmas com inscrições abertas</h2><div id="abertas" class="suave">Carregando…</div></div>
+  </section>
+
+  <!-- Perdi acesso ao e-mail -->
+  <section id="telaPerdi" class="oculto">
+    <div class="card">
+      <h2>Perdi acesso ao meu e-mail</h2>
+      <p class="suave">A coordenação vai confirmar que é você pelo telefone do seu cadastro antes de trocar o e-mail. Você recebe a resposta no e-mail novo.</p>
+      <label for="pNome">Nome completo</label><input id="pNome">
+      <label for="pCod">Matrícula MAP (se souber)</label><input id="pCod" placeholder="MAP-000000">
+      <label for="pTel">Telefone do cadastro (com DDD)</label><input id="pTel" inputmode="tel">
+      <label for="pAntigo">E-mail antigo</label><input id="pAntigo" type="email">
+      <label for="pNovo">E-mail novo</label><input id="pNovo" type="email">
+      <p><button id="bPerdi" onclick="enviarPedido()">Enviar pedido</button> <button class="sec" onclick="mostrar('telaEntrada')">Voltar</button></p>
+      <div id="msgPerdi" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- Ambientes -->
+  <section id="telaAmbientes" class="oculto">
+    <div class="card"><h2 id="ola">Olá!</h2><p class="suave" id="matricula"></p></div>
+    <div id="ambientes" class="grade"></div>
+    <div class="card" id="abertasLogado"><h2>Turmas com inscrições abertas</h2><div id="abertas2" class="suave">Carregando…</div></div>
+  </section>
+
+  <!-- Um ambiente -->
+  <section id="telaAmbiente" class="oculto">
+    <p><button class="sec" onclick="mostrar('telaAmbientes')">← Meus ambientes</button></p>
+    <div class="card"><h2 id="ambTitulo"></h2><p class="suave" id="ambDesc"></p><ul class="lista" id="ambLista"></ul></div>
+    <div class="card"><p class="suave" id="ambProximo">As ferramentas deste ambiente (aulas, materiais, frequência, atividades e avaliações) aparecem aqui conforme cada projeto for ativado.</p></div>
+  </section>
+
+</main>
+<footer>Desenvolvimento e tecnologia: Mary Nunes | CNPJ: 63.107.883/0001-53 / © 2026. Todos os direitos reservados. @movimentoarmypower</footer>
+
+<script>
+// A chave pública vem do MAP OS (nunca fica escrita aqui). Só a chave pública: a secreta nunca vai para o navegador.
+const MAPOS = 'https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec';
+let sb = null, eu = null, vinculos = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AMB = {
+  gestao: { nome: 'Gestão e coordenação', desc: 'Projetos, turmas, equipe, alunos, relatórios e permissões.', funcoes: ['gestao_geral','conselho','coordenacao','apoio_admin'] },
+  docente: { nome: 'Professores e monitores', desc: 'Suas turmas, aulas, materiais, frequência, atividades e avaliações.', funcoes: ['professor','monitor','mediador'] },
+  aluno: { nome: 'Área do aluno', desc: 'Suas turmas, agenda, links das aulas, materiais, atividades e notas.', funcoes: ['aluno'] }
+};
+const NOME_FUNCAO = { gestao_geral:'Gestão Geral', conselho:'Conselho', coordenacao:'Coordenação', apoio_admin:'Apoio administrativo', professor:'Professor(a)', monitor:'Monitor(a)', mediador:'Mediador(a)', voluntario:'Voluntário(a)', aluno:'Aluno(a)' };
+
+function mostrar(id) { ['telaEntrada','telaPerdi','telaAmbientes','telaAmbiente'].forEach(t => $(t).classList.toggle('oculto', t !== id)); window.scrollTo(0, 0); }
+function msg(id, t, tipo) { $(id).className = 'msg ' + (tipo || ''); $(id).textContent = t || ''; }
+
+async function iniciar() {
+  try {
+    const r = await fetch(MAPOS, { method: 'POST', body: JSON.stringify({ fn: 'campConfig', args: [] }) });
+    const c = (await r.json()).r;
+    if (!c || !c.ok) throw new Error((c && c.erro) || 'Portal em configuração.');
+    sb = supabase.createClient(c.url, c.chave);
+  } catch (e) { msg('msgEntrada', 'Não foi possível abrir o portal agora. Tente de novo em instantes.', 'erro'); return; }
+  carregarAbertas();
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) entrarNoPortal(); else mostrar('telaEntrada');
+}
+
+async function enviarCodigo() {
+  const email = $('email').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return msg('msgEntrada', 'Informe um e-mail válido.', 'erro');
+  $('bCodigo').disabled = true; msg('msgEntrada', 'Enviando…');
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  $('bCodigo').disabled = false;
+  if (error) return msg('msgEntrada', 'Não foi possível enviar o código. Aguarde um minuto e tente de novo.', 'erro');
+  $('passoEmail').classList.add('oculto'); $('passoCodigo').classList.remove('oculto');
+  msg('msgEntrada', 'Enviamos um código para ' + email + '. Confira também a caixa de spam.', 'ok'); $('codigo').focus();
+}
+function voltarEmail() { $('passoCodigo').classList.add('oculto'); $('passoEmail').classList.remove('oculto'); msg('msgEntrada', ''); }
+
+async function confirmarCodigo() {
+  const token = $('codigo').value.replace(/\D/g, '');
+  if (token.length < 6) return msg('msgEntrada', 'Digite o código completo que chegou no e-mail.', 'erro');
+  $('bEntrar').disabled = true;
+  const { error } = await sb.auth.verifyOtp({ email: $('email').value.trim().toLowerCase(), token, type: 'email' });
+  $('bEntrar').disabled = false;
+  if (error) return msg('msgEntrada', 'Código inválido ou vencido. Peça um novo código.', 'erro');
+  entrarNoPortal();
+}
+
+async function entrarNoPortal() {
+  const n = sb.schema('nucleo');
+  const { data: id, error } = await n.rpc('vincular_minha_conta', { p_nome: null });
+  if (error) { await sb.auth.signOut(); mostrar('telaEntrada'); return msg('msgEntrada', error.message, 'erro'); }
+  eu = id; $('bSair').classList.remove('oculto');
+  const { data: p } = await n.from('pessoas').select('nome, nome_social, codigo_map').eq('id', eu).single();
+  $('ola').textContent = 'Olá, ' + ((p && (p.nome_social || p.nome)) || '') + '!';
+  $('matricula').textContent = p ? 'Matrícula ' + p.codigo_map : '';
+  const { data: v } = await n.from('vinculos').select('id, funcao, situacao, unidade:unidades(nome, slug), turma:turmas(nome, tipo, situacao)').eq('pessoa_id', eu).eq('situacao', 'ativo');
+  vinculos = v || [];
+  desenharAmbientes(); mostrar('telaAmbientes');
+}
+
+function desenharAmbientes() {
+  const html = Object.keys(AMB).map(k => {
+    const vs = vinculos.filter(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
+    if (!vs.length) return '';
+    return '<div class="card amb" onclick="abrirAmbiente(\'' + k + '\')"><h3>' + esc(AMB[k].nome) + '</h3><p class="suave">' + esc(AMB[k].desc) + '</p>' +
+      vs.slice(0, 6).map(v => '<span class="tag">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) + ' · ' + esc(v.turma ? v.turma.nome : v.unidade.nome) + '</span>').join('') + '</div>';
+  }).join('');
+  $('ambientes').innerHTML = html || '<div class="card"><h3>Você ainda não está em nenhuma turma ou equipe do Educa Army</h3><p class="suave">Escolha uma turma com inscrições abertas abaixo. Se você já participa, peça à coordenação do seu projeto para conferir o seu cadastro.</p></div>';
+}
+
+function abrirAmbiente(k) {
+  const vs = vinculos.filter(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
+  $('ambTitulo').textContent = AMB[k].nome; $('ambDesc').textContent = AMB[k].desc;
+  $('ambLista').innerHTML = vs.map(v => '<li><b>' + esc(v.turma ? v.turma.nome : v.unidade.nome) + '</b><br><span class="suave">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) +
+    (v.turma ? ' · ' + esc(v.unidade.nome) : '') + '</span></li>').join('');
+  mostrar('telaAmbiente');
+}
+
+async function carregarAbertas() {
+  const { data, error } = await sb.schema('nucleo').from('turmas').select('id, nome, tipo, nivel, inicio, unidade:unidades(nome)').eq('situacao', 'inscricoes').order('inicio');
+  const h = error ? 'Não foi possível carregar agora.' : (data && data.length ? '<ul class="lista">' + data.map(t =>
+    '<li><b>' + esc(t.nome) + '</b><br><span class="suave">' + esc(t.unidade ? t.unidade.nome : '') + (t.nivel ? ' · ' + esc(t.nivel) : '') +
+    (t.inicio ? ' · início ' + esc(t.inicio.split('-').reverse().join('/')) : '') + '</span><br><button class="sec" style="margin-top:6px" onclick="inscrever(\'' + t.id + '\', this)">Quero me inscrever</button></li>').join('') + '</ul>'
+    : 'Nenhuma turma com inscrições abertas no momento.');
+  $('abertas').innerHTML = h; $('abertas2').innerHTML = h;
+}
+
+async function inscrever(turma, b) {
+  if (!eu) { mostrar('telaEntrada'); $('email').focus(); return msg('msgEntrada', 'Entre com seu e-mail para se inscrever.', 'erro'); }
+  b.disabled = true;
+  const { error } = await sb.schema('nucleo').from('inscricoes').insert({ pessoa_id: eu, turma_id: turma });
+  b.textContent = error ? 'Não foi possível enviar' : 'Pedido enviado ✓';
+}
+
+async function enviarPedido() {
+  const d = { nome_informado: $('pNome').value.trim(), codigo_informado: $('pCod').value.trim() || null, telefone_informado: $('pTel').value.trim() || null,
+    email_antigo_informado: $('pAntigo').value.trim().toLowerCase() || null, email_novo: $('pNovo').value.trim().toLowerCase() };
+  if (!d.nome_informado || !d.telefone_informado || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email_novo)) return msg('msgPerdi', 'Preencha nome, telefone e um e-mail novo válido.', 'erro');
+  $('bPerdi').disabled = true;
+  const { error } = await sb.schema('nucleo').from('pedidos_troca_email').insert(d);
+  $('bPerdi').disabled = false;
+  if (error) return msg('msgPerdi', 'Não foi possível enviar agora. Tente de novo em instantes.', 'erro');
+  msg('msgPerdi', 'Pedido enviado. A coordenação vai entrar em contato pelo telefone do seu cadastro.', 'ok');
+}
+
+async function sair() { await sb.auth.signOut(); eu = null; vinculos = []; $('bSair').classList.add('oculto'); voltarEmail(); mostrar('telaEntrada'); }
+iniciar();
+</script>
+</body>
+</html>
