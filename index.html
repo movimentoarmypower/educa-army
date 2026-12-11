@@ -230,7 +230,7 @@ table.tb{min-width:560px}table.tb th{background:var(--lil2);color:var(--roxo);te
 .cnts{display:flex;gap:16px}.cnts span{display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--txt2)}.cnts b{font-family:Sora;font-size:18px;color:var(--txt)}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #f4ecf5}.kv:first-of-type{border-top:0}.kv small{color:var(--txt2)}
 details.dform>summary{cursor:pointer;font-weight:800;color:#fff;background:var(--grad);border-radius:12px;padding:11px 16px;display:inline-flex;align-items:center;gap:8px;list-style:none}details.dform>summary .ic{width:18px;height:18px}details.dform[open]>summary{margin-bottom:6px}
-.acs{white-space:nowrap}.acs .lk{margin-right:6px;font-size:13px}
+.acs{min-width:150px}.acs .lk{margin-right:6px;font-size:13px}
 .dist{display:grid;grid-template-columns:110px 1fr 90px;align-items:center;gap:10px;font-size:13.5px;padding:5px 0}.dist .barrinha{margin:0}
 .relt{gap:10px;padding:16px 18px}.relt b{display:flex;align-items:center;gap:6px}.tsel{padding:12px 16px;background:#fff8e8}.tsel select{width:auto;flex:1;max-width:380px}.tsel .ic{color:var(--roxo)}
 @media print{.lado,.barra,.abas2,.cr2,.bnr,.fl a,.relt button{display:none!important}.app{background:#fff}}
@@ -248,6 +248,10 @@ tr.tot td{background:var(--lil2);font-weight:800;color:var(--roxo)}
 .ckl{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}.ckl input{width:18px;height:18px}
 .ponto{width:10px;height:10px;border-radius:50%;background:#d9c7dc;flex:none}.ponto.nl{background:#e0389b}
 @media(max-width:1100px){.avg{grid-template-columns:1fr 1fr}.avg .b2{grid-column:1/-1}}@media(max-width:860px){.avg{grid-template-columns:1fr}}
+.run{border:2px solid var(--vivo)}.qst{border-top:1px solid #f4ecf5;padding:14px 0;display:flex;flex-direction:column;gap:8px}.qst textarea{margin-top:4px}
+.alt{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:1px solid var(--borda);border-radius:12px;font-weight:600;cursor:pointer}.alt input{width:auto}.alt i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--lil2);color:var(--roxo);display:grid;place-items:center;font-weight:800;font-size:13px}.alt.on{border-color:var(--vivo);background:var(--lil3)}
+.qed{border:1px solid var(--borda);border-radius:14px;padding:14px;margin-top:10px;display:flex;flex-direction:column;gap:8px}.qed select{width:auto}.alted{display:flex;align-items:center;gap:8px}.alted input:not([type=radio]){flex:1;padding:9px 12px}
+.nrow{border-top:1px solid #f4ecf5;padding:12px 0}tr.sel td{background:var(--lil3)}
 @media(max-width:1100px){.tgr{grid-template-columns:auto 1fr}.tgp{grid-column:1/-1;border:0;padding:0}}
 @media(max-width:860px){.marca>span,.marca i,.eut,.vbar{display:none}.bnr{padding:18px}.bnr h2{font-size:22px}.bnr.grande h2{font-size:34px}.bstk2{display:none}.bic{width:50px;height:50px}.g2,.msgs{grid-template-columns:1fr}.abas2{display:flex;overflow-x:auto}.abas2 a{min-width:96px}.tgr{grid-template-columns:1fr}.busca{width:100%}}
 </style>
@@ -692,8 +696,8 @@ async function dadosAluno() {
     e.from('entregas').select('id, atividade_id, situacao, nota, comentario, link_arquivo, texto').eq('pessoa_id', eu),
     e.from('frequencia').select('situacao, aula_id, aula:aulas(turma_id)').eq('pessoa_id', eu),
     e.from('materiais').select('id, titulo, descricao, tipo, link, turma_id, criado_em').eq('situacao', 'publicado').order('criado_em', { ascending: false }).limit(300),
-    e.from('avaliacoes').select('id, titulo, tipo, instrucoes, abre_em, fecha_em, nota_max, situacao, turma_id').in('turma_id', ids).neq('situacao', 'rascunho').order('abre_em'),
-    e.from('resultados').select('avaliacao_id, situacao, nota, comentario').eq('pessoa_id', eu)]);
+    e.from('avaliacoes').select('id, titulo, tipo, instrucoes, questoes, abre_em, fecha_em, nota_max, situacao, turma_id').in('turma_id', ids).neq('situacao', 'rascunho').order('abre_em'),
+    e.from('resultados').select('avaliacao_id, situacao, nota, nota_auto, comentario, respostas').eq('pessoa_id', eu)]);
   D.ts = (r[0].data || []); D.aulas = (r[1].data || []).map(a => Object.assign(a, { turma_id: a.turma_id || a.turma })); D.ativ = r[2].data || [];
   (r[3].data || []).forEach(x => D.ent[x.atividade_id] = x); D.freq = r[4].data || []; D.mats = r[5].data || []; D.avs = r[6].data || [];
   (r[7].data || []).forEach(x => D.res[x.avaliacao_id] = x);
@@ -836,22 +840,6 @@ function sitAvaliacao(a, r) {
   if (a.situacao === 'encerrada' || (a.fecha_em && new Date(a.fecha_em) < ag)) return ['Encerrada', 'c', 'Ver detalhes'];
   if (a.abre_em && new Date(a.abre_em) > ag) return ['Agendada', 'l', 'Ver orientações'];
   return [r ? 'Em andamento' : 'Disponível', 'a', 'Ver orientações'];
-}
-function alAvaliacoes(D) {
-  const lst = D.avs.filter(a => !ALU.turma || a.turma_id === ALU.turma), notas = lst.map(a => D.res[a.id]).filter(r => r && r.nota != null);
-  const media = notas.length ? (notas.reduce((s, r) => s + Number(r.nota), 0) / notas.length) : null;
-  const maxes = lst.filter(a => D.res[a.id] && D.res[a.id].nota != null && a.nota_max), aprov = maxes.length ? Math.round(maxes.reduce((s, a) => s + D.res[a.id].nota / a.nota_max, 0) * 100 / maxes.length) : null;
-  const prox = lst.find(a => ['Disponível','Agendada'].indexOf(sitAvaliacao(a, D.res[a.id])[0]) >= 0);
-  const c = s => lst.filter(a => sitAvaliacao(a, D.res[a.id])[0] === s).length;
-  $('corpo').innerHTML = '<div class="duas"><div class="a"><div class="card"><div class="cab"><h3>' + ic('check') + 'Minhas avaliações</h3><div class="fl">' + selTurmaAluno(D, 'avaliacoes', 1) + '</div></div>' +
-      (!D.ts.length ? vazioBox('check', 'As suas avaliações aparecem aqui', 'Provas, simulados e quizzes das suas turmas, com prazo, orientações e o resultado depois da correção.') : lst.length ? lst.map(a => { const r = D.res[a.id], s = sitAvaliacao(a, r);
-        return '<div class="atv2"><span class="aic g">' + ic(a.tipo === 'quiz' ? 'alvo' : 'lista') + '</span><div style="flex:1;min-width:0"><b>' + esc(a.titulo) + '</b><small>Turma: ' + esc(D.nomeT(a.turma_id)) + ' · ' + ({ prova: 'Prova', simulado: 'Simulado', quiz: 'Quiz' })[a.tipo] + '</small><small>' + ic('cal') +
-          (r && r.nota != null ? 'Pontuação: ' + esc(r.nota) + (a.nota_max ? ' / ' + esc(a.nota_max) : '') : a.abre_em && new Date(a.abre_em) > new Date() ? 'Disponível a partir de ' + esc(dataHora(a.abre_em)) : a.fecha_em ? 'Prazo: ' + esc(dataHora(a.fecha_em)) : 'Sem prazo') + '</small></div>' + chip(s[0], s[1]) +
-          '<button class="bt bt-s bt-c" onclick="this.closest(\'.atv2\').nextElementSibling.classList.toggle(\'oculto\')">' + s[2] + '</button></div><div class="atvd oculto">' + (a.instrucoes ? '<p style="white-space:pre-line">' + esc(a.instrucoes) + '</p>' : '<p class="suave">O professor ainda não publicou orientações.</p>') + (r && r.comentario ? '<p class="destaque"><b>Comentário do professor:</b> ' + esc(r.comentario) + '</p>' : '') + '</div>'; }).join('') : vazioP('Nenhuma avaliação publicada.')) + '</div></div>' +
-    '<div class="b"><div class="card">' + cab('grafico', 'Meu desempenho na turma') + '<div class="prog">' + anel(aprov, 'de aproveitamento', 118) + metricas([['check', 'Concluídas', c('Concluída')], ['relogio', 'Disponíveis', c('Disponível') + c('Em andamento')], ['cal', 'Agendadas', c('Agendada')], ['alvo', 'Média parcial', media == null ? '—' : media.toFixed(1).replace('.', ',')]]) + '</div></div>' +
-    '<div class="card">' + cab('cal', 'Próxima avaliação') + (prox ? '<div class="agl">' + dtile(prox.abre_em || prox.fecha_em) + '<div style="flex:1"><b>' + esc(prox.titulo) + '</b><small>' + esc(D.nomeT(prox.turma_id)) + '</small></div></div>' : vazioP('Nenhuma avaliação agendada.')) + '</div>' +
-    '<div class="card">' + cab('mega', 'Orientações gerais') + '<ul class="chk"><li>Leia com atenção as instruções de cada avaliação.</li><li>Respeite o prazo de envio.</li><li>Verifique sua conexão de internet antes de iniciar.</li><li>Em caso de dúvidas, use a Comunidade da turma.</li></ul></div></div></div>' +
-    acoesRapidas([['grafico', 'Acompanhar notas', '#aluno-notas'], ['livro', 'Revisar conteúdos', '#aluno-materiais'], ['ajuda', 'Tirar dúvidas na comunidade', '#comunidades']]);
 }
 function alNotas(D) {
   const t = D.ts.find(x => x.id === ALU.turma);
@@ -1154,31 +1142,6 @@ function tpAtividades(T) {
     '<div class="b"><div class="card">' + cab('cal', 'Resumo das atividades') + '<div class="prog">' + anel(pct, 'entrega média', 110) + metricas([['check', 'Entregas', entr], ['relogio', 'Para corrigir', T.ent.filter(x => x.situacao === 'enviada').length], ['pessoas', 'Total de alunos', T.alunos.length]]) + '</div></div>' +
       '<div class="card">' + cab('raio', 'Ações rápidas') + '<a class="acl" href="#professor-t-atividades" onclick="setTimeout(()=>{$(\'fAtv\').open=true},300)">' + ic('doc') + 'Criar nova atividade</a><a class="acl" href="#professor-t-notas">' + ic('grafico') + 'Lançar notas</a><a class="acl" href="#aluno-atividades">' + ic('tela') + 'Ver como aluno</a></div></div></div>';
 }
-function tpAvaliacoes(T) {
-  const feitas = T.res.filter(r => r.nota != null), aprov = feitas.length ? Math.round(feitas.reduce((s, r) => { const a = T.avs.find(v => v.id === r.avaliacao_id); return s + (a && a.nota_max ? r.nota / a.nota_max : 0); }, 0) * 100 / feitas.length) : null;
-  const faixas = [[9, 99, '9,0 – 10,0'], [8, 9, '8,0 – 8,9'], [7, 8, '7,0 – 7,9'], [-1, 7, 'Abaixo de 7,0']].map(f => [f[2], feitas.filter(r => r.nota >= f[0] && r.nota < f[1]).length]);
-  $('corpo').innerHTML = '<div class="pvtopo"><div class="ola2">' + ic('check') + '<div><b>Avaliações da Turma</b><small>Crie, agende e acompanhe as avaliações de aprendizagem.</small></div></div>' + stat('lista', T.avs.length, 'Avaliações totais', 'l') + stat('check', T.avs.filter(a => a.situacao === 'encerrada').length, 'Realizadas', 'v') + stat('relogio', T.avs.filter(a => a.situacao === 'aberta').length, 'Abertas', 'a') + stat('doc', T.avs.filter(a => a.situacao === 'rascunho').length, 'Em rascunho', 'l') + stat('grafico', pctTxt(aprov), 'Aproveitamento', 'v') + '</div>' +
-    '<div class="duas"><div class="a"><details class="card dform" id="fAv"><summary>' + ic('check') + '+ Criar avaliação</summary><div class="form"><div class="l2"><label for="av-t">Título *</label><input id="av-t" placeholder="Ex.: Avaliação 01 – Leitura"></div><div><label for="av-k">Tipo</label><select id="av-k"><option value="prova">Prova</option><option value="simulado">Simulado</option><option value="quiz">Quiz</option></select></div>' +
-      '<div><label for="av-a">Abre em</label><input id="av-a" type="datetime-local"></div><div><label for="av-f">Fecha em</label><input id="av-f" type="datetime-local"></div><div><label for="av-n">Nota máxima</label><input id="av-n" type="number" min="0" step="0.5" value="10"></div>' +
-      '<div class="l2"><label for="av-i">Instruções para os alunos</label><textarea id="av-i" rows="3"></textarea></div><div><label for="av-s">Situação</label><select id="av-s"><option value="rascunho">Rascunho</option><option value="aberta">Aberta para a turma</option></select></div></div><p style="margin-top:14px"><button class="bt" id="bAv" onclick="salvarAvaliacao(\'' + T.t.id + '\')">Salvar avaliação</button></p><div id="msgAv" class="msg"></div></details>' +
-      '<div class="card">' + cab('lista', 'Avaliações (' + T.avs.length + ')') + (T.avs.length ? '<div class="rola"><table class="tb"><thead><tr><th>Título</th><th>Tipo</th><th>Período</th><th>Situação</th><th>Respostas</th><th>Média</th><th>Ações</th></tr></thead><tbody>' + T.avs.map(a => { const rs = T.res.filter(r => r.avaliacao_id === a.id), ns = rs.filter(r => r.nota != null);
-        return '<tr><td><b>' + esc(a.titulo) + '</b></td><td>' + ({ prova: 'Prova', simulado: 'Simulado', quiz: 'Quiz' })[a.tipo] + '</td><td>' + (a.abre_em ? esc(dataBR(a.abre_em)) : '—') + (a.fecha_em ? ' a ' + esc(dataBR(a.fecha_em)) : '') + '</td><td>' + chip(({ rascunho: 'Em rascunho', aberta: 'Aberta', encerrada: '✓ Realizada' })[a.situacao], ({ rascunho: 'a', aberta: 'l', encerrada: 'v' })[a.situacao]) + '</td><td>' + rs.length + '/' + T.alunos.length + '</td><td><b>' + f1(ns.length ? ns.reduce((s, r) => s + +r.nota, 0) / ns.length : null) + '</b></td><td class="acs">' +
-          (a.situacao === 'rascunho' ? '<button class="lk" onclick="sitAval(\'' + a.id + '\',\'aberta\')">Abrir</button>' : a.situacao === 'aberta' ? '<button class="lk" onclick="sitAval(\'' + a.id + '\',\'encerrada\')">Encerrar</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : vazioP('Nenhuma avaliação criada. Use "+ Criar avaliação".')) + '</div>' +
-      '<div class="card">' + cab('grafico', 'Distribuição das notas') + (feitas.length ? faixas.map(f => '<div class="dist"><span>' + f[0] + '</span><div class="barrinha"><i style="width:' + Math.round(f[1] * 100 / feitas.length) + '%"></i></div><b>' + Math.round(f[1] * 100 / feitas.length) + '% (' + f[1] + ')</b></div>').join('') : vazioP('A distribuição aparece quando houver notas lançadas.')) + '</div></div>' +
-    '<div class="b"><div class="card">' + cab('cal', 'Calendário de avaliações') + calendario(T.avs.map(a => a.abre_em || a.fecha_em)) + '</div>' +
-      '<div class="card">' + cab('grafico', 'Desempenho nas avaliações') + '<div class="prog">' + anel(aprov, 'aproveitamento', 110) + metricas([['check', 'Com nota', feitas.length], ['pessoas', 'Total de alunos', T.alunos.length]]) + '</div></div>' +
-      '<div class="card">' + cab('ajuda', 'Como funciona') + '<p class="suave">Crie a avaliação, escreva as instruções e abra para a turma no período definido. A tela de perguntas com correção automática e o lançamento de notas de provas feitas fora do portal entram na próxima etapa.</p></div></div></div>';
-}
-async function salvarAvaliacao(tid) {
-  const t = $('av-t').value.trim(), a = $('av-a').value, f = $('av-f').value, n = $('av-n').value;
-  if (!t) return msg('msgAv', 'Dê um título à avaliação.', 'erro');
-  $('bAv').disabled = true;
-  const { error } = await sb.schema('educa').from('avaliacoes').insert({ turma_id: tid, titulo: t, tipo: $('av-k').value, abre_em: a ? new Date(a).toISOString() : null, fecha_em: f ? new Date(f).toISOString() : null, nota_max: n === '' ? null : +n, instrucoes: $('av-i').value.trim() || null, situacao: $('av-s').value });
-  $('bAv').disabled = false;
-  if (error) return msg('msgAv', 'Não foi possível salvar: ' + error.message, 'erro');
-  telaProfessor('t-avaliacoes');
-}
-async function sitAval(id, s) { const { error } = await sb.schema('educa').from('avaliacoes').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); telaProfessor('t-avaliacoes'); }
 function tpNotas(T) {
   const modo = PROF.nf || 'notas', em = T.alunos.filter(a => sitAluno(T, a.id)[1] === 'v').length, meds = T.alunos.map(a => T.media(a.id)).filter(m => m != null);
   const cols = T.avs.filter(a => a.situacao !== 'rascunho').map(a => ['v', a]).concat(T.ativ.filter(a => a.vale_nota && a.situacao !== 'rascunho').map(a => ['a', a]));
@@ -1336,6 +1299,141 @@ async function marcarPag(tid, pid, comp, ref, s) {
   telaProfessor('pagamentos');
 }
 async function sitPag(id, s) { const { error } = await sb.schema('educa').from('pagamentos').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); telaProfessor('pagamentos'); }
+
+/* ---------- Avaliações completas (aluno e professor) ---------- */
+const TIPO_AV = { prova: 'Prova', simulado: 'Simulado', quiz: 'Quiz' };
+const LETRAS = 'ABCDEFGH';
+// Aluno: lista, realizar, ver resultado
+function alAvaliacoes(D) {
+  const lst = D.avs.filter(a => !ALU.turma || a.turma_id === ALU.turma), notas = lst.map(a => D.res[a.id]).filter(r => r && r.nota != null);
+  const media = notas.length ? (notas.reduce((s, r) => s + Number(r.nota), 0) / notas.length) : null;
+  const maxes = lst.filter(a => D.res[a.id] && D.res[a.id].nota != null && a.nota_max), aprov = maxes.length ? Math.round(maxes.reduce((s, a) => s + D.res[a.id].nota / a.nota_max, 0) * 100 / maxes.length) : null;
+  const prox = lst.find(a => ['Disponível','Agendada','Em andamento'].indexOf(sitAvaliacao(a, D.res[a.id])[0]) >= 0);
+  const c = s => lst.filter(a => sitAvaliacao(a, D.res[a.id])[0] === s).length;
+  const fazer = a => { const s = sitAvaliacao(a, D.res[a.id])[0]; return (s === 'Disponível' || s === 'Em andamento') && (a.questoes || []).length; };
+  $('corpo').innerHTML = '<div id="runner"></div><div class="duas"><div class="a"><div class="card"><div class="cab"><h3>' + ic('check') + 'Minhas avaliações</h3><div class="fl">' + selTurmaAluno(D, 'avaliacoes', 1) + '</div></div>' +
+      (!D.ts.length ? vazioBox('check', 'As suas avaliações aparecem aqui', 'Provas, simulados e quizzes das suas turmas, com prazo, orientações e o resultado depois da correção.') : lst.length ? lst.map(a => { const r = D.res[a.id], s = sitAvaliacao(a, r);
+        return '<div class="atv2"><span class="aic g">' + ic(a.tipo === 'quiz' ? 'alvo' : 'lista') + '</span><div style="flex:1;min-width:0"><b>' + esc(a.titulo) + '</b><small>Turma: ' + esc(D.nomeT(a.turma_id)) + ' · ' + TIPO_AV[a.tipo] + ((a.questoes || []).length ? ' · ' + a.questoes.length + ' questões' : '') + '</small><small>' + ic('cal') +
+          (r && r.nota != null ? 'Pontuação: ' + esc(r.nota) + (a.nota_max ? ' / ' + esc(a.nota_max) : '') : a.abre_em && new Date(a.abre_em) > new Date() ? 'Disponível a partir de ' + esc(dataHora(a.abre_em)) : a.fecha_em ? 'Prazo: ' + esc(dataHora(a.fecha_em)) : 'Sem prazo') + '</small></div>' + chip(s[0], s[1]) +
+          (fazer(a) ? '<button class="bt bt-s" onclick="realizar(\'' + a.id + '\')">▸ ' + (r ? 'Continuar' : 'Realizar agora') + '</button>' : '<button class="bt bt-s bt-c" onclick="this.closest(\'.atv2\').nextElementSibling.classList.toggle(\'oculto\')">' + s[2] + '</button>') + '</div>' +
+          '<div class="atvd oculto">' + (a.instrucoes ? '<p style="white-space:pre-line">' + esc(a.instrucoes) + '</p>' : '') + (r && r.situacao === 'enviado' ? '<p class="destaque">Respostas enviadas. ' + (r.nota_auto != null ? 'Parte automática: ' + esc(r.nota_auto) + ' ponto(s). ' : '') + 'O professor finaliza a correção das questões abertas.</p>' : '') +
+            (r && r.comentario ? '<p class="destaque"><b>Comentário do professor:</b> ' + esc(r.comentario) + '</p>' : '') + (r && (a.questoes || []).length ? '<button class="lk" onclick="realizar(\'' + a.id + '\',1)">Ver minhas respostas</button>' : '') + (!a.instrucoes && !r ? '<p class="suave">O professor ainda não publicou orientações.</p>' : '') + '</div>'; }).join('') : vazioP('Nenhuma avaliação publicada.')) + '</div></div>' +
+    '<div class="b"><div class="card">' + cab('grafico', 'Meu desempenho na turma') + '<div class="prog">' + anel(aprov, 'de aproveitamento', 118) + metricas([['check', 'Concluídas', c('Concluída')], ['relogio', 'Disponíveis', c('Disponível') + c('Em andamento')], ['cal', 'Agendadas', c('Agendada')], ['alvo', 'Média parcial', media == null ? '—' : media.toFixed(1).replace('.', ',')]]) + '</div></div>' +
+    '<div class="card">' + cab('cal', 'Próxima avaliação') + (prox ? '<div class="agl">' + dtile(prox.abre_em || prox.fecha_em) + '<div style="flex:1"><b>' + esc(prox.titulo) + '</b><small>' + esc(D.nomeT(prox.turma_id)) + '</small></div>' + (fazer(prox) ? '<button class="bt bt-s" onclick="realizar(\'' + prox.id + '\')">Realizar</button>' : '') + '</div>' : vazioP('Nenhuma avaliação agendada.')) + '</div>' +
+    '<div class="card">' + cab('mega', 'Orientações gerais') + '<ul class="chk"><li>Leia com atenção as instruções de cada avaliação.</li><li>Você pode salvar e continuar depois, até o prazo.</li><li>Depois de enviar, as respostas não mudam mais.</li><li>Em caso de dúvidas, use a Comunidade da turma.</li></ul></div></div></div>' +
+    acoesRapidas([['grafico', 'Acompanhar notas', '#aluno-notas'], ['livro', 'Revisar conteúdos', '#aluno-materiais'], ['ajuda', 'Tirar dúvidas na comunidade', '#comunidades']]);
+}
+function realizar(id, ver) {
+  const a = DAL.avs.find(x => x.id === id), r = DAL.res[id] || {}, resp = r.respostas || {}, so = ver || (r.situacao && r.situacao !== 'em_andamento');
+  $('runner').innerHTML = '<div class="card run">' + '<div class="cab"><h3>' + ic('check') + esc(a.titulo) + '</h3><button class="bt bt-s bt-c" onclick="$(\'runner\').innerHTML=\'\'">Fechar</button></div>' +
+    (a.instrucoes ? '<p class="destaque" style="white-space:pre-line">' + esc(a.instrucoes) + '</p>' : '') + (a.fecha_em ? '<p class="suave">' + ic('relogio') + ' Prazo: ' + esc(dataHora(a.fecha_em)) + '</p>' : '') +
+    (a.questoes || []).map((q, i) => '<div class="qst"><b>' + (i + 1) + '. ' + esc(q.enunciado) + ' <small class="suave">(' + f1(q.valor || 1) + ' pt)</small></b>' +
+      (q.tipo === 'aberta' ? '<textarea id="rq-' + q.id + '" rows="3" ' + (so ? 'disabled' : '') + ' aria-label="Resposta da questão ' + (i + 1) + '">' + esc(resp[q.id] || '') + '</textarea>'
+        : (q.alternativas || []).map((t, j) => '<label class="alt ' + (String(resp[q.id]) === String(j) ? 'on' : '') + '"><input type="radio" name="rq-' + q.id + '" value="' + j + '" ' + (String(resp[q.id]) === String(j) ? 'checked' : '') + (so ? ' disabled' : '') + ' onchange="this.closest(\'.qst\').querySelectorAll(\'.alt\').forEach(x=>x.classList.remove(\'on\'));this.parentNode.classList.add(\'on\')"><i>' + LETRAS[j] + '</i>' + esc(t) + '</label>').join('')) + '</div>').join('') +
+    (so ? (r.nota != null ? '<p class="media"><b>' + ic('alvo') + 'Sua nota</b><span>' + f1(r.nota) + (a.nota_max ? ' / ' + f1(a.nota_max) : '') + '</span></p>' : '') :
+      '<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="bt" onclick="responder(\'' + id + '\',true,this)">Enviar respostas</button><button class="bt bt-c" onclick="responder(\'' + id + '\',false,this)">Salvar e continuar depois</button></p>') + '<div id="msgRun" class="msg"></div></div>';
+  $('runner').scrollIntoView({ behavior: 'smooth' });
+}
+async function responder(id, enviar, b) {
+  const a = DAL.avs.find(x => x.id === id), resp = {}; let falta = 0;
+  (a.questoes || []).forEach(q => { if (q.tipo === 'aberta') { const v = $('rq-' + q.id).value.trim(); if (v) resp[q.id] = v; else falta++; } else { const m = document.querySelector('input[name="rq-' + q.id + '"]:checked'); if (m) resp[q.id] = +m.value; else falta++; } });
+  if (enviar && !confirm((falta ? 'Faltam ' + falta + ' questão(ões) sem resposta. ' : '') + 'Enviar as respostas? Depois de enviar, não dá para mudar.')) return;
+  b.disabled = true;
+  const e = sb.schema('educa').from('resultados'), d = { respostas: resp, situacao: enviar ? 'enviado' : 'em_andamento' };
+  const r = DAL.res[id] ? await e.update(d).eq('avaliacao_id', id).eq('pessoa_id', eu) : await e.insert(Object.assign(d, { avaliacao_id: id, pessoa_id: eu }));
+  b.disabled = false;
+  if (r.error) return msg('msgRun', 'Não foi possível salvar: ' + r.error.message, 'erro');
+  if (enviar) alert('Respostas enviadas!'); telaAluno('avaliacoes');
+}
+
+// Professor: avaliações com editor de questões e quadro de notas
+function tpAvaliacoes(T) {
+  const feitas = T.res.filter(r => r.nota != null), aprov = feitas.length ? Math.round(feitas.reduce((s, r) => { const a = T.avs.find(v => v.id === r.avaliacao_id); return s + (a && a.nota_max ? r.nota / a.nota_max : 0); }, 0) * 100 / feitas.length) : null;
+  const faixas = [[9, 99, '9,0 – 10,0'], [8, 9, '8,0 – 8,9'], [7, 8, '7,0 – 7,9'], [-1, 7, 'Abaixo de 7,0']].map(f => [f[2], feitas.filter(r => r.nota >= f[0] && r.nota < f[1]).length]);
+  const sel = T.avs.find(a => a.id === PROF.av);
+  $('corpo').innerHTML = '<div class="pvtopo"><div class="ola2">' + ic('check') + '<div><b>Avaliações da Turma</b><small>Crie, monte as questões, corrija e lance as notas.</small></div></div>' + stat('lista', T.avs.length, 'Avaliações totais', 'l') + stat('check', T.avs.filter(a => a.situacao === 'encerrada').length, 'Realizadas', 'v') + stat('relogio', T.avs.filter(a => a.situacao === 'aberta').length, 'Abertas', 'a') + stat('doc', T.res.filter(r => r.situacao === 'enviado').length, 'Para corrigir', 'r') + stat('grafico', pctTxt(aprov), 'Aproveitamento', 'v') + '</div>' +
+    '<div class="duas"><div class="a"><details class="card dform" id="fAv"><summary>' + ic('check') + '+ Criar avaliação</summary><div class="form"><div class="l2"><label for="av-t">Título *</label><input id="av-t" placeholder="Ex.: Avaliação 01 – Leitura"></div><div><label for="av-k">Tipo</label><select id="av-k"><option value="prova">Prova</option><option value="simulado">Simulado</option><option value="quiz">Quiz</option></select></div>' +
+      '<div><label for="av-a">Abre em</label><input id="av-a" type="datetime-local"></div><div><label for="av-f">Fecha em</label><input id="av-f" type="datetime-local"></div><div><label for="av-n">Nota máxima (provas no papel)</label><input id="av-n" type="number" min="0" step="0.5" value="10"></div>' +
+      '<div class="l3"><label for="av-i">Instruções para os alunos</label><textarea id="av-i" rows="3"></textarea></div></div><p class="suave" style="margin-top:8px">A avaliação nasce como rascunho. Depois você monta as questões (ou deixa sem questões, para prova feita fora do portal) e abre para a turma.</p><p style="margin-top:14px"><button class="bt" id="bAv" onclick="salvarAvaliacao(\'' + T.t.id + '\')">Criar avaliação</button></p><div id="msgAv" class="msg"></div></details>' +
+      '<div class="card">' + cab('lista', 'Avaliações (' + T.avs.length + ')') + (T.avs.length ? '<div class="rola"><table class="tb"><thead><tr><th>Título</th><th>Tipo</th><th>Questões</th><th>Período</th><th>Situação</th><th>Respostas</th><th>Média</th><th>Ações</th></tr></thead><tbody>' + T.avs.map(a => { const rs = T.res.filter(r => r.avaliacao_id === a.id), ns = rs.filter(r => r.nota != null);
+        return '<tr class="' + (a.id === PROF.av ? 'sel' : '') + '"><td><b>' + esc(a.titulo) + '</b></td><td>' + TIPO_AV[a.tipo] + '</td><td>' + (a.questoes || []).length + '</td><td>' + (a.abre_em ? esc(dataBR(a.abre_em)) : '—') + (a.fecha_em ? ' a ' + esc(dataBR(a.fecha_em)) : '') + '</td><td>' + chip(({ rascunho: 'Em rascunho', aberta: 'Aberta', encerrada: '✓ Realizada' })[a.situacao], ({ rascunho: 'a', aberta: 'l', encerrada: 'v' })[a.situacao]) + '</td><td>' + rs.filter(r => r.situacao !== 'em_andamento').length + '/' + T.alunos.length + '</td><td><b>' + f1(ns.length ? ns.reduce((s, r) => s + +r.nota, 0) / ns.length : null) + '</b></td><td class="acs">' +
+          '<button class="lk" onclick="PROF.av=\'' + a.id + '\';PROF.avm=\'questoes\';telaProfessor(\'t-avaliacoes\')">Questões</button> <button class="lk" onclick="PROF.av=\'' + a.id + '\';PROF.avm=\'notas\';telaProfessor(\'t-avaliacoes\')">Notas</button> ' +
+          (a.situacao === 'rascunho' ? '<button class="lk" onclick="sitAval(\'' + a.id + '\',\'aberta\')">Abrir</button>' : a.situacao === 'aberta' ? '<button class="lk" onclick="sitAval(\'' + a.id + '\',\'encerrada\')">Encerrar</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>' : vazioP('Nenhuma avaliação criada. Use "+ Criar avaliação".')) + '</div>' +
+      '<div id="avPainel"></div>' +
+      '<div class="card">' + cab('grafico', 'Distribuição das notas') + (feitas.length ? faixas.map(f => '<div class="dist"><span>' + f[0] + '</span><div class="barrinha"><i style="width:' + Math.round(f[1] * 100 / feitas.length) + '%"></i></div><b>' + Math.round(f[1] * 100 / feitas.length) + '% (' + f[1] + ')</b></div>').join('') : vazioP('A distribuição aparece quando houver notas lançadas.')) + '</div></div>' +
+    '<div class="b"><div class="card">' + cab('cal', 'Calendário de avaliações') + calendario(T.avs.map(a => a.abre_em || a.fecha_em)) + '</div>' +
+      '<div class="card">' + cab('grafico', 'Desempenho nas avaliações') + '<div class="prog">' + anel(aprov, 'aproveitamento', 110) + metricas([['check', 'Com nota', feitas.length], ['doc', 'Para corrigir', T.res.filter(r => r.situacao === 'enviado').length], ['pessoas', 'Total de alunos', T.alunos.length]]) + '</div></div>' +
+      '<div class="card">' + cab('ajuda', 'Como funciona') + '<ul class="chk"><li>Questões de múltipla escolha são corrigidas na hora, quando o aluno envia.</li><li>Questões abertas você corrige em "Notas".</li><li>Prova feita fora do portal: deixe sem questões e lance a nota em "Notas".</li><li>O gabarito fica só com a equipe.</li></ul></div></div></div>';
+  if (sel) (PROF.avm === 'notas' ? painelNotasAv : painelQuestoes)(T, sel);
+}
+async function salvarAvaliacao(tid) {
+  const t = $('av-t').value.trim(), a = $('av-a').value, f = $('av-f').value, n = $('av-n').value;
+  if (!t) return msg('msgAv', 'Dê um título à avaliação.', 'erro');
+  if (a && f && new Date(f) <= new Date(a)) return msg('msgAv', 'O fechamento precisa ser depois da abertura.', 'erro');
+  $('bAv').disabled = true;
+  const { data, error } = await sb.schema('educa').from('avaliacoes').insert({ turma_id: tid, titulo: t, tipo: $('av-k').value, abre_em: a ? new Date(a).toISOString() : null, fecha_em: f ? new Date(f).toISOString() : null, nota_max: n === '' ? null : +n, instrucoes: $('av-i').value.trim() || null, situacao: 'rascunho' }).select('id').single();
+  $('bAv').disabled = false;
+  if (error) return msg('msgAv', 'Não foi possível salvar: ' + error.message, 'erro');
+  PROF.av = data.id; PROF.avm = 'questoes'; telaProfessor('t-avaliacoes');
+}
+async function sitAval(id, s) {
+  if (s === 'aberta') { const a = PROF.T && PROF.T.avs.find(x => x.id === id); if (a && !(a.questoes || []).length && !confirm('Esta avaliação não tem questões no portal (prova feita fora). Abrir mesmo assim?')) return; }
+  const { error } = await sb.schema('educa').from('avaliacoes').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); telaProfessor('t-avaliacoes');
+}
+// Editor de questões (o gabarito fica só na tabela da equipe)
+async function painelQuestoes(T, a) {
+  if (!PROF.qs || PROF.qsDe !== a.id) {
+    const { data: g } = await sb.schema('educa').from('gabaritos').select('respostas').eq('avaliacao_id', a.id).maybeSingle();
+    const gab = (g && g.respostas) || {};
+    PROF.qs = (a.questoes || []).map(q => Object.assign({}, q, { certa: gab[q.id] })); PROF.qsDe = a.id;
+  }
+  const temResp = T.res.some(r => r.avaliacao_id === a.id && r.situacao !== 'em_andamento');
+  $('avPainel').innerHTML = '<div class="card">' + cab('doc', 'Questões: ' + esc(a.titulo)) + (temResp ? '<p class="destaque">Já há respostas enviadas. Mudar questões ou gabarito agora não recorrige quem já enviou.</p>' : '') +
+    (PROF.qs.length ? PROF.qs.map((q, i) => '<div class="qed"><div class="fl"><b>Questão ' + (i + 1) + '</b><select onchange="qSet(' + i + ',\'tipo\',this.value);qRender()" aria-label="Tipo da questão ' + (i + 1) + '"><option value="multipla" ' + (q.tipo !== 'aberta' ? 'selected' : '') + '>Múltipla escolha</option><option value="aberta" ' + (q.tipo === 'aberta' ? 'selected' : '') + '>Resposta aberta</option></select>' +
+        '<label class="flt">Valor: <input type="number" min="0" step="0.5" style="width:80px" value="' + (q.valor == null ? 1 : q.valor) + '" onchange="qSet(' + i + ',\'valor\',+this.value)"></label><button class="lk" style="margin-left:auto" onclick="PROF.qs.splice(' + i + ',1);qRender()">Remover</button></div>' +
+        '<textarea rows="2" placeholder="Enunciado" onchange="qSet(' + i + ',\'enunciado\',this.value)" aria-label="Enunciado da questão ' + (i + 1) + '">' + esc(q.enunciado || '') + '</textarea>' +
+        (q.tipo === 'aberta' ? '<p class="suave">O aluno escreve a resposta; você corrige em "Notas".</p>' : (q.alternativas || []).map((t, j) => '<div class="alted"><label class="ckl" title="Resposta certa"><input type="radio" name="cq' + i + '" ' + (String(q.certa) === String(j) ? 'checked' : '') + ' onchange="qSet(' + i + ',\'certa\',' + j + ')"> ' + LETRAS[j] + '</label><input value="' + esc(t) + '" placeholder="Alternativa ' + LETRAS[j] + '" onchange="PROF.qs[' + i + '].alternativas[' + j + ']=this.value" aria-label="Alternativa ' + LETRAS[j] + '"><button class="lk" onclick="PROF.qs[' + i + '].alternativas.splice(' + j + ',1);if(PROF.qs[' + i + '].certa==' + j + ')PROF.qs[' + i + '].certa=null;qRender()">×</button></div>').join('') +
+          ((q.alternativas || []).length < 8 ? '<button class="lk" onclick="PROF.qs[' + i + '].alternativas.push(\'\');qRender()">+ alternativa</button>' : '') + '<p class="suave">Marque a bolinha da alternativa certa.</p>') + '</div>').join('') : vazioP('Nenhuma questão. Sem questões, a avaliação serve para prova feita fora do portal: você lança a nota em "Notas".')) +
+    '<p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="bt bt-s bt-c" onclick="PROF.qs.push({id:\'q\'+Date.now().toString(36),tipo:\'multipla\',enunciado:\'\',alternativas:[\'\',\'\',\'\',\'\'],valor:1});qRender()">+ Múltipla escolha</button><button class="bt bt-s bt-c" onclick="PROF.qs.push({id:\'q\'+Date.now().toString(36),tipo:\'aberta\',enunciado:\'\',valor:1});qRender()">+ Resposta aberta</button>' +
+    '<button class="bt bt-s" onclick="salvarQuestoes(\'' + a.id + '\',this)">Salvar questões e gabarito</button></p><p class="suave">Nota máxima = soma dos valores das questões.</p><div id="msgQ" class="msg"></div></div>';
+}
+function qSet(i, k, v) { PROF.qs[i][k] = v; }
+function qRender() { const a = PROF.T.avs.find(x => x.id === PROF.av); painelQuestoes(PROF.T, a); }
+async function salvarQuestoes(id, b) {
+  for (let i = 0; i < PROF.qs.length; i++) { const q = PROF.qs[i];
+    if (!String(q.enunciado || '').trim()) return msg('msgQ', 'Escreva o enunciado da questão ' + (i + 1) + '.', 'erro');
+    if (q.tipo !== 'aberta') { q.alternativas = (q.alternativas || []).map(t => String(t).trim()); if (q.alternativas.filter(Boolean).length < 2 || q.alternativas.some(t => !t)) return msg('msgQ', 'A questão ' + (i + 1) + ' precisa de pelo menos 2 alternativas preenchidas.', 'erro'); if (q.certa == null || q.certa === '') return msg('msgQ', 'Marque a alternativa certa da questão ' + (i + 1) + '.', 'erro'); } }
+  const quest = PROF.qs.map(q => q.tipo === 'aberta' ? { id: q.id, tipo: 'aberta', enunciado: q.enunciado.trim(), valor: +q.valor || 0 } : { id: q.id, tipo: 'multipla', enunciado: q.enunciado.trim(), alternativas: q.alternativas, valor: +q.valor || 0 });
+  const gab = {}; PROF.qs.forEach(q => { if (q.tipo !== 'aberta') gab[q.id] = +q.certa; });
+  const tot = quest.reduce((s, q) => s + q.valor, 0), e = sb.schema('educa');
+  b.disabled = true;
+  const r1 = await e.from('avaliacoes').update(Object.assign({ questoes: quest }, quest.length ? { nota_max: tot } : {})).eq('id', id);
+  const r2 = r1.error ? r1 : await e.from('gabaritos').upsert({ avaliacao_id: id, respostas: gab }, { onConflict: 'avaliacao_id' });
+  b.disabled = false;
+  if (r2.error) return msg('msgQ', 'Não foi possível salvar: ' + r2.error.message, 'erro');
+  PROF.qs = null; telaProfessor('t-avaliacoes');
+}
+// Notas da avaliação: corrigir abertas e lançar nota de prova fora do portal
+function painelNotasAv(T, a) {
+  const rs = T.res.filter(r => r.avaliacao_id === a.id);
+  $('avPainel').innerHTML = '<div class="card">' + cab('grafico', 'Notas: ' + esc(a.titulo) + (a.nota_max ? ' (máx. ' + f1(a.nota_max) + ')' : '')) +
+    (T.alunos.length ? T.alunos.map(al => { const r = rs.find(x => x.pessoa_id === al.id) || null, st = !r ? ['Sem resposta', 'c'] : ({ em_andamento: ['Respondendo', 'a'], enviado: ['Para corrigir', 'r'], corrigido: ['✓ Corrigida', 'v'] })[r.situacao];
+      return '<div class="nrow"><div class="fl"><span class="avi">' + esc((al.nome[0] || '?').toUpperCase()) + '</span><b style="flex:1">' + esc(al.nome) + '</b>' + chip(st[0], st[1]) + (r && r.nota_auto != null ? '<small class="suave">Automática: ' + f1(r.nota_auto) + '</small>' : '') + '</div>' +
+        (r && (a.questoes || []).length && r.situacao !== 'em_andamento' ? '<details class="inf"><summary>Ver respostas</summary>' + (a.questoes || []).map((q, i) => { const v = (r.respostas || {})[q.id]; return '<p><b>' + (i + 1) + '. ' + esc(q.enunciado) + '</b><br>' + (q.tipo === 'aberta' ? esc(v || '—') : v == null ? '—' : LETRAS[v] + ') ' + esc((q.alternativas || [])[v] || '')) + '</p>'; }).join('') + '</details>' : '') +
+        '<div class="form"><div><label for="rn-' + al.id + '">Nota</label><input id="rn-' + al.id + '" type="number" step="0.5" min="0" value="' + (r && r.nota != null ? r.nota : r && r.nota_auto != null ? r.nota_auto : '') + '"></div><div class="l2"><label for="rc-' + al.id + '">Comentário</label><input id="rc-' + al.id + '" value="' + esc(r && r.comentario || '') + '"></div></div>' +
+        '<p style="margin-top:8px"><button class="bt bt-s" onclick="lancarNota(\'' + a.id + '\',\'' + al.id + '\',' + (r ? 1 : 0) + ',this)">' + (r && r.situacao === 'corrigido' ? 'Atualizar nota' : 'Salvar nota') + '</button></p></div>'; }).join('') : vazioP('Nenhum aluno na turma.')) + '</div>';
+  $('avPainel').scrollIntoView({ behavior: 'smooth' });
+}
+async function lancarNota(av, pid, existe, b) {
+  const n = $('rn-' + pid).value, c = $('rc-' + pid).value.trim();
+  if (n === '') return alert('Digite a nota.');
+  b.disabled = true;
+  const e = sb.schema('educa').from('resultados'), d = { nota: +n, comentario: c || null, situacao: 'corrigido' };
+  const r = existe ? await e.update(d).eq('avaliacao_id', av).eq('pessoa_id', pid) : await e.insert(Object.assign(d, { avaliacao_id: av, pessoa_id: pid, respostas: {} }));
+  b.disabled = false;
+  if (r.error) return alert('Não foi possível salvar: ' + r.error.message);
+  PROF.avm = 'notas'; telaProfessor('t-avaliacoes');
+}
 
 /* ---------- Central de Avisos ---------- */
 let AV = { todos: [], lista: [], lidos: new Set(), sel: null, f: 'todos', q: '', unid: null };
