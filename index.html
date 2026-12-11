@@ -109,10 +109,28 @@ td{padding:13px 12px;border-top:1px solid #f1e8f2;font-size:14px;vertical-align:
 .ambc{cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:8px}.ambc:hover{border-color:var(--vivo)}.ambc.off{opacity:.45;cursor:default}
 .tag{display:inline-block;font-size:12px;background:var(--lil2);color:var(--roxo);border-radius:20px;padding:4px 10px;margin:4px 4px 0 0;font-weight:700}
 .cr2{font-size:13px;text-align:center;border-top:1px solid #ece2ee;padding:16px 24px;background:#fff;margin-top:auto}
+.abas{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:8px;box-shadow:0 6px 18px rgba(97,36,109,.05)}
+.abas a{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;color:var(--txt);text-decoration:none}
+.abas a .ic{width:18px;height:18px;color:var(--vivo)}.abas a:hover{background:var(--lil3)}.abas a.on{background:var(--grad);color:#fff}.abas a.on .ic{color:#fff}
+.vbox{background:var(--lil3);border:1px dashed #e3d4e5;border-radius:16px;padding:28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.vbox>span{width:54px;height:54px;border-radius:16px;background:var(--lil2);display:grid;place-items:center;color:var(--vivo)}.vbox b{font-family:Sora;font-size:17px}
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}.form .l2{grid-column:span 2}.form .l3{grid-column:1/-1}
+textarea{width:100%;padding:12px 14px;border:1px solid #e3d4e5;border-radius:12px;font:inherit;font-size:15px;resize:vertical}
+.mat{display:flex;gap:12px;align-items:flex-start;background:var(--lil3);border:1px solid var(--borda);border-radius:14px;padding:14px}.mat>span{flex:none;width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--vivo)}
+.atv{border-top:1px solid #f1e8f2;padding:16px 0}.atv:first-of-type{border-top:0}
+.entrega{background:var(--lil3);border-radius:14px;padding:14px;margin-top:10px}
+.forma{border:1px solid var(--borda);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:6px;background:#fff}.forma.on{border:2px solid var(--vivo)}.forma>span{width:44px;height:44px;border-radius:12px;background:var(--lil2);display:grid;place-items:center;color:var(--vivo)}.forma b{font-size:16px}
+.forma .bt{align-self:flex-start;margin-top:8px}
+details.inf{margin-top:16px;background:var(--lil3);border-radius:14px;padding:14px 16px}details.inf summary{cursor:pointer;font-weight:800;color:var(--roxo)}
+.pf{display:flex;gap:6px}.pf button{width:42px;height:42px;border-radius:12px;border:1px solid #e3d4e5;background:#fff;font-weight:800;color:var(--txt2)}
+.pf button.on.presente{background:#1d7a46;color:#fff;border-color:#1d7a46}.pf button.on.falta{background:#b3261e;color:#fff;border-color:#b3261e}.pf button.on.justificada{background:var(--vivo);color:#fff;border-color:var(--vivo)}
+.selo.r{background:#fde8e7;color:#9c1f17}
+table.grade td{white-space:nowrap}table.grade select{padding:7px 8px;font-size:13px;border-radius:9px;width:auto}
+select.cel.pago{background:#e3f3e8;color:#1d6b3d;font-weight:800}select.cel.atrasado{background:#fde8e7;color:#9c1f17;font-weight:800}select.cel.informado{background:var(--lil2);color:var(--roxo);font-weight:800}select.cel.isento{background:#eee}
 @media(max-width:1100px){.g7{grid-template-columns:repeat(4,minmax(0,1fr))}.g8{grid-template-columns:repeat(4,minmax(0,1fr))}.hero h1{font-size:56px}}
 @media(max-width:860px){.wrap{padding:0 16px}.hero{padding:38px 26px}.hero h1{font-size:44px}.hstk{display:none}.g4,.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.g7,.g8{grid-template-columns:repeat(3,minmax(0,1fr))}
 .topo nav{display:none}.app{flex-direction:column}.lado{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:10px;gap:4px}.lado:before,.lado .sub,.lado .map{display:none}.lado .lg{width:110px;margin:0 8px 0 0}.lado a{white-space:nowrap;padding:10px 12px}
-.banner{padding:26px}.banner h2{font-size:36px}.bstk{display:none}.barra{padding:12px 16px}.conteudo{padding:16px 12px}.rodape .cr{text-align:left}}
+.form{grid-template-columns:1fr}.form .l2,.form .l3{grid-column:auto}.abas{flex-wrap:nowrap;overflow-x:auto}.abas a{white-space:nowrap}.banner{padding:26px}.banner h2{font-size:36px}.bstk{display:none}.barra{padding:12px 16px}.conteudo{padding:16px 12px}.rodape .cr{text-align:left}}
 </style>
 </head>
 <body>
@@ -233,7 +251,7 @@ td{padding:13px 12px;border-top:1px solid #f1e8f2;font-size:14px;vertical-align:
 <script>
 // A chave pública vem do MAP OS (nunca fica escrita aqui). Só a chave pública: a secreta nunca vai para o navegador.
 const MAPOS = 'https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec';
-const ICONES = {"casa": "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z", "camadas": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5", "livro": "M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0zM12 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0z", "capelo": "M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6", "doc": "M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h6", "check": "M4 4h16v16H4zM8 12l3 3 5-6", "cal": "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5", "pessoas": "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.7 2.6 3 5.5", "ajuda": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01", "tela": "M3 4h18v12H3zM8 20h8M12 16v4", "sairI": "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10", "pasta": "M3 6h7l2 2h9v11H3z", "video": "M3 5h18v12H3zM10 9l4 2-4 2zM8 21h8", "grafico": "M4 20V10M10 20V4M16 20v-8M22 20H2", "globo": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18", "raio": "M13 2L4 14h7l-1 8 9-12h-7z", "balao": "M4 5h16v11H9l-5 4zM9 9.5l1.5 3 1.5-3 1.5 3 1.5-3", "alvo": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12l8-8M17 4h3v3", "moedas": "M6 9a6 3 0 1 0 12 0 6 3 0 1 0-12 0zM6 9v4c0 1.7 2.7 3 6 3s6-1.3 6-3V9M6 13v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4", "pin": "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "templo": "M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18", "mega": "M3 10v4h4l8 5V5L7 10H3zM18 9a4 4 0 0 1 0 6", "folha": "M5 19c0-9 5-14 15-14 0 10-5 15-14 15zM5 19l8-8", "coracao": "M12 20s-8-4.6-8-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.8C20 15.4 12 20 12 20z", "chat": "M4 5h16v11H9l-5 4zM8 10.5h.01M12 10.5h.01M16 10.5h.01", "lista": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4", "escudo": "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z", "relogio": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", "sino": "M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"};
+const ICONES = {"casa": "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z", "camadas": "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5", "livro": "M3 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0zM12 5c3-1.5 6-1.5 9 0v15c-3-1.5-6-1.5-9 0z", "capelo": "M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6", "doc": "M5 3h10l4 4v14H5zM15 3v4h4M8 12h8M8 16h6", "check": "M4 4h16v16H4zM8 12l3 3 5-6", "cal": "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5", "pessoas": "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.6.8 2.7 2.6 3 5.5", "ajuda": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01", "tela": "M3 4h18v12H3zM8 20h8M12 16v4", "sairI": "M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10", "pasta": "M3 6h7l2 2h9v11H3z", "video": "M3 5h18v12H3zM10 9l4 2-4 2zM8 21h8", "grafico": "M4 20V10M10 20V4M16 20v-8M22 20H2", "globo": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18", "raio": "M13 2L4 14h7l-1 8 9-12h-7z", "balao": "M4 5h16v11H9l-5 4zM9 9.5l1.5 3 1.5-3 1.5 3 1.5-3", "alvo": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12l8-8M17 4h3v3", "moedas": "M6 9a6 3 0 1 0 12 0 6 3 0 1 0-12 0zM6 9v4c0 1.7 2.7 3 6 3s6-1.3 6-3V9M6 13v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4", "pin": "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "templo": "M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18", "mega": "M3 10v4h4l8 5V5L7 10H3zM18 9a4 4 0 0 1 0 6", "folha": "M5 19c0-9 5-14 15-14 0 10-5 15-14 15zM5 19l8-8", "coracao": "M12 20s-8-4.6-8-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.8C20 15.4 12 20 12 20z", "chat": "M4 5h16v11H9l-5 4zM8 10.5h.01M12 10.5h.01M16 10.5h.01", "lista": "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4", "escudo": "M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z", "relogio": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2", "cartao": "M3 6h18v12H3zM3 10h18M7 15h4", "sino": "M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"};
 let sb = null, eu = null, vinculos = [], pessoa = null, ABERTAS = [], FILTRO = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -349,34 +367,6 @@ async function entrarNoPortal() {
 }
 async function sair() { await sb.auth.signOut(); location.hash = ''; location.reload(); }
 
-/* ---------- Portal: menu e rotas ---------- */
-const temAmb = k => vinculos.some(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
-function desenharMenu(h) {
-  const itens = [['inicio','casa','Início'],['ambientes','camadas','Meus ambientes'],['projetos','livro','Projetos'],['turmas','capelo','Turmas'],['materiais','doc','Materiais'],['atividades','check','Atividades'],['agenda','cal','Agenda']]
-    .concat(temAmb('gestao') ? [['equipe','pessoas','Equipe']] : []).concat([['suporte','ajuda','Suporte'],['tela-inicial','tela','Tela inicial'],['sair','sairI','Sair']]);
-  $('menu').innerHTML = itens.map(m => '<a href="#' + m[0] + '" class="' + (m[0] === h ? 'on' : '') + '">' + ic(m[1]) + m[2] + '</a>').join('');
-}
-function ir(h) { if (location.hash === '#' + h) rota(); else location.hash = h; }
-function rota() {
-  if (!eu) return;
-  const h = (location.hash || '#inicio').slice(1) || 'inicio';
-  if (h === 'sair') return sair();
-  const ini = h === 'tela-inicial';
-  $('publico').classList.toggle('oculto', !ini); $('app').classList.toggle('oculto', ini);
-  if (ini) { window.scrollTo(0, 0); return; }
-  desenharMenu(h); window.scrollTo(0, 0);
-  const T = { inicio: telaInicio, ambientes: telaAmbientes, projetos: telaProjetos, turmas: telaTurmas, materiais: telaMateriais, atividades: telaAtividades, agenda: telaAgenda, equipe: telaGestao, suporte: telaSuporte };
-  if (h.indexOf('amb-') === 0) return telaAmbiente(h.slice(4));
-  (T[h] || telaInicio)();
-}
-// Com a conta aberta, os links da tela inicial rolam até a seção
-document.addEventListener('click', ev => {
-  const a = ev.target.closest && ev.target.closest('#publico a[href^="#"]');
-  if (!a || !eu) return;
-  const alvo = document.getElementById(a.getAttribute('href').slice(1));
-  if (alvo) { ev.preventDefault(); alvo.scrollIntoView({ behavior: 'smooth' }); }
-});
-
 /* ---------- Dados do aluno ---------- */
 const minhasTurmas = () => vinculos.filter(v => v.turma_id);
 async function proximasAulas(lim) {
@@ -410,7 +400,7 @@ async function telaInicio() {
     '<div class="duas"><div class="a">' +
     '<div class="banner"><div style="flex:1 1 360px;display:flex;flex-direction:column;gap:8px"><p class="bv">Bem-vinda ao</p><h2>Educa <span class="ouro">Army</span></h2><div class="traco" style="margin:8px 0 6px"></div><p class="l">O portal de educação, formação e desenvolvimento do Movimento Army Power.</p></div><span class="stk bstk" aria-hidden="true"></span></div>' +
     '<div><div class="tit"><h2>Acesso rápido</h2></div><div class="g4">' +
-      [['ambientes','camadas','Meus ambientes','Acesse seu espaço de trabalho no Educa Army'],['turmas','capelo','Minhas turmas','Acompanhe aulas, atividades e materiais'],['materiais','pasta','Materiais','Apostilas, guias e conteúdos de apoio'],['agenda','cal','Agenda','Veja os próximos encontros e prazos']]
+      [['ambientes','camadas','Meus ambientes','Acesse seu espaço de trabalho no Educa Army'],['aluno-turmas','capelo','Minhas turmas','Acompanhe aulas, atividades e materiais'],['aluno-materiais','pasta','Materiais','Apostilas, guias e conteúdos de apoio'],['agenda','cal','Agenda','Veja os próximos encontros e prazos']]
       .map(r => '<a class="card rap" href="#' + r[0] + '">' + ic(r[1]) + '<b>' + r[2] + ' <span>›</span></b><small>' + r[3] + '</small></a>').join('') + '</div></div>' +
     '<div><div class="tit"><h2>Projetos educacionais</h2><a href="#projetos">Ver todos os projetos →</a></div><div class="g7">' +
       PROJETOS.map((p, i) => '<a class="proj" href="#projetos" style="color:' + ['#61246d','#993bbe','#7b2a92'][i % 3] + '">' + ic(p[1]) + '<span style="color:var(--txt)">' + esc(p[0]) + '</span></a>').join('') + '</div></div>' +
@@ -433,22 +423,6 @@ async function telaInicio() {
     $('progresso').innerHTML = '<div style="background:var(--lil3);border-radius:16px;padding:16px;display:flex;align-items:center;gap:18px"><svg width="100" height="100" viewBox="0 0 104 104" role="img" aria-label="' + pct + '% das atividades"><circle cx="52" cy="52" r="44" fill="none" stroke="#efe4f0" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="#7b2a92" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100) + ' ' + c + '" transform="rotate(-90 52 52)"/><text x="52" y="59" text-anchor="middle" font-family="Sora" font-size="22" font-weight="800" fill="#1d1320">' + pct + '%</text></svg>' +
       '<div style="flex:1"><b style="display:block">Atividades do mês</b><span class="suave">' + pr.feitas + ' de ' + pr.total + ' concluídas</span><div class="barrinha"><i style="width:' + pct + '%"></i></div></div></div>';
   }
-}
-
-/* ---------- Meus ambientes ---------- */
-function telaAmbientes() {
-  $('tela').innerHTML = '<div class="tit"><h2>Meus ambientes</h2></div><div class="g3">' + Object.keys(AMB).map(k => {
-    const vs = vinculos.filter(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
-    return '<div class="card ambc ' + (vs.length ? '' : 'off') + '" ' + (vs.length ? 'onclick="ir(\'amb-' + k + '\')"' : '') + '><span style="color:var(--vivo)">' + ic(AMB[k].icone) + '</span><h3 style="font-size:19px">' + esc(AMB[k].nome) + '</h3><p class="suave">' + esc(AMB[k].desc) + '</p><div>' +
-      (vs.length ? vs.slice(0, 6).map(v => '<span class="tag">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) + ' · ' + esc(v.turma ? v.turma.nome : v.unidade.nome) + '</span>').join('') : '<span class="suave">Você não tem este ambiente.</span>') + '</div></div>';
-  }).join('') + '</div>' + (vinculos.length ? '' : '<div class="card"><h3 style="font-size:18px">Você ainda não está em nenhuma turma ou equipe do Educa Army</h3><p class="suave" style="margin-top:6px">Escolha uma turma com inscrições abertas em <a href="#turmas">Turmas</a>. Se você já participa, peça à coordenação do seu projeto para conferir o seu cadastro.</p></div>');
-}
-function telaAmbiente(k) {
-  if (!AMB[k]) return telaAmbientes();
-  const vs = vinculos.filter(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
-  $('tela').innerHTML = '<p><a href="#ambientes" style="font-weight:700;text-decoration:none">‹ Meus ambientes</a></p><div class="card"><h2 style="font-size:22px">' + esc(AMB[k].nome) + '</h2><p class="suave" style="margin:4px 0 8px">' + esc(AMB[k].desc) + '</p>' +
-    vs.map(v => '<div class="turma"><div class="n"><b>' + esc(v.turma ? v.turma.nome : v.unidade.nome) + '</b><p class="suave">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) + (v.turma ? ' · ' + esc(v.unidade.nome) : '') + '</p></div></div>').join('') + '</div>' +
-    (k === 'gestao' ? '<p><a class="bt" href="#equipe">Abrir o painel da gestão</a></p>' : '');
 }
 
 /* ---------- Projetos ---------- */
@@ -482,24 +456,6 @@ async function inscrever(turma, b) {
   const t = ABERTAS.find(x => x.id === turma); MINHAS_INSC.unshift(Object.assign(data, { turma: t ? { nome: t.nome, unidade: t.unidade } : null }));
 }
 
-/* ---------- Materiais, atividades, agenda ---------- */
-async function telaMateriais() {
-  $('tela').innerHTML = '<div class="card"><h3 class="ch3">' + ic('pasta') + 'Materiais</h3><div id="lst" class="vazio">Carregando…</div></div>';
-  const { data, error } = await sb.schema('educa').from('materiais').select('id, titulo, descricao, tipo, link, turma_id, unidade:unidade_id').eq('situacao', 'publicado').order('criado_em', { ascending: false }).limit(100);
-  $('lst').innerHTML = error ? 'Não foi possível carregar agora.' : ((data || []).length ? data.map(m => '<div class="turma"><div class="n"><b>' + esc(m.titulo) + '</b><p class="suave">' + esc(m.descricao || '') + '</p></div><a class="bt bt-s" href="' + esc(m.link) + '" target="_blank" rel="noopener">Abrir</a></div>').join('') : '<p class="vazio">Nenhum material publicado para as suas turmas.</p>');
-}
-async function telaAtividades() {
-  $('tela').innerHTML = '<div class="card"><h3 class="ch3">' + ic('check') + 'Atividades</h3><div id="lst" class="vazio">Carregando…</div></div>';
-  const ids = vinculos.filter(v => v.turma_id).map(v => v.turma_id);
-  if (!ids.length) { $('lst').innerHTML = '<p class="vazio">Suas atividades aparecem aqui quando você estiver em uma turma.</p>'; return; }
-  const e = sb.schema('educa');
-  const [{ data: at }, { data: en }] = await Promise.all([e.from('atividades').select('id, titulo, enunciado, link, prazo, turma_id, situacao').in('turma_id', ids).neq('situacao', 'rascunho').order('prazo'), e.from('entregas').select('atividade_id, situacao, nota').eq('pessoa_id', eu)]);
-  const ent = {}; (en || []).forEach(x => ent[x.atividade_id] = x);
-  $('lst').innerHTML = (at || []).length ? at.map(a => { const x = ent[a.id], t = vinculos.find(v => v.turma_id === a.turma_id);
-    return '<div class="turma"><div class="n"><b>' + esc(a.titulo) + '</b><p class="suave">' + esc(t && t.turma ? t.turma.nome : '') + (a.prazo ? ' · prazo ' + esc(dataBR(a.prazo)) : '') + '</p></div>' +
-      (x ? '<span class="selo v">' + (x.situacao === 'corrigida' ? 'Corrigida' + (x.nota != null ? ' · nota ' + esc(x.nota) : '') : x.situacao === 'ajustes' ? 'Pedido de ajustes' : 'Entregue') + '</span>' : '<span class="selo">Para entregar</span>') +
-      (a.link ? ' <a class="bt bt-s bt-c" href="' + esc(a.link) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</div>'; }).join('') : '<p class="vazio">Nenhuma atividade publicada nas suas turmas.</p>';
-}
 async function telaAgenda() {
   $('tela').innerHTML = '<div class="card"><h3 class="ch3">' + ic('cal') + 'Agenda</h3><div id="lst" class="vazio">Carregando…</div></div>';
   const aulas = await proximasAulas(30);
@@ -511,39 +467,449 @@ function telaSuporte() {
     '<div class="turma"><div class="n"><b>Não estou vendo a minha turma</b><p class="suave">Peça à coordenação do projeto para conferir o seu vínculo com a turma.</p></div></div></div>';
 }
 
-/* ---------- Gestão e equipe ---------- */
-let EQ = { lugares: [], insc: [] };
-async function telaGestao() {
-  if (!temAmb('gestao')) return telaInicio();
-  $('tela').innerHTML =
-    '<div class="banner" style="padding:30px 38px"><div style="flex:1 1 360px;display:flex;flex-direction:column;gap:6px"><p class="bv" style="font-size:14px">Painel da gestão</p><h2 style="font-size:42px">Educa <span class="ouro">Army</span></h2><div class="traco" style="margin:8px 0 4px;width:80px"></div><p class="l">Turmas, inscrições, equipe e relatórios dos projetos.</p></div></div>' +
-    '<div class="nums" id="gNums"></div>' +
-    '<div class="duas"><div class="a"><div class="card"><div class="tit"><h3 class="ch3" style="margin:0">' + ic('lista') + 'Inscrições aguardando decisão</h3></div><div class="rola" id="gInsc"><p class="vazio">Carregando…</p></div></div>' +
-    '<div class="card"><h3 class="ch3">' + ic('pessoas') + 'Incluir na equipe do Educa</h3><p class="suave">Inclua quem entra e encerre quem sai. Ninguém é apagado: o histórico fica guardado. Se a pessoa já tiver cadastro no MAP (mesmo e-mail ou telefone), o sistema usa a ficha que já existe.</p>' +
-      '<div class="g3" style="margin-top:4px"><div><label for="eqNome">Nome completo</label><input id="eqNome"></div><div><label for="eqEmail">E-mail</label><input id="eqEmail" type="email"></div><div><label for="eqTel">Telefone (com DDD)</label><input id="eqTel" inputmode="tel"></div></div>' +
-      '<div class="g3"><div style="grid-column:span 2"><label for="eqLugar">Onde atua</label><select id="eqLugar"></select></div><div><label for="eqFuncao">Função</label><select id="eqFuncao"><option value="coordenacao">Coordenação</option><option value="apoio_admin">Apoio administrativo</option><option value="professor">Professor(a)</option><option value="monitor">Monitor(a)</option><option value="mediador">Mediador(a) / Facilitador(a)</option><option value="voluntario">Voluntário(a)</option></select></div></div>' +
-      '<p style="margin-top:14px"><button class="bt" id="bEq" onclick="incluirEquipe()">+ Incluir na equipe</button></p><div id="msgEq" class="msg"></div></div></div>' +
-    '<div class="b"><div class="card"><h3 class="ch3">' + ic('pessoas') + 'Equipe do Educa</h3><div id="eqLista"><p class="vazio">Carregando…</p></div></div>' +
-    '<div class="card"><h3 class="ch3">' + ic('grafico') + 'Turmas por projeto</h3><div id="gBarras"><p class="vazio">Carregando…</p></div></div></div></div>';
+/* ---------- Portal: menu e rotas ---------- */
+const temAmb = k => vinculos.some(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
+const eGestao = () => temAmb('gestao');
+const podeProfessor = () => temAmb('docente') || eGestao();
+function desenharMenu(h) {
+  const base = h.split('-')[0];
+  const itens = [['inicio','casa','Início'],['ambientes','camadas','Meus ambientes'],['aluno','capelo','Área do aluno']]
+    .concat(podeProfessor() ? [['professor','pessoas','Área do professor']] : [])
+    .concat(eGestao() ? [['gestao','escudo','Gestão']] : [])
+    .concat([['turmas','globo','Turmas abertas'],['projetos','livro','Projetos'],['agenda','cal','Agenda'],['suporte','ajuda','Suporte'],['tela-inicial','tela','Tela inicial'],['sair','sairI','Sair']]);
+  $('menu').innerHTML = itens.map(m => '<a href="#' + m[0] + '" class="' + (m[0] === h || m[0] === base ? 'on' : '') + '">' + ic(m[1]) + m[2] + '</a>').join('');
+}
+function ir(h) { if (location.hash === '#' + h) rota(); else location.hash = h; }
+function rota() {
+  if (!eu) return;
+  let h = (location.hash || '#inicio').slice(1) || 'inicio';
+  if (h === 'sair') return sair();
+  const ini = h === 'tela-inicial';
+  $('publico').classList.toggle('oculto', !ini); $('app').classList.toggle('oculto', ini);
+  if (ini) { window.scrollTo(0, 0); return; }
+  const alias = { equipe: 'gestao-equipe', materiais: 'aluno-materiais', atividades: 'aluno-atividades', 'amb-aluno': 'aluno', 'amb-docente': 'professor', 'amb-gestao': 'gestao' };
+  if (alias[h]) h = alias[h];
+  desenharMenu(h); window.scrollTo(0, 0);
+  const base = h.split('-')[0], aba = h.split('-').slice(1).join('-');
+  if (base === 'aluno') return telaAluno(aba);
+  if (base === 'professor') return telaProfessor(aba);
+  if (base === 'gestao') return telaGestao(aba);
+  const T = { inicio: telaInicio, ambientes: telaAmbientes, projetos: telaProjetos, turmas: telaTurmas, agenda: telaAgenda, suporte: telaSuporte };
+  (T[h] || telaInicio)();
+}
+// Com a conta aberta, os links da tela inicial rolam até a seção
+document.addEventListener('click', ev => {
+  const a = ev.target.closest && ev.target.closest('#publico a[href^="#"]');
+  if (!a || !eu) return;
+  const alvo = document.getElementById(a.getAttribute('href').slice(1));
+  if (alvo) { ev.preventDefault(); alvo.scrollIntoView({ behavior: 'smooth' }); }
+});
+
+/* ---------- Peças comuns das áreas ---------- */
+function cabecalho(kicker, titulo, sub) {
+  return '<div class="banner" style="padding:30px 38px"><div style="flex:1 1 360px;display:flex;flex-direction:column;gap:6px"><p class="bv" style="font-size:14px">' + kicker + '</p><h2 style="font-size:40px">' + titulo + '</h2><div class="traco" style="margin:8px 0 4px;width:80px"></div><p class="l">' + sub + '</p></div><span class="stk bstk" style="width:120px" aria-hidden="true"></span></div>';
+}
+function abas(base, lista, atual) { return '<nav class="abas">' + lista.map(a => '<a href="#' + base + '-' + a[0] + '" class="' + (a[0] === atual ? 'on' : '') + '">' + ic(a[1]) + a[2] + '</a>').join('') + '</nav>'; }
+function vazioBox(icone, titulo, texto, extra) { return '<div class="vbox"><span>' + ic(icone) + '</span><b>' + titulo + '</b><p class="suave" style="max-width:520px">' + texto + '</p>' + (extra || '') + '</div>'; }
+const MESN = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01';
+const mesNome = iso => { const p = String(iso).split('-'); return MESN[+p[1] - 1] + '/' + p[0].slice(2); };
+const MES_ATUAL = mesISO(new Date());
+const reais = v => v == null || v === '' ? '' : 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+const hhmm = d => String(d.getHours()).padStart(2, '0') + 'h' + String(d.getMinutes()).padStart(2, '0');
+const dataHora = s => { if (!s) return 'Data a definir'; const d = new Date(s); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() + ' · ' + hhmm(d); };
+function nomeProjeto(t) { const p = t && t.unidade && PROJETOS.find(y => t.unidade.slug === y[2]); return p ? p[0] : (t && t.unidade ? t.unidade.nome : ''); }
+const FORMAS = { parcelado: ['Curso completo parcelado', 'cartao', 'O aluno paga o curso inteiro no cartão e pode parcelar. Configure o link com repasse das taxas ao aluno: você recebe o valor integral.'],
+  assinatura: ['Assinatura mensal', 'cal', 'Cobrança automática todo mês no cartão do aluno, com número fixo de meses.'],
+  pix_automatico: ['Pix Automático', 'raio', 'Só para conta com CNPJ (MEI). O aluno autoriza uma vez no aplicativo do banco e o valor sai sozinho todo mês.'] };
+const MODAL = { a_definir: 'A definir', parcelado: 'Curso parcelado', assinatura: 'Assinatura mensal', pix_automatico: 'Pix Automático', bolsista: 'Bolsista' };
+const SIT_PAG = { informado: ['Informado', ''], pago: ['Pago', 'v'], atrasado: ['Atrasado', 'r'], isento: ['Isento', 'c'], cancelado: ['—', 'c'] };
+const FERR = { infinitepay: 'InfinitePay', mercadopago: 'Mercado Pago', outra: 'Outra' };
+function urlOk(u) { return /^https:\/\/\S+$/.test(u); }
+
+/* ---------- Meus ambientes ---------- */
+function telaAmbientes() {
+  const card = (k, href, pode, txtSem) => {
+    const vs = vinculos.filter(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
+    return '<div class="card ambc ' + (pode ? '' : 'off') + '" ' + (pode ? 'onclick="ir(\'' + href + '\')"' : '') + '><span style="color:var(--vivo)">' + ic(AMB[k].icone) + '</span><h3 style="font-size:19px">' + esc(AMB[k].nome) + '</h3><p class="suave">' + esc(AMB[k].desc) + '</p><div>' +
+      (vs.length ? vs.slice(0, 6).map(v => '<span class="tag">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) + ' · ' + esc(v.turma ? v.turma.nome : v.unidade.nome) + '</span>').join('') : '<span class="suave">' + txtSem + '</span>') + '</div>' +
+      (pode ? '<span class="bt bt-s" style="align-self:flex-start;margin-top:6px">Abrir</span>' : '') + '</div>';
+  };
+  $('tela').innerHTML = cabecalho('Meus ambientes', 'Educa <span class="ouro">Army</span>', 'Cada ambiente reúne as ferramentas de um papel: aluno, professor ou gestão.') +
+    '<div class="g3">' + card('aluno', 'aluno', true, 'Disponível para todos os membros. As turmas aparecem quando a inscrição é aceita.') +
+    card('docente', 'professor', podeProfessor(), 'Para professores, monitores e mediadores do Educa.') +
+    card('gestao', 'gestao', eGestao(), 'Para a coordenação e a Gestão Geral.') + '</div>';
+}
+
+/* ---------- Área do aluno ---------- */
+const turmasAluno = () => vinculos.filter(v => v.funcao === 'aluno' && v.turma_id);
+let ALU = { ent: {} };
+const semTurmaAluno = () => vazioBox('capelo', 'Você ainda não está em nenhuma turma', 'Quando a sua inscrição for aceita, a turma aparece aqui com as aulas, os materiais, as atividades, as notas e o pagamento.', '<a class="bt" href="#turmas" style="margin-top:6px">Ver turmas com inscrições abertas</a>');
+function telaAluno(aba) {
+  aba = aba || 'turmas';
+  $('tela').innerHTML = cabecalho('Área do aluno', 'Meus <span class="ouro">estudos</span>', 'Turmas, aulas, materiais, atividades, notas e pagamentos em um só lugar.') +
+    abas('aluno', [['turmas','capelo','Minhas turmas'],['aulas','video','Aulas e agenda'],['materiais','pasta','Materiais'],['atividades','check','Atividades'],['notas','grafico','Notas e frequência'],['pagamentos','moedas','Pagamentos']], aba) +
+    '<div id="corpo" style="display:flex;flex-direction:column;gap:22px"><p class="vazio">Carregando…</p></div>';
+  ({ turmas: alTurmas, aulas: alAulas, materiais: alMateriais, atividades: alAtividades, notas: alNotas, pagamentos: alPagamentos }[aba] || alTurmas)(turmasAluno());
+}
+function alTurmas(ts) {
+  const pend = MINHAS_INSC.filter(i => ['solicitada','espera'].indexOf(i.situacao) >= 0);
+  $('corpo').innerHTML = (ts.length ? '<div class="g3">' + ts.map(v => '<div class="card" style="display:flex;flex-direction:column;gap:10px"><span class="selo v" style="align-self:flex-start">Turma ativa</span><h3 style="font-size:19px">' + esc(v.turma.nome) + '</h3><p class="suave">' + esc(v.unidade ? v.unidade.nome : '') + '</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto"><a class="bt bt-s" href="#aluno-aulas">Aulas</a><a class="bt bt-s bt-c" href="#aluno-materiais">Materiais</a><a class="bt bt-s bt-c" href="#aluno-pagamentos">Pagamento</a></div></div>').join('') + '</div>'
+    : '<div class="card">' + semTurmaAluno() + '</div>') +
+    (pend.length ? '<div class="card"><h3 class="ch3">' + ic('lista') + 'Pedidos de inscrição em andamento</h3>' + pend.map(i => '<div class="turma"><div class="n"><b>' + esc(i.turma ? i.turma.nome : '') + '</b><p class="suave">Pedido em ' + esc(dataBR(i.criado_em)) + '</p></div><span class="selo">' + SIT_INSC[i.situacao][0] + '</span></div>').join('') + '</div>' : '');
+}
+async function alAulas(ts) {
+  if (!ts.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('video', 'As suas aulas aparecem aqui', 'Data, horário, link para entrar na aula ao vivo e as gravações ficam reunidos nesta aba quando você estiver em uma turma.') + '</div>'; return; }
+  const { data } = await sb.schema('educa').from('aulas').select('id, titulo, descricao, inicio, duracao_min, formato, link_sala, link_gravacao, situacao, turma_id').in('turma_id', ts.map(v => v.turma_id)).neq('situacao', 'cancelada').order('inicio');
+  const agora = new Date(), lst = data || [], prox = lst.filter(a => !a.inicio || new Date(a.inicio) >= agora), ant = lst.filter(a => a.inicio && new Date(a.inicio) < agora).reverse();
+  const nomeT = id => { const v = ts.find(x => x.turma_id === id); return v ? v.turma.nome : ''; };
+  const linha = (a, passada) => '<div class="turma"><div class="n"><b>' + esc(a.titulo) + '</b><p class="suave">' + esc(nomeT(a.turma_id)) + ' · ' + esc(dataHora(a.inicio)) + (a.duracao_min ? ' · ' + a.duracao_min + ' min' : '') + '</p>' + (a.descricao ? '<p class="suave">' + esc(a.descricao) + '</p>' : '') + '</div>' +
+    (!passada && a.link_sala ? '<a class="bt bt-s" href="' + esc(a.link_sala) + '" target="_blank" rel="noopener">Entrar na aula</a>' : '') + (a.link_gravacao ? '<a class="bt bt-s bt-c" href="' + esc(a.link_gravacao) + '" target="_blank" rel="noopener">Ver gravação</a>' : '') + '</div>';
+  $('corpo').innerHTML = '<div class="duas"><div class="a"><div class="card"><h3 class="ch3">' + ic('cal') + 'Próximas aulas</h3>' + (prox.length ? prox.map(a => linha(a, false)).join('') : '<p class="vazio">Nenhuma aula agendada.</p>') + '</div></div>' +
+    '<div class="b"><div class="card"><h3 class="ch3">' + ic('video') + 'Aulas anteriores e gravações</h3>' + (ant.length ? ant.map(a => linha(a, true)).join('') : '<p class="vazio">Nenhuma aula realizada ainda.</p>') + '</div></div></div>';
+}
+async function alMateriais(ts) {
+  const { data, error } = await sb.schema('educa').from('materiais').select('id, titulo, descricao, tipo, link, turma_id').eq('situacao', 'publicado').order('criado_em', { ascending: false }).limit(200);
+  const lst = data || [];
+  const nomeT = id => { const v = ts.find(x => x.turma_id === id); return v ? v.turma.nome : 'Materiais abertos'; };
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('pasta') + 'Materiais das minhas turmas</h3>' + (error ? '<p class="erro">Não foi possível carregar agora.</p>' : lst.length ?
+    '<div class="g3">' + lst.map(m => '<div class="mat"><span>' + ic(m.tipo === 'video' ? 'video' : m.tipo === 'link' ? 'globo' : 'doc') + '</span><div style="flex:1;min-width:0"><b>' + esc(m.titulo) + '</b><p class="suave">' + esc(nomeT(m.turma_id)) + (m.descricao ? ' · ' + esc(m.descricao) : '') + '</p><a href="' + esc(m.link) + '" target="_blank" rel="noopener" style="font-weight:800">Abrir ›</a></div></div>').join('') + '</div>'
+    : vazioBox('pasta', 'Nenhum material publicado', 'Apostilas, vídeos e links que o professor publicar para as suas turmas aparecem aqui.')) + '</div>';
+}
+async function alAtividades(ts) {
+  if (!ts.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('check', 'As suas atividades aparecem aqui', 'Exercícios, desafios e redações da turma, com prazo, entrega pelo portal e a correção do professor.') + '</div>'; return; }
+  const e = sb.schema('educa');
+  const [{ data: at }, { data: en }] = await Promise.all([e.from('atividades').select('id, titulo, enunciado, link, prazo, turma_id, situacao, vale_nota, nota_max').in('turma_id', ts.map(v => v.turma_id)).neq('situacao', 'rascunho').order('prazo'), e.from('entregas').select('atividade_id, situacao, nota, comentario, link_arquivo, texto').eq('pessoa_id', eu)]);
+  ALU.ent = {}; (en || []).forEach(x => ALU.ent[x.atividade_id] = x);
+  const lst = at || [];
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('check') + 'Atividades</h3>' + (lst.length ? lst.map(a => {
+    const x = ALU.ent[a.id], t = ts.find(v => v.turma_id === a.turma_id), pode = a.situacao === 'publicada' && (!x || x.situacao === 'ajustes' || x.situacao === 'enviada');
+    return '<div class="atv"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="flex:1 1 240px;font-size:16px">' + esc(a.titulo) + '</b>' +
+      (x ? '<span class="selo ' + (x.situacao === 'corrigida' ? 'v' : x.situacao === 'ajustes' ? 'r' : '') + '">' + (x.situacao === 'corrigida' ? 'Corrigida' + (x.nota != null ? ' · nota ' + esc(x.nota) + (a.nota_max ? '/' + esc(a.nota_max) : '') : '') : x.situacao === 'ajustes' ? 'Ajustes pedidos' : 'Entregue') + '</span>' : '<span class="selo">Para entregar</span>') + '</div>' +
+      '<p class="suave">' + esc(t ? t.turma.nome : '') + (a.prazo ? ' · prazo ' + esc(dataBR(a.prazo)) : '') + '</p>' + (a.enunciado ? '<p style="margin-top:6px;white-space:pre-line">' + esc(a.enunciado) + '</p>' : '') +
+      (a.link ? '<p style="margin-top:6px"><a href="' + esc(a.link) + '" target="_blank" rel="noopener" style="font-weight:800">Abrir o material da atividade ›</a></p>' : '') +
+      (x && x.comentario ? '<p class="destaque" style="margin-top:8px;display:block"><b>Comentário do professor:</b> ' + esc(x.comentario) + '</p>' : '') +
+      (pode ? '<div class="form" style="margin-top:6px"><div class="l2"><label for="el-' + a.id + '">Link do seu arquivo (Google Drive, documento…)</label><input id="el-' + a.id + '" placeholder="https://" value="' + esc(x && x.link_arquivo || '') + '"></div><div style="display:flex;align-items:flex-end"><button class="bt" style="width:100%" onclick="entregar(\'' + a.id + '\')">' + (x ? 'Reenviar' : 'Enviar entrega') + '</button></div>' +
+        '<div class="l3"><label for="et-' + a.id + '">Resposta ou observação (opcional)</label><textarea id="et-' + a.id + '" rows="2">' + esc(x && x.texto || '') + '</textarea></div></div>' : '') + '</div>';
+  }).join('') : vazioBox('check', 'Nenhuma atividade publicada', 'Quando o professor publicar uma atividade, ela aparece aqui com o prazo e o espaço para a sua entrega.')) + '</div>';
+}
+async function entregar(atv) {
+  const link = $('el-' + atv).value.trim(), texto = $('et-' + atv).value.trim();
+  if (!link && !texto) return alert('Cole o link do arquivo ou escreva a sua resposta.');
+  if (link && !urlOk(link)) return alert('O link precisa começar com https://');
+  const e = sb.schema('educa'), d = { link_arquivo: link || null, texto: texto || null };
+  const r = ALU.ent[atv] ? await e.from('entregas').update(Object.assign(d, { situacao: 'enviada' })).eq('atividade_id', atv).eq('pessoa_id', eu) : await e.from('entregas').insert(Object.assign(d, { atividade_id: atv, pessoa_id: eu }));
+  if (r.error) return alert('Não foi possível enviar: ' + r.error.message);
+  telaAluno('atividades');
+}
+async function alNotas(ts) {
+  if (!ts.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('grafico', 'Notas e frequência', 'A sua presença em cada aula e as notas das atividades corrigidas aparecem aqui, turma por turma.') + '</div>'; return; }
+  const e = sb.schema('educa');
+  const [{ data: fr }, { data: en }] = await Promise.all([e.from('frequencia').select('situacao, aula:aulas(titulo, inicio, turma_id)').eq('pessoa_id', eu), e.from('entregas').select('nota, situacao, atividade:atividades(titulo, turma_id, nota_max)').eq('pessoa_id', eu)]);
+  $('corpo').innerHTML = '<div class="g3">' + ts.map(v => {
+    const f = (fr || []).filter(x => x.aula && x.aula.turma_id === v.turma_id), pres = f.filter(x => x.situacao !== 'falta').length, pct = f.length ? Math.round(pres * 100 / f.length) : null;
+    const n = (en || []).filter(x => x.atividade && x.atividade.turma_id === v.turma_id && x.situacao === 'corrigida');
+    return '<div class="card"><h3 style="font-size:18px">' + esc(v.turma.nome) + '</h3><p class="suave">' + esc(v.unidade ? v.unidade.nome : '') + '</p>' +
+      '<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-weight:800"><span>Frequência</span><span>' + (pct == null ? '—' : pct + '%') + '</span></div><div class="barrinha"><i style="width:' + (pct || 0) + '%"></i></div><p class="suave" style="margin-top:4px">' + (f.length ? pres + ' de ' + f.length + ' aulas com presença' : 'Nenhuma chamada registrada.') + '</p></div>' +
+      '<b>Notas</b>' + (n.length ? n.map(x => '<div class="turma" style="padding:8px 0"><div class="n">' + esc(x.atividade.titulo) + '</div><span class="selo v">' + esc(x.nota == null ? 'Corrigida' : x.nota + (x.atividade.nota_max ? '/' + x.atividade.nota_max : '')) + '</span></div>').join('') : '<p class="vazio">Nenhuma atividade corrigida.</p>') + '</div>';
+  }).join('') + '</div>';
+}
+async function alPagamentos(ts) {
+  const ids = Array.from(new Set(ts.map(v => v.turma_id).concat(MINHAS_INSC.filter(i => ['solicitada','aceita','espera'].indexOf(i.situacao) >= 0).map(i => i.turma_id))));
+  const aviso = '<div class="card" style="display:flex;gap:14px;align-items:center"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:var(--lil2);display:grid;place-items:center;color:var(--vivo)">' + ic('escudo') + '</span><p class="suave" style="flex:1">O pagamento é feito direto ao professor, pela ferramenta escolhida por ele. O MAP não recebe valores e não vê dados do seu cartão. Depois de pagar, informe aqui para o professor confirmar.</p></div>';
+  if (!ids.length) { $('corpo').innerHTML = aviso + '<div class="card">' + vazioBox('moedas', 'Pagamentos das suas turmas', 'Ao entrar em uma turma paga, você escolhe aqui como pagar: curso completo parcelado no cartão, assinatura mensal ou Pix Automático. Os seus pagamentos e a confirmação do professor ficam registrados nesta aba.') + '</div>'; return; }
+  const e = sb.schema('educa');
+  const [{ data: lk }, { data: cb }, { data: pg }] = await Promise.all([e.from('links_pagamento').select('*').in('turma_id', ids).eq('situacao', 'ativo'), e.from('cobranca_alunos').select('*').eq('pessoa_id', eu), e.from('pagamentos').select('*').eq('pessoa_id', eu).order('competencia', { ascending: false })]);
+  const nomeT = id => { const v = ts.find(x => x.turma_id === id); if (v) return v.turma.nome; const i = MINHAS_INSC.find(x => x.turma_id === id); return i && i.turma ? i.turma.nome : 'Turma'; };
+  const meses = []; for (let k = -2; k <= 1; k++) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + k); meses.push(mesISO(d)); }
+  $('corpo').innerHTML = aviso + ids.map(id => {
+    const links = (lk || []).filter(l => l.turma_id === id), c = (cb || []).find(x => x.turma_id === id), pgs = (pg || []).filter(p => p.turma_id === id);
+    if (c && c.modalidade === 'bolsista') return '<div class="card"><h3 style="font-size:19px">' + esc(nomeT(id)) + '</h3><p style="margin-top:8px"><span class="selo v">Bolsa nesta turma</span> <span class="suave">Você não tem pagamentos a fazer.</span></p></div>';
+    return '<div class="card"><div class="tit"><h3 style="font-size:19px">' + esc(nomeT(id)) + '</h3>' + (c && c.modalidade !== 'a_definir' ? '<span class="selo">' + MODAL[c.modalidade] + '</span>' : '') + '</div>' +
+      (links.length ? '<p class="suave" style="margin-bottom:10px">Escolha como pagar. O link abre na ferramenta de pagamento do professor.</p><div class="g3">' + links.map(l => '<div class="forma ' + (c && c.modalidade === l.forma ? 'on' : '') + '"><span>' + ic(FORMAS[l.forma][1]) + '</span><b>' + FORMAS[l.forma][0] + '</b><p class="suave">' +
+          (l.forma === 'parcelado' ? (l.valor ? reais(l.valor) + ' pelo curso' + (l.meses ? ' de ' + l.meses + ' meses' : '') + '. ' : '') + 'Pode parcelar no cartão; as taxas do parcelamento ficam por conta de quem parcela.' : l.forma === 'assinatura' ? (l.valor ? reais(l.valor) + ' por mês' + (l.meses ? ', por ' + l.meses + ' meses' : '') + '. ' : '') + 'Cobrança automática no cartão.' : (l.valor ? reais(l.valor) + ' por mês. ' : '') + 'Autorize uma vez no app do seu banco.') +
+          (l.instrucoes ? '<br>' + esc(l.instrucoes) : '') + '</p><button class="bt bt-s" onclick="alPagar(\'' + id + '\',\'' + l.forma + '\',\'' + esc(l.url) + '\')">Pagar com ' + esc(FERR[l.ferramenta] || 'o professor') + '</button></div>').join('') + '</div>'
+        : vazioBox('moedas', 'Formas de pagamento a caminho', 'Assim que o professor cadastrar os links desta turma, as opções aparecem aqui.')) +
+      '<details class="inf" ' + (links.length ? 'open' : '') + '><summary>Informar um pagamento feito</summary><div class="form"><div><label for="pm-' + id + '">Referente a</label><select id="pm-' + id + '">' +
+        (c && c.modalidade === 'parcelado' ? '<option value="curso">Curso completo</option>' : '') + meses.map(m => '<option value="' + m + '" ' + (m === MES_ATUAL ? 'selected' : '') + '>Mensalidade de ' + mesNome(m) + '</option>').join('') + '</select></div>' +
+        '<div class="l2"><label for="pc-' + id + '">Link do comprovante (opcional)</label><input id="pc-' + id + '" placeholder="https://"></div><div class="l3"><label for="po-' + id + '">Observação (opcional)</label><input id="po-' + id + '"></div></div>' +
+        '<p style="margin-top:12px"><button class="bt" onclick="alInformar(\'' + id + '\')">Informar pagamento</button></p></details>' +
+      '<h4 style="margin:16px 0 4px;font-family:Sora">Meus pagamentos</h4>' + (pgs.length ? pgs.map(p => '<div class="turma" style="padding:10px 0"><div class="n"><b>' + (p.referente === 'curso' ? 'Curso completo' : 'Mensalidade de ' + mesNome(p.competencia)) + '</b>' + (p.observacao ? '<p class="suave">' + esc(p.observacao) + '</p>' : '') + '</div><span class="selo ' + SIT_PAG[p.situacao][1] + '">' + (p.situacao === 'informado' ? 'Aguardando confirmação' : SIT_PAG[p.situacao][0]) + '</span></div>').join('') : '<p class="vazio">Nenhum pagamento registrado.</p>') + '</div>';
+  }).join('');
+}
+async function alPagar(turma, forma, url) {
+  await sb.schema('educa').from('cobranca_alunos').upsert({ turma_id: turma, pessoa_id: eu, modalidade: forma }, { onConflict: 'turma_id,pessoa_id' });
+  window.open(url, '_blank', 'noopener');
+  telaAluno('pagamentos');
+}
+async function alInformar(turma) {
+  const ref = $('pm-' + turma).value, comp = $('pc-' + turma).value.trim(), obs = $('po-' + turma).value.trim();
+  if (comp && !urlOk(comp)) return alert('O link do comprovante precisa começar com https://');
+  const d = { turma_id: turma, pessoa_id: eu, competencia: ref === 'curso' ? MES_ATUAL : ref, referente: ref === 'curso' ? 'curso' : 'mes', situacao: 'informado', comprovante: comp || null, observacao: obs || null };
+  const { error } = await sb.schema('educa').from('pagamentos').upsert(d, { onConflict: 'turma_id,pessoa_id,competencia' });
+  if (error) return alert('Não foi possível informar: ' + error.message);
+  alert('Pagamento informado. O professor confere e confirma.'); telaAluno('pagamentos');
+}
+
+/* ---------- Área do professor ---------- */
+let PROF = { turmas: null, turma: null, alunos: [], aula: null, atv: null };
+const DOCENTE = ['professor','monitor','mediador'];
+async function carregarTurmasProf() {
+  const { data } = await sb.schema('nucleo').from('turmas').select('id, nome, nivel, vagas, inicio, fim, situacao, horarios, unidade_id, unidade:unidades(nome, slug)').in('situacao', ['planejada','inscricoes','andamento']).order('nome');
+  const ids = vinculos.filter(v => DOCENTE.indexOf(v.funcao) >= 0 && v.turma_id).map(v => v.turma_id);
+  const slugs = vinculos.filter(v => !v.turma_id && v.unidade && (DOCENTE.indexOf(v.funcao) >= 0 || AMB.gestao.funcoes.indexOf(v.funcao) >= 0)).map(v => v.unidade.slug);
+  return (data || []).filter(t => t.unidade && t.unidade.slug.indexOf('educa') === 0 && (ids.indexOf(t.id) >= 0 || slugs.some(s => s === 'map' || t.unidade.slug.indexOf(s) === 0)));
+}
+async function alunosDaTurma(tid) {
+  const { data } = await sb.schema('nucleo').from('vinculos').select('id, pessoa_id, inicio, pessoa:pessoas(nome, nome_social, codigo_map)').eq('turma_id', tid).eq('funcao', 'aluno').eq('situacao', 'ativo');
+  return (data || []).map(v => ({ id: v.pessoa_id, nome: v.pessoa ? (v.pessoa.nome_social || v.pessoa.nome) : '', mat: v.pessoa ? v.pessoa.codigo_map : '', desde: v.inicio })).sort((a, b) => a.nome.localeCompare(b.nome));
+}
+const ABAS_PROF = [['visao','casa','Visão da turma'],['alunos','pessoas','Alunos'],['aulas','video','Aulas'],['chamada','check','Chamada'],['materiais','pasta','Materiais'],['atividades','doc','Atividades'],['pagamentos','moedas','Pagamentos']];
+async function telaProfessor(aba) {
+  if (!podeProfessor()) return telaAmbientes();
+  aba = aba || 'visao';
+  $('tela').innerHTML = cabecalho('Área do professor', 'Minhas <span class="ouro">turmas</span>', 'Alunos, aulas, chamada, materiais, atividades e pagamentos de cada turma.') + '<div id="selTurma"></div>' + abas('professor', ABAS_PROF, aba) + '<div id="corpo" style="display:flex;flex-direction:column;gap:22px"><p class="vazio">Carregando…</p></div>';
+  if (!PROF.turmas) PROF.turmas = await carregarTurmasProf();
+  if (PROF.turma && !PROF.turmas.find(t => t.id === PROF.turma)) PROF.turma = null;
+  if (!PROF.turma && PROF.turmas.length) PROF.turma = PROF.turmas[0].id;
+  const t = PROF.turmas.find(x => x.id === PROF.turma);
+  $('selTurma').innerHTML = PROF.turmas.length ? '<div class="card" style="padding:16px 18px"><label for="selT" style="margin-top:0">Turma</label><select id="selT" onchange="PROF.turma=this.value;PROF.aula=null;PROF.atv=null;telaProfessor(\'' + aba + '\')">' +
+    PROF.turmas.map(x => '<option value="' + x.id + '" ' + (x.id === PROF.turma ? 'selected' : '') + '>' + esc(x.nome) + ' — ' + esc(nomeProjeto(x)) + '</option>').join('') + '</select></div>' : '';
+  if (!t) { $('corpo').innerHTML = '<div class="card">' + vazioBox('pessoas', 'Nenhuma turma ligada a você', 'Quando a coordenação incluir você como professor(a) de uma turma, em Gestão › Equipe, ela aparece aqui com todas as abas acima.') +
+    '<div class="g3" style="margin-top:16px">' + ABAS_PROF.slice(1).map(a => '<div class="mat"><span>' + ic(a[1]) + '</span><div><b>' + a[2] + '</b><p class="suave">' + ({ alunos: 'Lista da turma com forma de pagamento, situação do mês e frequência.', aulas: 'Agende aulas com data, horário e link da sala; publique as gravações.', chamada: 'Marque presença, falta ou falta justificada em cada aula.', materiais: 'Publique apostilas, vídeos e links só para a turma.', atividades: 'Crie atividades com prazo, receba as entregas e corrija.', pagamentos: 'Cadastre seus links de pagamento e confirme quem pagou no mês.' })[a[0]] + '</p></div></div>').join('') + '</div></div>'; return; }
+  PROF.alunos = await alunosDaTurma(t.id);
+  ({ visao: prVisao, alunos: prAlunos, aulas: prAulas, chamada: prChamada, materiais: prMateriais, atividades: prAtividades, pagamentos: prPagamentos }[aba] || prVisao)(t);
+}
+async function dadosPagTurma(tid) {
+  const e = sb.schema('educa');
+  const [{ data: lk }, { data: cb }, { data: pg }] = await Promise.all([e.from('links_pagamento').select('*').eq('turma_id', tid).eq('situacao', 'ativo'), e.from('cobranca_alunos').select('*').eq('turma_id', tid), e.from('pagamentos').select('*').eq('turma_id', tid)]);
+  return { links: lk || [], cob: cb || [], pag: pg || [] };
+}
+function sitMes(D, pid, mes) {
+  const c = D.cob.find(x => x.pessoa_id === pid), m = c ? c.modalidade : 'a_definir';
+  if (m === 'bolsista') return ['Bolsa', 'c'];
+  if (m === 'parcelado') { const p = D.pag.find(x => x.pessoa_id === pid && x.referente === 'curso'); return p ? (p.situacao === 'pago' ? ['Quitado', 'v'] : [SIT_PAG[p.situacao][0], SIT_PAG[p.situacao][1]]) : ['Curso a pagar', 'r']; }
+  const p = D.pag.find(x => x.pessoa_id === pid && x.competencia === mes && x.referente === 'mes');
+  return p ? SIT_PAG[p.situacao] : ['Sem registro', ''];
+}
+async function prVisao(t) {
+  const e = sb.schema('educa');
+  const [{ data: au }, { data: at }, D] = await Promise.all([e.from('aulas').select('id, titulo, inicio, situacao, link_sala').eq('turma_id', t.id).neq('situacao', 'cancelada').order('inicio'), e.from('atividades').select('id, situacao').eq('turma_id', t.id), dadosPagTurma(t.id)]);
+  const agora = new Date(), prox = (au || []).filter(a => !a.inicio || new Date(a.inicio) >= agora);
+  const pagantes = PROF.alunos.filter(a => { const c = D.cob.find(x => x.pessoa_id === a.id); return !c || c.modalidade !== 'bolsista'; });
+  const emDia = pagantes.filter(a => ['Pago','Quitado'].indexOf(sitMes(D, a.id, MES_ATUAL)[0]) >= 0).length;
+  const hor = (t.horarios || []).map(h => h.texto || '').filter(Boolean).join(' · ');
+  $('corpo').innerHTML = '<div class="nums">' + [['pessoas', PROF.alunos.length, 'alunos na turma'], ['cal', prox.length, 'próximas aulas'], ['doc', (at || []).filter(x => x.situacao === 'publicada').length, 'atividades publicadas'], ['moedas', emDia + '/' + pagantes.length, 'pagamentos do mês em dia']]
+      .map(x => '<div class="card num"><span>' + ic(x[0]) + '</span><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>' +
+    '<div class="duas"><div class="a"><div class="card"><div class="tit"><h3 class="ch3" style="margin:0">' + ic('cal') + 'Próximas aulas</h3><a href="#professor-aulas">Agendar aula →</a></div>' + (prox.length ? prox.slice(0, 5).map(a => '<div class="turma"><div class="n"><b>' + esc(a.titulo) + '</b><p class="suave">' + esc(dataHora(a.inicio)) + '</p></div>' + (a.link_sala ? '<a class="bt bt-s" href="' + esc(a.link_sala) + '" target="_blank" rel="noopener">Abrir sala</a>' : '') + '</div>').join('') : '<p class="vazio">Nenhuma aula agendada.</p>') + '</div></div>' +
+    '<div class="b"><div class="card"><h3 class="ch3">' + ic('capelo') + 'Sobre a turma</h3>' + [['Projeto', nomeProjeto(t)], ['Situação', ({ planejada: 'Planejada', inscricoes: 'Inscrições abertas', andamento: 'Em andamento' })[t.situacao]], ['Nível', t.nivel], ['Vagas', t.vagas], ['Início', dataBR(t.inicio)], ['Fim', dataBR(t.fim)], ['Dias e horários', hor]].filter(x => x[1]).map(x => '<div class="turma" style="padding:9px 0"><div class="n suave">' + x[0] + '</div><b>' + esc(x[1]) + '</b></div>').join('') + '</div>' +
+    '<div class="card"><h3 class="ch3">' + ic('moedas') + 'Formas de pagamento</h3>' + (D.links.length ? D.links.map(l => '<p style="margin:4px 0">' + FORMAS[l.forma][0] + ' · <span class="suave">' + esc(FERR[l.ferramenta]) + '</span></p>').join('') : '<p class="vazio">Nenhum link cadastrado.</p>') + '<a href="#professor-pagamentos" style="font-weight:800;text-decoration:none">Abrir pagamentos →</a></div></div></div>';
+}
+async function prAlunos(t) {
+  if (!PROF.alunos.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('pessoas', 'Nenhum aluno nesta turma', 'As inscrições aceitas pela coordenação entram aqui automaticamente, com a forma de pagamento e a frequência de cada aluno.') + '</div>'; return; }
+  const e = sb.schema('educa');
+  const [{ data: au }, D] = await Promise.all([e.from('aulas').select('id').eq('turma_id', t.id), dadosPagTurma(t.id)]);
+  const aids = (au || []).map(a => a.id);
+  const { data: fr } = aids.length ? await e.from('frequencia').select('pessoa_id, situacao').in('aula_id', aids) : { data: [] };
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('pessoas') + 'Alunos da turma (' + PROF.alunos.length + ')</h3><div class="rola"><table><thead><tr><th>Aluno</th><th>Matrícula</th><th>Forma de pagamento</th><th>Pagamento de ' + mesNome(MES_ATUAL) + '</th><th>Frequência</th></tr></thead><tbody>' +
+    PROF.alunos.map(a => { const c = D.cob.find(x => x.pessoa_id === a.id), s = sitMes(D, a.id, MES_ATUAL), f = (fr || []).filter(x => x.pessoa_id === a.id), p = f.filter(x => x.situacao !== 'falta').length;
+      return '<tr><td><b>' + esc(a.nome) + '</b></td><td>' + esc(a.mat) + '</td><td>' + MODAL[c ? c.modalidade : 'a_definir'] + '</td><td><span class="selo ' + s[1] + '">' + s[0] + '</span></td><td>' + (f.length ? Math.round(p * 100 / f.length) + '% <span class="suave">(' + p + '/' + f.length + ')</span>' : '—') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+}
+async function prAulas(t) {
+  const { data } = await sb.schema('educa').from('aulas').select('*').eq('turma_id', t.id).order('inicio');
+  const lst = data || [];
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('video') + 'Agendar aula</h3><div class="form">' +
+    '<div class="l2"><label for="au-t">Título da aula *</label><input id="au-t" placeholder="Ex.: Aula 1 — Apresentação"></div><div><label for="au-f">Formato</label><select id="au-f"><option value="ao_vivo">Ao vivo</option><option value="gravada">Gravada</option><option value="encontro">Encontro presencial</option></select></div>' +
+    '<div><label for="au-d">Data *</label><input id="au-d" type="date"></div><div><label for="au-h">Horário *</label><input id="au-h" type="time"></div><div><label for="au-m">Duração (minutos)</label><input id="au-m" type="number" min="15" step="15" value="60"></div>' +
+    '<div class="l2"><label for="au-l">Link da sala (Meet, Zoom…)</label><input id="au-l" placeholder="https://"></div><div><label for="au-g">Link da gravação</label><input id="au-g" placeholder="https://"></div>' +
+    '<div class="l3"><label for="au-x">Descrição (opcional)</label><input id="au-x"></div></div><p style="margin-top:14px"><button class="bt" id="bAu" onclick="salvarAula(\'' + t.id + '\')">Agendar aula</button></p><div id="msgAu" class="msg"></div></div>' +
+    '<div class="card"><h3 class="ch3">' + ic('cal') + 'Aulas da turma (' + lst.length + ')</h3>' + (lst.length ? lst.map(a => '<div class="turma"><div class="n"><b>' + esc(a.titulo) + '</b><p class="suave">' + esc(dataHora(a.inicio)) + ' · ' + ({ ao_vivo: 'Ao vivo', gravada: 'Gravada', encontro: 'Presencial' })[a.formato] + (a.link_gravacao ? ' · com gravação' : '') + '</p></div>' +
+      '<span class="selo ' + (a.situacao === 'realizada' ? 'v' : a.situacao === 'cancelada' ? 'c' : '') + '">' + ({ prevista: 'Prevista', realizada: 'Realizada', cancelada: 'Cancelada' })[a.situacao] + '</span>' +
+      (a.situacao === 'prevista' ? '<button class="bt bt-s" onclick="sitAula(\'' + a.id + '\',\'realizada\')">Realizada</button><button class="bt bt-s bt-c" onclick="sitAula(\'' + a.id + '\',\'cancelada\')">Cancelar</button>' : '') +
+      '<button class="bt bt-s bt-c" onclick="gravAula(\'' + a.id + '\')">Gravação</button><button class="bt bt-s bt-c" onclick="PROF.aula=\'' + a.id + '\';ir(\'professor-chamada\')">Chamada</button></div>').join('') : '<p class="vazio">Nenhuma aula agendada.</p>') + '</div>';
+}
+async function salvarAula(tid) {
+  const t = $('au-t').value.trim(), d = $('au-d').value, h = $('au-h').value, l = $('au-l').value.trim(), g = $('au-g').value.trim();
+  if (!t || !d || !h) return msg('msgAu', 'Preencha título, data e horário.', 'erro');
+  if ((l && !urlOk(l)) || (g && !urlOk(g))) return msg('msgAu', 'Os links precisam começar com https://', 'erro');
+  $('bAu').disabled = true;
+  const { error } = await sb.schema('educa').from('aulas').insert({ turma_id: tid, titulo: t, inicio: new Date(d + 'T' + h).toISOString(), duracao_min: +$('au-m').value || 60, formato: $('au-f').value, link_sala: l || null, link_gravacao: g || null, descricao: $('au-x').value.trim() || null });
+  $('bAu').disabled = false;
+  if (error) return msg('msgAu', 'Não foi possível agendar: ' + error.message, 'erro');
+  telaProfessor('aulas');
+}
+async function sitAula(id, s) { const { error } = await sb.schema('educa').from('aulas').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); telaProfessor('aulas'); }
+async function gravAula(id) { const g = prompt('Cole o link da gravação (https://):'); if (g === null) return; if (g && !urlOk(g.trim())) return alert('O link precisa começar com https://'); const { error } = await sb.schema('educa').from('aulas').update({ link_gravacao: g.trim() || null }).eq('id', id); if (error) return alert(error.message); telaProfessor('aulas'); }
+async function prChamada(t) {
+  const { data } = await sb.schema('educa').from('aulas').select('id, titulo, inicio, situacao').eq('turma_id', t.id).neq('situacao', 'cancelada').order('inicio', { ascending: false });
+  const aulas = data || [];
+  if (!aulas.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('check', 'Agende uma aula para fazer a chamada', 'A chamada é feita aula por aula: presença, falta ou falta justificada. A frequência de cada aluno é calculada sozinha.', '<a class="bt" href="#professor-aulas" style="margin-top:6px">Agendar aula</a>') + '</div>'; return; }
+  if (!PROF.aula || !aulas.find(a => a.id === PROF.aula)) { const passada = aulas.find(a => a.inicio && new Date(a.inicio) <= new Date()); PROF.aula = (passada || aulas[aulas.length - 1]).id; }
+  const { data: fr } = await sb.schema('educa').from('frequencia').select('pessoa_id, situacao').eq('aula_id', PROF.aula);
+  const marca = {}; (fr || []).forEach(x => marca[x.pessoa_id] = x.situacao);
+  const cont = s => Object.values(marca).filter(x => x === s).length;
+  $('corpo').innerHTML = '<div class="card"><div class="form"><div class="l2"><label for="selA" style="margin-top:0">Aula</label><select id="selA" onchange="PROF.aula=this.value;telaProfessor(\'chamada\')">' + aulas.map(a => '<option value="' + a.id + '" ' + (a.id === PROF.aula ? 'selected' : '') + '>' + esc(dataHora(a.inicio)) + ' — ' + esc(a.titulo) + '</option>').join('') + '</select></div>' +
+    '<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><span class="selo v">' + cont('presente') + ' presentes</span><span class="selo r">' + cont('falta') + ' faltas</span><span class="selo">' + cont('justificada') + ' justificadas</span></div></div></div>' +
+    '<div class="card"><h3 class="ch3">' + ic('check') + 'Chamada</h3>' + (PROF.alunos.length ? PROF.alunos.map(a => '<div class="turma"><div class="n"><b>' + esc(a.nome) + '</b><p class="suave">' + esc(a.mat) + '</p></div><div class="pf">' +
+      [['presente','P','Presente'],['falta','F','Falta'],['justificada','J','Justificada']].map(o => '<button class="' + (marca[a.id] === o[0] ? 'on ' + o[0] : '') + '" title="' + o[2] + '" aria-label="' + o[2] + '" onclick="marcar(\'' + a.id + '\',\'' + o[0] + '\')">' + o[1] + '</button>').join('') + '</div></div>').join('')
+      : '<p class="vazio">Nenhum aluno na turma.</p>') + '</div>';
+}
+async function marcar(pid, s) {
+  const { error } = await sb.schema('educa').from('frequencia').upsert({ aula_id: PROF.aula, pessoa_id: pid, situacao: s }, { onConflict: 'aula_id,pessoa_id' });
+  if (error) return alert('Não foi possível registrar: ' + error.message);
+  telaProfessor('chamada');
+}
+async function prMateriais(t) {
+  const { data } = await sb.schema('educa').from('materiais').select('*').eq('turma_id', t.id).neq('situacao', 'arquivado').order('criado_em', { ascending: false });
+  const lst = data || [];
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('pasta') + 'Publicar material</h3><div class="form"><div class="l2"><label for="mt-t">Título *</label><input id="mt-t"></div><div><label for="mt-k">Tipo</label><select id="mt-k"><option value="documento">Documento / apostila</option><option value="video">Vídeo</option><option value="audio">Áudio</option><option value="imagem">Imagem</option><option value="link">Link</option></select></div>' +
+    '<div class="l2"><label for="mt-l">Link (Google Drive, YouTube não listado…) *</label><input id="mt-l" placeholder="https://"></div><div><label for="mt-x">Descrição</label><input id="mt-x"></div></div><p style="margin-top:14px"><button class="bt" id="bMt" onclick="salvarMaterial(\'' + t.id + '\',\'' + t.unidade_id + '\')">Publicar para a turma</button></p><div id="msgMt" class="msg"></div></div>' +
+    '<div class="card"><h3 class="ch3">' + ic('doc') + 'Materiais da turma (' + lst.length + ')</h3>' + (lst.length ? '<div class="g3">' + lst.map(m => '<div class="mat"><span>' + ic(m.tipo === 'video' ? 'video' : m.tipo === 'link' ? 'globo' : 'doc') + '</span><div style="flex:1;min-width:0"><b>' + esc(m.titulo) + '</b><p class="suave">' + esc(m.descricao || '') + '</p><a href="' + esc(m.link) + '" target="_blank" rel="noopener" style="font-weight:800">Abrir</a> · <button class="lk" onclick="arquivarMat(\'' + m.id + '\')">Arquivar</button></div></div>').join('') + '</div>' : '<p class="vazio">Nenhum material publicado.</p>') + '</div>';
+}
+async function salvarMaterial(tid, uid) {
+  const t = $('mt-t').value.trim(), l = $('mt-l').value.trim();
+  if (!t || !urlOk(l)) return msg('msgMt', 'Preencha o título e um link que comece com https://', 'erro');
+  $('bMt').disabled = true;
+  const { error } = await sb.schema('educa').from('materiais').insert({ unidade_id: uid, turma_id: tid, titulo: t, tipo: $('mt-k').value, link: l, descricao: $('mt-x').value.trim() || null, visivel_para: 'turma' });
+  $('bMt').disabled = false;
+  if (error) return msg('msgMt', 'Não foi possível publicar: ' + error.message, 'erro');
+  telaProfessor('materiais');
+}
+async function arquivarMat(id) { if (!confirm('Arquivar este material? Ele deixa de aparecer para os alunos.')) return; const { error } = await sb.schema('educa').from('materiais').update({ situacao: 'arquivado' }).eq('id', id); if (error) return alert(error.message); telaProfessor('materiais'); }
+async function prAtividades(t) {
+  const e = sb.schema('educa');
+  const { data } = await e.from('atividades').select('*').eq('turma_id', t.id).order('criado_em', { ascending: false });
+  const lst = data || [], ids = lst.map(a => a.id);
+  const { data: en } = ids.length ? await e.from('entregas').select('*').in('atividade_id', ids) : { data: [] };
+  const nomeA = id => { const a = PROF.alunos.find(x => x.id === id); return a ? a.nome : 'Aluno'; };
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('doc') + 'Nova atividade</h3><div class="form"><div class="l2"><label for="at-t">Título *</label><input id="at-t"></div><div><label for="at-k">Tipo</label><select id="at-k"><option value="exercicio">Exercício</option><option value="desafio">Desafio</option><option value="evidencia">Evidência / foto</option><option value="redacao">Redação</option><option value="leitura">Leitura</option></select></div>' +
+    '<div><label for="at-p">Prazo</label><input id="at-p" type="date"></div><div><label for="at-n">Nota máxima (se valer nota)</label><input id="at-n" type="number" min="0" step="0.5" placeholder="Ex.: 10"></div><div><label for="at-s">Publicar</label><select id="at-s"><option value="publicada">Agora, para a turma</option><option value="rascunho">Guardar como rascunho</option></select></div>' +
+    '<div class="l3"><label for="at-l">Link de apoio (opcional)</label><input id="at-l" placeholder="https://"></div><div class="l3"><label for="at-e">Enunciado</label><textarea id="at-e" rows="3"></textarea></div></div><p style="margin-top:14px"><button class="bt" id="bAt" onclick="salvarAtividade(\'' + t.id + '\')">Salvar atividade</button></p><div id="msgAt" class="msg"></div></div>' +
+    '<div class="card"><h3 class="ch3">' + ic('check') + 'Atividades da turma (' + lst.length + ')</h3>' + (lst.length ? lst.map(a => {
+      const es = (en || []).filter(x => x.atividade_id === a.id), aberta = PROF.atv === a.id;
+      return '<div class="atv"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="flex:1 1 240px;font-size:16px">' + esc(a.titulo) + '</b><span class="selo ' + (a.situacao === 'publicada' ? 'v' : a.situacao === 'encerrada' ? 'c' : '') + '">' + ({ rascunho: 'Rascunho', publicada: 'Publicada', encerrada: 'Encerrada' })[a.situacao] + '</span><span class="suave">' + es.length + ' de ' + PROF.alunos.length + ' entregas</span>' +
+        (a.situacao === 'rascunho' ? '<button class="bt bt-s" onclick="sitAtv(\'' + a.id + '\',\'publicada\')">Publicar</button>' : a.situacao === 'publicada' ? '<button class="bt bt-s bt-c" onclick="sitAtv(\'' + a.id + '\',\'encerrada\')">Encerrar</button>' : '') +
+        '<button class="bt bt-s bt-c" onclick="PROF.atv=PROF.atv===\'' + a.id + '\'?null:\'' + a.id + '\';telaProfessor(\'atividades\')">' + (aberta ? 'Fechar entregas' : 'Ver entregas') + '</button></div><p class="suave">' + (a.prazo ? 'Prazo ' + esc(dataBR(a.prazo)) : 'Sem prazo') + (a.vale_nota ? ' · vale até ' + esc(a.nota_max) : '') + '</p>' +
+        (aberta ? (es.length ? es.map(x => '<div class="entrega"><b>' + esc(nomeA(x.pessoa_id)) + '</b> <span class="selo ' + (x.situacao === 'corrigida' ? 'v' : x.situacao === 'ajustes' ? 'r' : '') + '">' + ({ enviada: 'Enviada', ajustes: 'Ajustes pedidos', corrigida: 'Corrigida' })[x.situacao] + '</span>' +
+            (x.link_arquivo ? '<p><a href="' + esc(x.link_arquivo) + '" target="_blank" rel="noopener" style="font-weight:800">Abrir arquivo ›</a></p>' : '') + (x.texto ? '<p style="white-space:pre-line">' + esc(x.texto) + '</p>' : '') +
+            '<div class="form"><div><label for="nt-' + x.id + '">Nota</label><input id="nt-' + x.id + '" type="number" step="0.5" value="' + (x.nota == null ? '' : x.nota) + '"></div><div class="l2"><label for="cm-' + x.id + '">Comentário</label><input id="cm-' + x.id + '" value="' + esc(x.comentario || '') + '"></div></div>' +
+            '<p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt bt-s" onclick="corrigir(\'' + x.id + '\',\'corrigida\')">Salvar correção</button><button class="bt bt-s bt-c" onclick="corrigir(\'' + x.id + '\',\'ajustes\')">Pedir ajustes</button></p></div>').join('') : '<p class="vazio">Nenhuma entrega.</p>') : '') + '</div>';
+    }).join('') : '<p class="vazio">Nenhuma atividade criada.</p>') + '</div>';
+}
+async function salvarAtividade(tid) {
+  const t = $('at-t').value.trim(), l = $('at-l').value.trim(), p = $('at-p').value, n = $('at-n').value;
+  if (!t) return msg('msgAt', 'Dê um título à atividade.', 'erro');
+  if (l && !urlOk(l)) return msg('msgAt', 'O link precisa começar com https://', 'erro');
+  $('bAt').disabled = true;
+  const { error } = await sb.schema('educa').from('atividades').insert({ turma_id: tid, titulo: t, tipo: $('at-k').value, prazo: p ? new Date(p + 'T23:59').toISOString() : null, link: l || null, enunciado: $('at-e').value.trim() || null, vale_nota: !!n, nota_max: n ? +n : null, situacao: $('at-s').value });
+  $('bAt').disabled = false;
+  if (error) return msg('msgAt', 'Não foi possível salvar: ' + error.message, 'erro');
+  telaProfessor('atividades');
+}
+async function sitAtv(id, s) { const { error } = await sb.schema('educa').from('atividades').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); telaProfessor('atividades'); }
+async function corrigir(id, s) {
+  const n = $('nt-' + id).value, c = $('cm-' + id).value.trim();
+  const { error } = await sb.schema('educa').from('entregas').update({ situacao: s, nota: n === '' ? null : +n, comentario: c || null }).eq('id', id);
+  if (error) return alert('Não foi possível salvar: ' + error.message);
+  telaProfessor('atividades');
+}
+function mesesTurma(t) {
+  const ini = t.inicio ? new Date(t.inicio + 'T12:00') : new Date(), fim = t.fim ? new Date(t.fim + 'T12:00') : null, out = [];
+  const d = new Date(ini.getFullYear(), ini.getMonth(), 1);
+  if (!t.inicio) d.setMonth(d.getMonth() - 1);
+  for (let k = 0; k < 12; k++) { out.push(mesISO(d)); if (fim && d.getFullYear() * 12 + d.getMonth() >= fim.getFullYear() * 12 + fim.getMonth()) break; if (!fim && k >= 5) break; d.setMonth(d.getMonth() + 1); }
+  return out;
+}
+async function prPagamentos(t) {
+  const D = await dadosPagTurma(t.id), meses = mesesTurma(t);
+  const lk = f => D.links.find(l => l.forma === f);
+  const nomeA = id => { const a = PROF.alunos.find(x => x.id === id); return a ? a.nome : 'Aluno'; };
+  const informados = D.pag.filter(p => p.situacao === 'informado');
+  $('corpo').innerHTML =
+    '<div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:var(--lil2);display:grid;place-items:center;color:var(--vivo)">' + ic('escudo') + '</span><p class="suave" style="flex:1 1 360px">O aluno paga direto na sua conta, pela ferramenta que você escolher. O MAP não recebe valores. Atualize a situação de cada aluno <b>até o dia 10 de cada mês</b>: a coordenação acompanha por aqui.</p></div>' +
+    '<div class="card"><h3 class="ch3">' + ic('globo') + 'Formas de pagamento da turma</h3><div class="g3">' + Object.keys(FORMAS).map(f => { const l = lk(f) || {};
+      return '<div class="forma ' + (l.id ? 'on' : '') + '"><span>' + ic(FORMAS[f][1]) + '</span><b>' + FORMAS[f][0] + '</b><p class="suave">' + FORMAS[f][2] + '</p>' +
+        '<label for="lf-' + f + '">Ferramenta</label><select id="lf-' + f + '">' + Object.keys(FERR).map(k => '<option value="' + k + '" ' + (l.ferramenta === k ? 'selected' : '') + '>' + FERR[k] + '</option>').join('') + '</select>' +
+        '<label for="lu-' + f + '">Link de pagamento</label><input id="lu-' + f + '" placeholder="https://" value="' + esc(l.url || '') + '">' +
+        '<div class="form" style="grid-template-columns:1fr 1fr"><div><label for="lv-' + f + '">' + (f === 'parcelado' ? 'Valor do curso (R$)' : 'Valor por mês (R$)') + '</label><input id="lv-' + f + '" type="number" step="0.01" value="' + (l.valor == null ? (f === 'parcelado' ? 150 : 25) : l.valor) + '"></div><div><label for="lm-' + f + '">Meses</label><input id="lm-' + f + '" type="number" min="1" max="36" value="' + (l.meses || 6) + '"></div></div>' +
+        '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt bt-s" onclick="salvarLink(\'' + t.id + '\',\'' + f + '\',\'' + (l.id || '') + '\')">' + (l.id ? 'Atualizar' : 'Salvar link') + '</button>' + (l.id ? '<button class="bt bt-s bt-c" onclick="desativarLink(\'' + l.id + '\')">Desativar</button>' : '') + '</p></div>'; }).join('') + '</div>' +
+      '<details class="inf"><summary>Como criar os seus links (InfinitePay e Mercado Pago)</summary><div class="g3" style="margin-top:12px">' +
+        '<div><b>InfinitePay · curso parcelado</b><p class="suave">No app: Vender › Link de Pagamento › digite o valor do curso (ex.: R$ 150,00 = 6 × R$ 25) › Taxas no cartão › Alterar › <b>Repassar todas as taxas</b> › Criar link › Copiar.</p></div>' +
+        '<div><b>InfinitePay · assinatura mensal</b><p class="suave">No app: Vender › Planos e Recorrências › Novo plano › valor R$ 25,00 › frequência mensal › Duração <b>Limitada</b> (ex.: 6 cobranças) › Criar plano › Copiar link. Com conta CNPJ (MEI) você pode ativar o Pix Automático.</p></div>' +
+        '<div><b>Mercado Pago</b><p class="suave">Link parcelado: Link de pagamento › parcelamento <b>com acréscimo para o comprador</b>. Assinatura: Assinaturas › Criar plano › R$ 25,00 mensal › 6 cobranças › Copiar link.</p></div></div></details></div>' +
+    '<div class="card"><h3 class="ch3">' + ic('lista') + 'Comprovantes para conferir (' + informados.length + ')</h3>' + (informados.length ? informados.map(p => '<div class="turma"><div class="n"><b>' + esc(nomeA(p.pessoa_id)) + '</b><p class="suave">' + (p.referente === 'curso' ? 'Curso completo' : 'Mensalidade de ' + mesNome(p.competencia)) + (p.observacao ? ' · ' + esc(p.observacao) : '') + '</p></div>' +
+      (p.comprovante ? '<a class="bt bt-s bt-c" href="' + esc(p.comprovante) + '" target="_blank" rel="noopener">Ver comprovante</a>' : '') + '<button class="bt bt-s" onclick="sitPag(\'' + p.id + '\',\'pago\')">Confirmar</button><button class="bt bt-s bt-c" onclick="sitPag(\'' + p.id + '\',\'atrasado\')">Não recebido</button></div>').join('') : '<p class="vazio">Nenhum comprovante aguardando.</p>') + '</div>' +
+    '<div class="card"><h3 class="ch3">' + ic('cal') + 'Controle mensal</h3>' + (PROF.alunos.length ? '<div class="rola"><table class="grade"><thead><tr><th>Aluno</th><th>Forma</th>' + meses.map(m => '<th>' + mesNome(m) + '</th>').join('') + '</tr></thead><tbody>' +
+      PROF.alunos.map(a => { const c = D.cob.find(x => x.pessoa_id === a.id), mod = c ? c.modalidade : 'a_definir';
+        const sel = '<select aria-label="Forma de pagamento de ' + esc(a.nome) + '" onchange="definirModal(\'' + t.id + '\',\'' + a.id + '\',this.value)">' + Object.keys(MODAL).map(k => '<option value="' + k + '" ' + (k === mod ? 'selected' : '') + '>' + MODAL[k] + '</option>').join('') + '</select>';
+        let cel;
+        if (mod === 'bolsista') cel = '<td colspan="' + meses.length + '"><span class="selo c">Bolsa — sem cobrança</span></td>';
+        else if (mod === 'parcelado') { const p = D.pag.find(x => x.pessoa_id === a.id && x.referente === 'curso');
+          cel = '<td colspan="' + meses.length + '"><span class="suave" style="margin-right:8px">Curso completo:</span>' + celSel(t.id, a.id, p ? p.competencia : MES_ATUAL, 'curso', p) + '</td>'; }
+        else cel = meses.map(m => '<td>' + celSel(t.id, a.id, m, 'mes', D.pag.find(x => x.pessoa_id === a.id && x.competencia === m && x.referente === 'mes')) + '</td>').join('');
+        return '<tr><td><b>' + esc(a.nome) + '</b></td><td>' + sel + '</td>' + cel + '</tr>'; }).join('') + '</tbody></table></div>'
+      : vazioBox('pessoas', 'O controle aparece com os alunos', 'Cada aluno aceito na turma ganha uma linha, com a forma de pagamento e a situação de cada mês do curso.')) + '</div>';
+}
+function celSel(tid, pid, comp, ref, p) {
+  const s = p ? p.situacao : '';
+  return '<select class="cel ' + s + '" aria-label="Situação" onchange="marcarPag(\'' + tid + '\',\'' + pid + '\',\'' + comp + '\',\'' + ref + '\',this.value)">' +
+    [['', '—'], ['pago', 'Pago'], ['atrasado', 'Atrasado'], ['isento', 'Isento']].concat(s === 'informado' ? [['informado', 'Informado']] : []).map(o => '<option value="' + o[0] + '" ' + (o[0] === (s === 'cancelado' ? '' : s) ? 'selected' : '') + '>' + o[1] + '</option>').join('') + '</select>';
+}
+async function salvarLink(tid, f, id) {
+  const url = $('lu-' + f).value.trim(), v = $('lv-' + f).value, m = $('lm-' + f).value;
+  if (!urlOk(url)) return alert('Cole o link completo, começando com https://');
+  const d = { ferramenta: $('lf-' + f).value, url, valor: v === '' ? null : +v, meses: m === '' ? null : +m };
+  const e = sb.schema('educa').from('links_pagamento');
+  const { error } = id ? await e.update(d).eq('id', id) : await e.insert(Object.assign(d, { turma_id: tid, forma: f }));
+  if (error) return alert('Não foi possível salvar: ' + error.message);
+  telaProfessor('pagamentos');
+}
+async function desativarLink(id) { if (!confirm('Desativar este link? Os alunos deixam de ver esta opção.')) return; const { error } = await sb.schema('educa').from('links_pagamento').update({ situacao: 'arquivado' }).eq('id', id); if (error) return alert(error.message); telaProfessor('pagamentos'); }
+async function definirModal(tid, pid, m) { const { error } = await sb.schema('educa').from('cobranca_alunos').upsert({ turma_id: tid, pessoa_id: pid, modalidade: m }, { onConflict: 'turma_id,pessoa_id' }); if (error) return alert(error.message); telaProfessor('pagamentos'); }
+async function marcarPag(tid, pid, comp, ref, s) {
+  const { error } = await sb.schema('educa').from('pagamentos').upsert({ turma_id: tid, pessoa_id: pid, competencia: comp, referente: ref, situacao: s || 'cancelado' }, { onConflict: 'turma_id,pessoa_id,competencia' });
+  if (error) return alert('Não foi possível registrar: ' + error.message);
+  telaProfessor('pagamentos');
+}
+async function sitPag(id, s) { const { error } = await sb.schema('educa').from('pagamentos').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); telaProfessor('pagamentos'); }
+
+/* ---------- Gestão ---------- */
+let EQ = { lugares: [], insc: [], turmas: [] };
+async function carregarGestao() {
   const n = sb.schema('nucleo');
-  const [u, t, ins] = await Promise.all([
+  const [u, t] = await Promise.all([
     n.from('unidades').select('id, nome, slug, tipo').like('slug', 'educa%').neq('situacao', 'encerrado').order('slug'),
-    n.from('turmas').select('id, nome, situacao, unidade_id, unidade:unidades(nome, slug)').in('situacao', ['planejada','inscricoes','andamento']).order('nome'),
-    n.from('inscricoes').select('id, situacao, criado_em, pessoa:pessoas(nome, codigo_map), turma:turmas(nome, unidade:unidades(nome, slug))').in('situacao', ['solicitada','espera']).order('criado_em')]);
-  const turmas = (t.data || []).filter(x => x.unidade && x.unidade.slug.indexOf('educa') === 0);
-  EQ.insc = (ins.data || []).filter(x => x.turma && x.turma.unidade && x.turma.unidade.slug.indexOf('educa') === 0);
+    n.from('turmas').select('id, nome, tipo, nivel, vagas, inicio, fim, situacao, unidade_id, unidade:unidades(nome, slug)').order('nome')]);
+  EQ.unidades = (u.data || []).filter(x => x.slug !== 'educa');
+  EQ.turmas = (t.data || []).filter(x => x.unidade && x.unidade.slug.indexOf('educa') === 0);
+  const ativas = EQ.turmas.filter(x => ['planejada','inscricoes','andamento'].indexOf(x.situacao) >= 0);
   EQ.lugares = (u.data || []).map(x => ({ v: 'u:' + x.id, unidade: x.id, turma: null, nome: (x.tipo === 'subprojeto' ? '— ' : '') + x.nome }))
-    .concat(turmas.map(x => ({ v: 't:' + x.id, unidade: x.unidade_id, turma: x.id, nome: 'Turma: ' + x.nome })));
-  $('eqLugar').innerHTML = EQ.lugares.map(l => '<option value="' + l.v + '">' + esc(l.nome) + '</option>').join('');
+    .concat(ativas.map(x => ({ v: 't:' + x.id, unidade: x.unidade_id, turma: x.id, nome: 'Turma: ' + x.nome })));
+}
+async function telaGestao(aba) {
+  if (!eGestao()) return telaAmbientes();
+  aba = aba || 'painel';
+  $('tela').innerHTML = cabecalho('Painel da gestão', 'Educa <span class="ouro">Army</span>', 'Turmas, inscrições, equipe e pagamentos dos projetos.') +
+    abas('gestao', [['painel','grafico','Painel'],['turmas','capelo','Turmas'],['equipe','pessoas','Equipe'],['pagamentos','moedas','Pagamentos']], aba) + '<div id="corpo" style="display:flex;flex-direction:column;gap:22px"><p class="vazio">Carregando…</p></div>';
+  await carregarGestao();
+  ({ painel: gsPainel, turmas: gsTurmas, equipe: gsEquipe, pagamentos: gsPagamentos }[aba] || gsPainel)();
+}
+async function gsPainel() {
+  const { data: ins } = await sb.schema('nucleo').from('inscricoes').select('id, situacao, criado_em, pessoa:pessoas(nome, codigo_map), turma:turmas(nome, unidade:unidades(nome, slug))').in('situacao', ['solicitada','espera']).order('criado_em');
+  EQ.insc = (ins || []).filter(x => x.turma && x.turma.unidade && x.turma.unidade.slug.indexOf('educa') === 0);
+  const ativas = EQ.turmas.filter(x => ['planejada','inscricoes','andamento'].indexOf(x.situacao) >= 0);
   const pend = EQ.insc.filter(x => x.situacao === 'solicitada'), esp = EQ.insc.filter(x => x.situacao === 'espera');
+  $('corpo').innerHTML = '<div class="nums" id="gNums"></div><div class="duas"><div class="a"><div class="card"><h3 class="ch3">' + ic('lista') + 'Inscrições aguardando decisão</h3><div class="rola" id="gInsc"></div></div></div>' +
+    '<div class="b"><div class="card"><h3 class="ch3">' + ic('grafico') + 'Turmas por projeto</h3><div id="gBarras"></div></div></div></div><div id="eqLista" class="oculto"></div>';
   const nEquipe = await listarEquipe();
-  $('gNums').innerHTML = [['capelo', turmas.filter(x => x.situacao === 'andamento').length, 'turmas em andamento'], ['lista', pend.length, 'inscrições aguardando'], ['relogio', esp.length, 'na lista de espera'], ['pessoas', nEquipe, 'pessoas na equipe']]
+  $('gNums').innerHTML = [['capelo', ativas.filter(x => x.situacao === 'andamento').length, 'turmas em andamento'], ['lista', pend.length, 'inscrições aguardando'], ['relogio', esp.length, 'na lista de espera'], ['pessoas', nEquipe, 'pessoas na equipe']]
     .map(x => '<div class="card num"><span>' + ic(x[0]) + '</span><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('');
   $('gInsc').innerHTML = EQ.insc.length ? '<table><thead><tr><th>Pessoa</th><th>Matrícula</th><th>Turma</th><th>Pedido em</th><th>Decisão</th></tr></thead><tbody>' + EQ.insc.map(i =>
     '<tr><td><b>' + esc(i.pessoa ? i.pessoa.nome : '') + '</b>' + (i.situacao === 'espera' ? '<br><span class="selo">Lista de espera</span>' : '') + '</td><td>' + esc(i.pessoa ? i.pessoa.codigo_map : '') + '</td><td>' + esc(i.turma.nome) + '<br><span class="suave">' + esc(i.turma.unidade.nome) + '</span></td><td>' + esc(dataBR(i.criado_em)) + '</td>' +
     '<td><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt bt-s" onclick="decidir(\'' + i.id + '\',\'aceita\',this)">Aprovar</button>' + (i.situacao === 'solicitada' ? '<button class="bt bt-s bt-c" onclick="decidir(\'' + i.id + '\',\'espera\',this)">Espera</button>' : '') + '<button class="bt bt-s bt-c" onclick="decidir(\'' + i.id + '\',\'recusada\',this)">Recusar</button></span></td></tr>').join('') + '</tbody></table>'
-    : '<p class="vazio">Nenhuma inscrição aguardando decisão.</p>';
-  const porProj = {}; turmas.forEach(x => { const p = PROJETOS.find(y => x.unidade.slug.indexOf(y[2]) === 0); const k = p ? p[0] : x.unidade.nome; porProj[k] = (porProj[k] || 0) + 1; });
+    : vazioBox('lista', 'Nenhuma inscrição aguardando decisão', 'Os pedidos de vaga das turmas aparecem aqui para aprovar, colocar na lista de espera ou recusar.');
+  const porProj = {}; ativas.forEach(x => { const k = nomeProjeto(x); porProj[k] = (porProj[k] || 0) + 1; });
   const ks = Object.keys(porProj).sort((a, b) => porProj[b] - porProj[a]), max = Math.max(1, ...ks.map(k => porProj[k]));
   $('gBarras').innerHTML = ks.length ? ks.map(k => '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>' + esc(k) + '</span><span>' + porProj[k] + '</span></div><div class="barrinha"><i style="width:' + Math.round(porProj[k] * 100 / max) + '%"></i></div></div>').join('') : '<p class="vazio">Nenhuma turma planejada, aberta ou em andamento.</p>';
 }
@@ -552,14 +918,50 @@ async function decidir(id, sit, b) {
   const { data, error } = await sb.schema('nucleo').rpc('decidir_inscricao', { p_inscricao: id, p_situacao: sit, p_obs: null });
   if (error) { b.disabled = false; return alert('Não foi possível: ' + error.message); }
   if (sit === 'aceita' && data === 'espera') alert('A turma está cheia: a inscrição foi para a lista de espera.');
-  telaGestao();
+  telaGestao('painel');
+}
+const SIT_TURMA = { planejada: 'Planejada', inscricoes: 'Inscrições abertas', andamento: 'Em andamento', encerrada: 'Encerrada', cancelada: 'Cancelada' };
+function gsTurmas() {
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('capelo') + 'Nova turma</h3><div class="form">' +
+    '<div class="l2"><label for="tu-u">Projeto *</label><select id="tu-u">' + EQ.unidades.map(u => '<option value="' + u.id + '">' + (u.tipo === 'subprojeto' ? '— ' : '') + esc(u.nome) + '</option>').join('') + '</select></div>' +
+    '<div><label for="tu-k">Tipo</label><select id="tu-k"><option value="regular">Turma regular</option><option value="sessao">Encontro avulso (Intensivão)</option><option value="clube">Clube (LiterArmy)</option><option value="grupo">Grupo regional</option></select></div>' +
+    '<div class="l2"><label for="tu-n">Nome da turma *</label><input id="tu-n" placeholder="Ex.: Turma 1 (março/2027)"></div><div><label for="tu-v">Nível</label><input id="tu-v" placeholder="Ex.: Básico"></div>' +
+    '<div><label for="tu-q">Vagas</label><input id="tu-q" type="number" min="1"></div><div><label for="tu-i">Início</label><input id="tu-i" type="date"></div><div><label for="tu-f">Fim</label><input id="tu-f" type="date"></div>' +
+    '<div class="l2"><label for="tu-h">Dias e horários</label><input id="tu-h" placeholder="Ex.: terças, 19h às 20h30"></div><div><label for="tu-s">Situação</label><select id="tu-s">' + ['planejada','inscricoes','andamento'].map(s => '<option value="' + s + '">' + SIT_TURMA[s] + '</option>').join('') + '</select></div></div>' +
+    '<p style="margin-top:14px"><button class="bt" id="bTu" onclick="criarTurma()">Criar turma</button></p><div id="msgTu" class="msg"></div></div>' +
+    '<div class="card"><h3 class="ch3">' + ic('lista') + 'Turmas do Educa (' + EQ.turmas.length + ')</h3>' + (EQ.turmas.length ? '<div class="rola"><table><thead><tr><th>Turma</th><th>Projeto</th><th>Vagas</th><th>Início</th><th>Situação</th></tr></thead><tbody>' +
+      EQ.turmas.map(x => '<tr><td><b>' + esc(x.nome) + '</b>' + (x.nivel ? '<br><span class="suave">' + esc(x.nivel) + '</span>' : '') + '</td><td>' + esc(nomeProjeto(x)) + '</td><td>' + esc(x.vagas == null ? '—' : x.vagas) + '</td><td>' + esc(dataBR(x.inicio) || '—') + '</td><td><select aria-label="Situação" onchange="sitTurma(\'' + x.id + '\',this.value)">' +
+        Object.keys(SIT_TURMA).map(s => '<option value="' + s + '" ' + (s === x.situacao ? 'selected' : '') + '>' + SIT_TURMA[s] + '</option>').join('') + '</select></td></tr>').join('') + '</tbody></table></div>'
+      : vazioBox('capelo', 'Nenhuma turma criada', 'Crie a primeira turma acima. Com a situação "Inscrições abertas", ela aparece na tela inicial para os membros pedirem vaga.')) + '</div>';
+}
+async function criarTurma() {
+  const nome = $('tu-n').value.trim(); if (!nome) return msg('msgTu', 'Dê um nome à turma.', 'erro');
+  const h = $('tu-h').value.trim(), q = $('tu-q').value;
+  $('bTu').disabled = true;
+  const { error } = await sb.schema('nucleo').from('turmas').insert({ unidade_id: $('tu-u').value, tipo: $('tu-k').value, nome, nivel: $('tu-v').value.trim() || null, vagas: q ? +q : null, inicio: $('tu-i').value || null, fim: $('tu-f').value || null, horarios: h ? [{ texto: h }] : [], situacao: $('tu-s').value });
+  $('bTu').disabled = false;
+  if (error) return msg('msgTu', 'Não foi possível criar: ' + error.message, 'erro');
+  PROF.turmas = null; carregarAbertas(); telaGestao('turmas');
+}
+async function sitTurma(id, s) { const { error } = await sb.schema('nucleo').from('turmas').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); PROF.turmas = null; carregarAbertas(); telaGestao('turmas'); }
+function gsEquipe() {
+  $('corpo').innerHTML = '<div class="duas"><div class="a"><div class="card"><h3 class="ch3">' + ic('pessoas') + 'Incluir na equipe do Educa</h3><p class="suave">Inclua quem entra e encerre quem sai. Ninguém é apagado: o histórico fica guardado. Se a pessoa já tiver cadastro no MAP (mesmo e-mail ou telefone), o sistema usa a ficha que já existe. Para dar uma turma a um professor, escolha a turma em "Onde atua".</p>' +
+    '<div class="g3" style="margin-top:4px"><div><label for="eqNome">Nome completo</label><input id="eqNome"></div><div><label for="eqEmail">E-mail</label><input id="eqEmail" type="email"></div><div><label for="eqTel">Telefone (com DDD)</label><input id="eqTel" inputmode="tel"></div></div>' +
+    '<div class="g3"><div style="grid-column:span 2"><label for="eqLugar">Onde atua</label><select id="eqLugar">' + EQ.lugares.map(l => '<option value="' + l.v + '">' + esc(l.nome) + '</option>').join('') + '</select></div><div><label for="eqFuncao">Função</label><select id="eqFuncao"><option value="professor">Professor(a)</option><option value="monitor">Monitor(a)</option><option value="mediador">Mediador(a) / Facilitador(a)</option><option value="coordenacao">Coordenação</option><option value="apoio_admin">Apoio administrativo</option><option value="voluntario">Voluntário(a)</option></select></div></div>' +
+    '<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="bt" id="bEq" onclick="incluirEquipe()">+ Incluir na equipe</button><button class="bt bt-c" onclick="euMesma()">Preencher com os meus dados</button></p><div id="msgEq" class="msg"></div></div></div>' +
+    '<div class="b"><div class="card"><h3 class="ch3">' + ic('pessoas') + 'Equipe do Educa</h3><div id="eqLista"><p class="vazio">Carregando…</p></div></div></div></div>';
+  listarEquipe();
+}
+async function euMesma() {
+  const { data } = await sb.auth.getUser();
+  $('eqNome').value = (pessoa && pessoa.nome) || ''; $('eqEmail').value = (data && data.user && data.user.email) || '';
 }
 async function listarEquipe() {
   const { data, error } = await sb.schema('nucleo').from('vinculos')
     .select('id, funcao, inicio, pessoa:pessoas(nome, codigo_map), unidade:unidades(nome, slug), turma:turmas(nome)')
     .neq('funcao', 'aluno').neq('funcao', 'gestao_geral').eq('situacao', 'ativo').order('inicio', { ascending: false });
   const vs = (data || []).filter(v => v.unidade && v.unidade.slug.indexOf('educa') === 0);
-  $('eqLista').innerHTML = error ? '<p class="erro">Não foi possível carregar.</p>' : (vs.length ? vs.map(v => {
+  if ($('eqLista')) $('eqLista').innerHTML = error ? '<p class="erro">Não foi possível carregar.</p>' : (vs.length ? vs.map(v => {
     const nm = v.pessoa ? v.pessoa.nome : '', ini = nm.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
     return '<div class="pessoa"><span class="i">' + esc(ini) + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(nm) + '</b><span class="suave">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) + ' · ' + esc(v.turma ? v.turma.nome : v.unidade.nome) + ' · desde ' + esc(dataBR(v.inicio)) + '</span></div><button class="lk" onclick="encerrarEquipe(\'' + v.id + '\')">Encerrar</button></div>';
   }).join('') : '<p class="vazio">Ninguém cadastrado ainda.</p>');
@@ -576,7 +978,13 @@ async function incluirEquipe() {
   $('bEq').disabled = false;
   if (erro) return msg('msgEq', 'Não foi possível incluir: ' + erro.message, 'erro');
   msg('msgEq', nome + ' foi incluída(o). Ela entra no portal com o e-mail ' + email + '.', 'ok');
-  ['eqNome','eqEmail','eqTel'].forEach(id => $(id).value = ''); listarEquipe();
+  ['eqNome','eqEmail','eqTel'].forEach(id => $(id).value = '');
+  if (r.data === eu) await recarregarVinculos();
+  listarEquipe();
+}
+async function recarregarVinculos() {
+  const { data } = await sb.schema('nucleo').from('vinculos').select('id, funcao, situacao, unidade_id, turma_id, unidade:unidades(nome, slug), turma:turmas(id, nome, tipo, situacao)').eq('pessoa_id', eu).eq('situacao', 'ativo');
+  vinculos = data || []; PROF.turmas = null;
 }
 async function encerrarEquipe(id) {
   const motivo = prompt('Motivo da saída (fica no histórico):');
@@ -584,6 +992,22 @@ async function encerrarEquipe(id) {
   const { error } = await sb.schema('nucleo').from('vinculos').update({ situacao: 'encerrado', motivo_saida: motivo || 'Não informado' }).eq('id', id);
   if (error) return alert('Não foi possível encerrar: ' + error.message);
   listarEquipe();
+}
+async function gsPagamentos() {
+  const e = sb.schema('educa'), n = sb.schema('nucleo');
+  const ativas = EQ.turmas.filter(x => ['inscricoes','andamento'].indexOf(x.situacao) >= 0), ids = ativas.map(x => x.id);
+  if (!ids.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('moedas', 'Pagamentos das turmas', 'Quando houver turmas abertas ou em andamento, você acompanha aqui, turma por turma: links cadastrados pelo professor, quem pagou no mês, atrasos, bolsistas e comprovantes aguardando conferência.') + '</div>'; return; }
+  const [{ data: al }, { data: lk }, { data: cb }, { data: pg }] = await Promise.all([n.from('vinculos').select('turma_id, pessoa_id').in('turma_id', ids).eq('funcao', 'aluno').eq('situacao', 'ativo'), e.from('links_pagamento').select('turma_id, forma').in('turma_id', ids).eq('situacao', 'ativo'), e.from('cobranca_alunos').select('*').in('turma_id', ids), e.from('pagamentos').select('*').in('turma_id', ids)]);
+  const dia = new Date().getDate();
+  const linhas = ativas.map(t => {
+    const D = { cob: (cb || []).filter(x => x.turma_id === t.id), pag: (pg || []).filter(x => x.turma_id === t.id) }, alunos = (al || []).filter(x => x.turma_id === t.id).map(x => x.pessoa_id);
+    const bols = alunos.filter(p => { const c = D.cob.find(x => x.pessoa_id === p); return c && c.modalidade === 'bolsista'; }), pag = alunos.filter(p => bols.indexOf(p) < 0);
+    const s = pag.map(p => sitMes(D, p, MES_ATUAL)[0]), ok = s.filter(x => x === 'Pago' || x === 'Quitado').length, atr = s.filter(x => x === 'Atrasado').length;
+    const inf = D.pag.filter(x => x.situacao === 'informado').length, tocado = D.pag.some(x => (x.confirmado_em || x.atualizado_em || x.criado_em || '').slice(0, 7) === MES_ATUAL.slice(0, 7));
+    const alerta = pag.length && !tocado && dia > 10;
+    return '<tr><td><b>' + esc(t.nome) + '</b><br><span class="suave">' + esc(nomeProjeto(t)) + '</span></td><td>' + alunos.length + '</td><td>' + bols.length + '</td><td>' + ((lk || []).filter(x => x.turma_id === t.id).map(x => FORMAS[x.forma][0]).join(', ') || '<span class="suave">Nenhum link</span>') + '</td><td><span class="selo v">' + ok + '/' + pag.length + '</span></td><td>' + (atr ? '<span class="selo r">' + atr + '</span>' : '0') + '</td><td>' + (inf ? '<span class="selo">' + inf + '</span>' : '0') + '</td><td>' + (alerta ? '<span class="selo r">Sem atualização no mês</span>' : '<span class="selo v">Em dia</span>') + '</td></tr>';
+  });
+  $('corpo').innerHTML = '<div class="card"><h3 class="ch3">' + ic('moedas') + 'Pagamentos de ' + mesNome(MES_ATUAL) + ' por turma</h3><p class="suave" style="margin-bottom:10px">O professor atualiza até o dia 10. Depois disso, turmas com alunos pagantes e sem nenhuma atualização no mês aparecem em vermelho.</p><div class="rola"><table><thead><tr><th>Turma</th><th>Alunos</th><th>Bolsistas</th><th>Links</th><th>Pagos no mês</th><th>Atrasados</th><th>Comprovantes</th><th>Atualização</th></tr></thead><tbody>' + linhas.join('') + '</tbody></table></div></div>';
 }
 
 /* ---------- Pedido de troca de e-mail ---------- */
