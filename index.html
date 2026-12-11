@@ -314,6 +314,12 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 </div>
 </section>
 
+<section id="tcPub" class="sec oculto">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px"><div><p class="sobre">Te Contei?</p><h2>Oportunidades que valem a pena</h2></div><a class="bt" id="tcPubForm" target="_blank" rel="noopener" href="#">Enviar uma oportunidade</a></div>
+<div class="g3" id="tcPubLista" style="margin-top:18px"></div>
+<p class="suave" style="margin-top:12px">Cursos gratuitos, bolsas e informações de utilidade pública, conferidos pela curadoria do Educa Army. Confira sempre prazos e regras na fonte oficial.</p>
+</section>
+
 <section id="como" class="sec">
 <p class="sobre">Como funciona</p><h2>Do cadastro à primeira aula</h2>
 <div class="g4">
@@ -334,7 +340,7 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 <footer class="rodape"><div class="wrap">
 <span class="lgB" role="img" aria-label="Educa Army" style="height:70px"></span>
 <p style="flex:1 1 300px;font-size:15px">O Educa Army é a frente educacional do Movimento Army Power.</p>
-<div class="cr"><p>Desenvolvimento e tecnologia: Mary Nunes | CNPJ: 63.107.883/0001-53</p><p>© 2026. Todos os direitos reservados. @movimentoarmypower</p></div>
+<div class="cr"><p><a href="#privacidade" style="color:inherit">Política de Privacidade</a> · <a href="#termos" style="color:inherit">Termos de Uso</a></p><p>Desenvolvimento e tecnologia: Mary Nunes | CNPJ: 63.107.883/0001-53</p><p>© 2026. Todos os direitos reservados. @movimentoarmypower</p></div>
 </div></footer>
 </div>
 
@@ -350,6 +356,7 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 <div id="passoCodigo" class="oculto"><label for="codigo">Código recebido no e-mail</label><input id="codigo" inputmode="numeric" maxlength="8" placeholder="Digite o código">
 <p style="margin-top:14px;display:flex;gap:10px"><button class="bt" style="flex:1" id="bEntrar" onclick="confirmarCodigo()">Entrar</button><button class="bt bt-c" onclick="voltarEmail()">Trocar e-mail</button></p></div>
 <div id="msgEntrada" class="msg"></div>
+<p class="suave" style="margin-top:12px;text-align:center;font-size:13px">Ao entrar, você concorda com os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</p>
 <p class="suave" style="margin-top:16px;text-align:center">Não tem mais acesso ao e-mail do cadastro?<br><button class="lk" onclick="verPerdi(true)">Pedir ajuda à coordenação</button></p>
 </div>
 <div id="telaPerdi" class="oculto">
@@ -364,6 +371,25 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 <div id="msgPerdi" class="msg"></div>
 </div>
 <p style="text-align:center;margin-top:16px"><button class="lk" onclick="fecharLogin()">Fechar</button></p>
+</div>
+</div>
+
+<!-- ======================= PRIVACIDADE E TERMOS ======================= -->
+<div id="mLegal" class="fundo-m oculto" style="z-index:60" onclick="if(event.target===this)fecharLegal()">
+<div class="modal" style="max-width:820px;text-align:left">
+<div id="legalCorpo"></div>
+<p style="text-align:center;margin-top:20px"><button class="bt" onclick="fecharLegal()">Fechar</button></p>
+</div>
+</div>
+<div id="mAceite" class="fundo-m oculto">
+<div class="modal" style="max-width:560px">
+<span class="lgC" role="img" aria-label="Educa Army" style="height:52px;margin:0 auto 12px"></span>
+<h2 style="text-align:center">Antes de continuar</h2>
+<p class="suave" style="text-align:center;margin-top:6px">Para usar o Portal Educa Army, leia e confirme a nossa <a href="#privacidade">Política de Privacidade</a> e os <a href="#termos">Termos de Uso</a>.</p>
+<label class="flt" style="margin-top:16px;align-items:flex-start;font-size:14px"><input type="checkbox" id="acTermos" style="width:auto;margin-top:3px"> Li e aceito os Termos de Uso e a Política de Privacidade do Portal Educa Army.</label>
+<label class="flt" style="margin-top:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="acMenor" style="width:auto;margin-top:3px"> Tenho 18 anos ou mais, ou o meu responsável legal leu e autorizou o meu uso do portal.</label>
+<p style="margin-top:16px;display:flex;gap:10px"><button class="bt" style="flex:1" id="bAceite" onclick="aceitarTermos()">Confirmar e entrar</button><button class="bt bt-c" onclick="sair()">Sair</button></p>
+<div id="msgAceite" class="msg"></div>
 </div>
 </div>
 
@@ -385,7 +411,7 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gAnel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c13fd6"/><stop offset="1" stop-color="#7b2a92"/></linearGradient></defs></svg>
 <div class="conteudo" id="tela"></div>
-<p class="cr2">Desenvolvimento e tecnologia: Mary Nunes | CNPJ: 63.107.883/0001-53 / © 2026. Todos os direitos reservados. @movimentoarmypower</p>
+<p class="cr2"><a href="#privacidade" style="color:inherit">Política de Privacidade</a> · <a href="#termos" style="color:inherit">Termos de Uso</a><br>Desenvolvimento e tecnologia: Mary Nunes | CNPJ: 63.107.883/0001-53 / © 2026. Todos os direitos reservados. @movimentoarmypower</p>
 </div>
 </div>
 
@@ -451,7 +477,7 @@ async function carregarAbertas() {
 
 /* ---------- Entrada ---------- */
 async function iniciar() {
-  desenharPublico();
+  desenharPublico(); legalRota();
   try {
     const r = await fetch(MAPOS, { method: 'POST', body: JSON.stringify({ fn: 'campConfig', args: [] }) });
     const c = (await r.json()).r;
@@ -459,7 +485,7 @@ async function iniciar() {
     sb = supabase.createClient(c.url, c.chave);
     setTimeout(verificarDaUrl, 300);
   } catch (e) { $('abertas').textContent = 'Não foi possível abrir o portal agora. Tente de novo em instantes.'; return; }
-  carregarAbertas();
+  carregarAbertas(); tcPublico();
   const { data } = await sb.auth.getSession();
   if (data && data.session) entrarNoPortal();
 }
@@ -490,6 +516,7 @@ async function entrarNoPortal() {
   const { data: id, error } = await n.rpc('vincular_minha_conta', { p_nome: null });
   if (error) { await sb.auth.signOut(); abrirLogin(); return msg('msgEntrada', error.message, 'erro'); }
   eu = id; fecharLogin();
+  try { await verificarAceite(); } catch (e) {}
   const [p, v, i] = await Promise.all([
     n.from('pessoas').select('nome, nome_social, codigo_map').eq('id', eu).single(),
     n.from('vinculos').select('id, funcao, situacao, unidade_id, turma_id, unidade:unidades(nome, slug), turma:turmas(id, nome, tipo, situacao)').eq('pessoa_id', eu).eq('situacao', 'ativo'),
@@ -515,8 +542,8 @@ const DESC = { 'educa-idiomas': 'Turmas regulares de idiomas com professores par
 function telaProjetos() {
   $('tela').innerHTML = banner('livro', 'Projetos <span class="ouro">educacionais</span>', '14 caminhos para aprender no Educa Army, todos com o mesmo login.') + '<div class="g3">' + PROJETOS.map(p => {
     const ab = ABERTAS.filter(t => t.unidade && t.unidade.slug && t.unidade.slug.indexOf(p[2]) === 0).length;
-    return '<div class="card pjc"><span class="bic2">' + ic(p[1]) + '</span><div style="flex:1"><h3>' + esc(p[0]) + '</h3><p class="suave">' + esc(DESC[p[2]]) + '</p>' +
-      (ab ? '<a href="#turmas" style="text-decoration:none">' + chip(ab + ' turma(s) com inscrições abertas', 'v') + '</a>' : '') + '</div></div>';
+    return '<div class="card pjc" style="cursor:pointer" role="link" tabindex="0" onclick="ir(\'projeto-' + p[2] + '\')" onkeydown="if(event.key===\'Enter\')ir(\'projeto-' + p[2] + '\')"><span class="bic2">' + ic(p[1]) + '</span><div style="flex:1"><h3>' + esc(p[0]) + '</h3><p class="suave">' + esc(DESC[p[2]]) + '</p>' +
+      (ab ? chip(ab + ' turma(s) com inscrições abertas', 'v') + ' ' : '') + '<span class="ouro" style="font-size:13px;font-weight:600">Abrir projeto ›</span></div></div>';
   }).join('') + '</div>';
 }
 /* ---------- Turmas ---------- */
@@ -581,19 +608,21 @@ function rota() {
   if (!eu) return;
   let h = (location.hash || '#inicio').slice(1) || 'inicio';
   if (h === 'sair') return sair();
+  if (LEGAL[h]) return;
   const ini = h === 'tela-inicial';
   $('publico').classList.toggle('oculto', !ini); $('app').classList.toggle('oculto', ini);
   fecharEuMenu();
   if (ini) { window.scrollTo(0, 0); return; }
   const alias = { equipe: 'gestao-equipe', materiais: 'aluno-materiais', atividades: 'aluno-atividades', 'amb-aluno': 'aluno', 'amb-docente': 'professor', 'amb-gestao': 'gestao' };
   if (alias[h]) h = alias[h];
-  desenharMenu(h); window.scrollTo(0, 0);
+  desenharMenu(h.indexOf('projeto-') === 0 ? 'projetos' : h); window.scrollTo(0, 0);
   const base = h.split('-')[0], aba = h.split('-').slice(1).join('-');
   if (base === 'aluno') return telaAluno(aba);
   if (base === 'professor') return telaProfessor(aba);
   if (base === 'gestao') return telaGestao(aba);
   if (base === 'comunidades') return telaComunidades(aba);
   if (base === 'mensagens') return telaMensagens(aba);
+  if (base === 'projeto') return telaProjeto(aba);
   const T = { inicio: telaInicio, ambientes: telaAmbientes, projetos: telaProjetos, turmas: telaTurmas, agenda: telaAgenda, suporte: telaSuporte, avisos: telaAvisos, comunidades: telaComunidades, mensagens: telaMensagens };
   (T[h] || telaInicio)();
 }
@@ -1994,6 +2023,337 @@ async function enviarPedido() {
   msg('msgPerdi', 'Pedido enviado. A coordenação vai entrar em contato pelo telefone do seu cadastro.', 'ok');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharLogin(); if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('idi')) e.target.click(); });
+/* ---------- Política de Privacidade, Termos de Uso e aceite (11/12/2026) ---------- */
+const TERMOS_VERSAO = '2026-12';
+const LEGAL = {
+  privacidade: ['Política de Privacidade', [
+    ['Quem somos', 'O Portal Educa Army é o ambiente de educação do Movimento Army Power (MAP). Esta política explica quais dados pessoais usamos, para quê, com quem compartilhamos e como você exerce os seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 – LGPD). O MAP é o responsável (controlador) pelos dados tratados no portal.'],
+    ['Quais dados usamos', 'Dados de cadastro: nome, nome social, e-mail, matrícula MAP e, quando informado no cadastro do MAP, telefone. Dados da sua participação: projetos, turmas, inscrições e lista de espera, presença nas aulas, atividades, avaliações e notas, certificados e declarações, situação dos pagamentos das turmas informada pelo professor, avisos lidos, publicações na comunidade, mensagens, resenhas, consultas a materiais e registros de acesso ao portal (data e hora). Não pedimos dados bancários nem de cartão no portal.'],
+    ['Para que usamos', 'Para dar acesso ao portal com o código enviado ao seu e-mail; organizar turmas, vagas e listas de espera; permitir que professores e coordenação acompanhem aulas, atividades e frequência; emitir e verificar certificados; enviar avisos e lembretes sobre as atividades; manter a segurança e a boa convivência na comunidade (inclusive a análise de denúncias); e produzir indicadores gerais, sem identificar pessoas, para melhorar os projetos do MAP.'],
+    ['Bases legais', 'Usamos os dados para executar as atividades educacionais que você escolheu, para cumprir obrigações legais, para o legítimo interesse do MAP em organizar e proteger seus projetos e, quando necessário, com o seu consentimento ou o do seu responsável legal.'],
+    ['Crianças e adolescentes', 'Pessoas com menos de 18 anos usam o portal com a autorização do pai, da mãe ou do responsável legal. Dados de crianças (até 12 anos incompletos), como nos projetos de alfabetização, são tratados somente com o consentimento específico de um dos pais ou do responsável legal e sempre no melhor interesse da criança. O responsável pode pedir a qualquer momento acesso, correção ou exclusão desses dados.'],
+    ['Quem vê os seus dados', 'Cada pessoa vê apenas o necessário para a sua função: o professor vê os alunos da própria turma; a coordenação vê o seu projeto; a Gestão Geral do MAP acompanha todos os projetos. Outros alunos veem apenas o seu nome curto nas comunidades, nas resenhas e nas conversas. Mensagens privadas só são abertas pela Gestão quando há uma denúncia, para proteger as pessoas envolvidas. Contamos com prestadores de serviços de tecnologia (hospedagem, banco de dados e envio de e-mails) que tratam os dados somente para manter o portal funcionando. Não vendemos dados pessoais.'],
+    ['Pagamentos', 'Os pagamentos das turmas são feitos diretamente ao professor, pela forma que ele indicar. O MAP não recebe nem intermedeia esses valores. No portal fica apenas a situação do pagamento (pago, informado, em atraso) para o acompanhamento da turma.'],
+    ['Por quanto tempo guardamos', 'Guardamos os dados enquanto você participar dos projetos e, depois disso, pelo tempo necessário para emitir e verificar certificados, cumprir obrigações legais e preservar o histórico educacional. Dados que não forem mais necessários são excluídos ou tornados anônimos.'],
+    ['Segurança', 'O acesso é feito por código enviado ao e-mail, sem senha guardada no portal. Cada informação é protegida por regras de acesso no banco de dados, e as conexões são criptografadas. Nenhum sistema é totalmente imune a falhas; se houver um incidente que possa trazer risco a você, avisaremos e tomaremos as medidas previstas em lei.'],
+    ['Armazenamento no navegador', 'O portal guarda no seu navegador apenas o necessário para manter você conectado. Não usamos ferramentas de publicidade nem rastreamento para anúncios.'],
+    ['Seus direitos', 'Você pode pedir confirmação de que tratamos seus dados, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre compartilhamento e revogação do consentimento, além de apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD). A troca de e-mail de acesso é feita pela coordenação, depois de confirmar a sua identidade.'],
+    ['Como falar com o MAP', 'Para assuntos de privacidade e dados pessoais, escreva para movimentoarmypower@gmail.com com o assunto "Privacidade – Educa Army" ou use as Mensagens do portal para falar com a coordenação. Respondemos no menor prazo possível.'],
+    ['Mudanças nesta política', 'Quando esta política mudar, avisaremos no portal e pediremos uma nova confirmação na sua próxima entrada. Versão ' + '2026-12' + ', publicada em 11 de dezembro de 2026.']]],
+  termos: ['Termos de Uso', [
+    ['Sobre o portal', 'O Portal Educa Army reúne os projetos educacionais do Movimento Army Power (MAP): turmas, aulas, materiais, atividades, avaliações, comunidade, mensagens, certificados e informações de utilidade pública. Ao entrar no portal, você concorda com estes termos e com a Política de Privacidade.'],
+    ['Quem pode usar', 'O portal é para membros cadastrados no MAP. A entrada é feita com o e-mail do cadastro e um código enviado a esse e-mail. O acesso é pessoal: não compartilhe códigos, links de aula nem o seu acesso. Menores de 18 anos usam o portal com autorização do responsável legal.'],
+    ['Turmas e vagas', 'Cada turma tem regras próprias (vagas, horários, duração, forma de participação e critérios de certificado), informadas pelo projeto. O pedido de inscrição não garante a vaga: a coordenação confirma a inscrição, e quem não conseguir vaga entra na lista de espera.'],
+    ['Pagamentos', 'Quando uma turma tiver valor, o pagamento é feito diretamente ao professor, pela forma que ele indicar. O MAP não recebe, não intermedeia e não responde por esses valores; dúvidas sobre pagamentos são tratadas com o professor, com o apoio da coordenação.'],
+    ['Convivência', 'Nas aulas, comunidades e mensagens, trate todas as pessoas com respeito. Não são permitidos assédio, discriminação, discurso de ódio, ameaças, exposição de dados de terceiros, propaganda político-partidária, spam ou conteúdo impróprio. Se algo acontecer, use o botão "Denunciar conversa" ou fale com a coordenação. A Gestão pode ocultar publicações e suspender o envio de mensagens de quem descumprir estas regras.'],
+    ['Materiais e direitos autorais', 'Aulas, gravações, apostilas e demais materiais pertencem aos seus autores (professores, produtores ou o MAP) e são de uso pessoal para os estudos. Não é permitido copiar, vender ou divulgar esses materiais sem autorização. Os clubes de leitura não distribuem cópias de livros: use o seu exemplar, bibliotecas ou edições legalmente disponíveis.'],
+    ['Certificados', 'Certificados e declarações são emitidos conforme os critérios de cada turma e podem ser conferidos por qualquer pessoa pelo código impresso no documento.'],
+    ['Informações de utilidade pública', 'As oportunidades publicadas no Te Contei? vêm de instituições externas. Confira sempre prazos, regras e condições na fonte oficial indicada antes de se inscrever.'],
+    ['Disponibilidade', 'O MAP trabalha para manter o portal disponível, mas podem ocorrer pausas para manutenção ou falhas técnicas. Projetos, turmas e funcionalidades podem mudar ao longo do tempo.'],
+    ['Encerramento do acesso', 'O acesso pode ser suspenso ou encerrado em caso de uso indevido, descumprimento destes termos ou a pedido do próprio membro.'],
+    ['Lei aplicável', 'Estes termos seguem a legislação brasileira.'],
+    ['Mudanças nos termos', 'Quando estes termos mudarem, avisaremos no portal e pediremos uma nova confirmação na sua próxima entrada. Versão 2026-12, publicada em 11 de dezembro de 2026. Dúvidas: movimentoarmypower@gmail.com.']]]
+};
+function legalRota() {
+  const h = (location.hash || '').slice(1), d = LEGAL[h];
+  if (!d) { $('mLegal').classList.add('oculto'); return false; }
+  $('legalCorpo').innerHTML = '<p class="sobre">Educa Army · Movimento Army Power</p><h2 style="margin:6px 0 4px">' + d[0] + '</h2><p class="suave" style="margin-bottom:12px">Versão ' + TERMOS_VERSAO + ' · em vigor desde 11/12/2026</p>' +
+    d[1].map(s => '<h3 style="font-size:17px;margin:18px 0 6px">' + esc(s[0]) + '</h3><p style="line-height:1.6">' + esc(s[1]) + '</p>').join('') +
+    '<p class="suave" style="margin-top:20px">' + (h === 'termos' ? '<a href="#privacidade">Ler a Política de Privacidade</a>' : '<a href="#termos">Ler os Termos de Uso</a>') + '</p>';
+  $('mLegal').classList.remove('oculto'); $('mLegal').querySelector('.modal').scrollTop = 0;
+  return true;
+}
+function fecharLegal() { location.hash = 'inicio'; }
+window.addEventListener('hashchange', legalRota);
+async function verificarAceite() {
+  const { data, error } = await sb.schema('educa').from('aceites').select('documento').eq('versao', TERMOS_VERSAO);
+  if (error || (data || []).length >= 2) return;
+  $('mAceite').classList.remove('oculto');
+  await new Promise(ok => { window.__aceiteOk = ok; });
+}
+async function aceitarTermos() {
+  if (!$('acTermos').checked || !$('acMenor').checked) return msg('msgAceite', 'Marque as duas confirmações para continuar.', 'erro');
+  $('bAceite').disabled = true;
+  const e = sb.schema('educa');
+  const { data } = await e.from('aceites').select('documento').eq('versao', TERMOS_VERSAO);
+  const tem = (data || []).map(x => x.documento);
+  const novos = ['privacidade', 'termos'].filter(d => tem.indexOf(d) < 0).map(d => ({ pessoa_id: eu, documento: d, versao: TERMOS_VERSAO }));
+  const { error } = novos.length ? await e.from('aceites').insert(novos) : { error: null };
+  $('bAceite').disabled = false;
+  if (error) return msg('msgAceite', 'Não foi possível registrar agora. Tente de novo em instantes.', 'erro');
+  $('mAceite').classList.add('oculto');
+  if (window.__aceiteOk) window.__aceiteOk();
+}
+
+/* ---------- Página de cada projeto ---------- */
+const PJ_INFO = {
+  'educa-idiomas': ['Cursos de idiomas por nível, com professores parceiros, turmas ao vivo e conteúdos de apoio.', 'Escolha o idioma e o nível, peça a sua vaga na turma e acompanhe aulas, materiais e atividades na Área do aluno.'],
+  'educa-intensivao': ['Comunidade de conversação e imersão: você não precisa viajar para começar a viver o idioma.', 'Prática por áudios, conversação e encontros programados, com pessoas reais. No grupo, fala-se o idioma que está sendo aprendido: pode errar, falar devagar e pedir apoio.'],
+  'educa-portugues-gringo': ['Português para estrangeiros, com desenvolvimento da língua e aproximação com a cultura brasileira.', 'Cursos por nível, com aulas, materiais de apoio e prática de conversação.'],
+  'educa-aeiou': ['Alfabetização itinerante de crianças e adultos em comunidades com pouco acesso, com voluntários e parceiros locais.', 'O projeto acontece em campanhas regionais, com aulas itinerantes, materiais adaptados à realidade de cada lugar e acompanhamento do progresso de cada turma.'],
+  'educa-aprovanam': ['Preparação para ENEM, ENCCEJA, vestibulares e concursos, com ensino acessível e flexível.', 'Aulas ao vivo quando há turma, aulas gravadas e materiais por disciplina, simulados e suporte para tirar dúvidas.'],
+  'educa-army-rica': ['Educação financeira para organizar a vida, tomar decisões conscientes e alcançar objetivos.', 'Oficinas, materiais, desafios e encontros por temas e níveis.'],
+  'educa-army-tour': ['Geografia física, humana e geopolítica a partir das cidades e culturas de uma turnê mundial.', 'Doze módulos sequenciais, com aulas, materiais complementares, glossário e atividades.'],
+  'educa-historia-coreia': ['História, cultura, economia e papel da Coreia do Sul no mundo.', 'Ciclo de aulas ao vivo com gravações, quizzes, debates e trabalho final. As regras de avaliação e certificado ficam na turma.'],
+  'educa-literarmy': ['Clube de leitura da literatura asiática: leitura compartilhada, debates e saraus.', 'A cada ciclo, o clube escolhe uma obra, define o calendário de encontros e abre o mural de resenhas. Cada pessoa lê com o próprio exemplar ou por edições legalmente disponíveis.'],
+  'educa-politicamente': ['Educação política e cidadania, de forma plural, informativa e não partidária.', 'Conteúdos explicativos, oficinas de pesquisa, leitura de leis e políticas públicas, com fontes verificáveis. Inclui o Decreto 7, de educação política para mulheres.'],
+  'educa-study': ['Biblioteca digital de apoio ao estudo para o ensino médio, o ENEM e outros processos seletivos.', 'Materiais escritos organizados por área, disciplina e tema, para consultar no seu ritmo.'],
+  'educa-sustenta': ['Educação ambiental e sustentabilidade na prática.', 'Módulos temáticos, materiais, debates, desafios e atividades práticas e comunitárias.'],
+  'educa-boas-maneiras': ['Etiqueta e habilidades sociais para diferentes situações e contextos.', 'Aulas, demonstrações, materiais de consulta e encontros, com respeito à diversidade cultural.'],
+  'educa-te-contei': ['Utilidade pública educacional: oportunidades, cursos gratuitos, bolsas e informações que valem a pena saber.', 'Qualquer pessoa pode enviar uma oportunidade. A curadoria confere a fonte, o prazo e as condições antes de publicar. Quem contribui sobe no ranking ARMY QUE CONTA.']
+};
+let UNID = null; const GERE = {};
+async function unidadesEduca() {
+  if (UNID) return UNID;
+  const { data } = await sb.schema('nucleo').from('unidades').select('id, slug, nome').like('slug', 'educa%');
+  UNID = {}; (data || []).forEach(u => UNID[u.slug] = u); return UNID;
+}
+async function gereProjeto(id) {
+  if (GERE[id] !== undefined) return GERE[id];
+  const { data } = await sb.schema('educa').rpc('gere_projeto', { p_unidade: id });
+  return (GERE[id] = !!data);
+}
+const val = id => ($(id) && $(id).value || '').trim();
+const pjCampo = (id, rot, tipo, extra) => '<div><label for="' + id + '">' + rot + '</label>' + (tipo === 'area' ? '<textarea id="' + id + '" rows="' + (extra || 3) + '"></textarea>' : '<input id="' + id + '" type="' + (tipo || 'text') + '"' + (extra || '') + '>') + '</div>';
+async function telaProjeto(slug) {
+  const p = PROJETOS.find(x => x[2] === slug); if (!p) return telaProjetos();
+  const info = PJ_INFO[slug] || [DESC[slug], ''];
+  $('tela').innerHTML = banner(p[1], esc(p[0]), esc(info[0]), '<a class="bt bt-s bt-c" href="#projetos">‹ Todos os projetos</a>') + '<p class="carregando vazio">Carregando…</p>';
+  const U = await unidadesEduca(), u = U[slug], ger = u ? await gereProjeto(u.id) : false;
+  const turmas = ABERTAS.filter(t => t.unidade && t.unidade.slug && t.unidade.slug.indexOf(slug) === 0);
+  $('tela').innerHTML = banner(p[1], esc(p[0]), esc(info[0]), '<a class="bt bt-s bt-c" href="#projetos">‹ Todos os projetos</a>') +
+    (info[1] ? '<div class="card">' + cab('ajuda', 'Como funciona') + '<p class="suave" style="font-size:15px">' + esc(info[1]) + '</p></div>' : '') +
+    '<div id="pjExtra"></div>' +
+    (slug === 'educa-te-contei' || slug === 'educa-study' ? '' : '<div class="card">' + cab('capelo', 'Turmas com inscrições abertas', '#turmas', 'Ver todas') + (turmas.length ? turmas.map(t => '<div class="lst">' + ic('capelo') + '<div style="flex:1"><b>' + esc(t.nome) + '</b><small>' + (t.nivel ? esc(t.nivel) + ' · ' : '') + (t.inicio ? 'início ' + esc(dataBR(t.inicio)) : 'início a definir') + (t.vagas ? ' · ' + t.vagas + ' vagas' : '') + '</small></div><button class="bt bt-s" onclick="inscrever(\'' + t.id + '\', this)">' + (minhaInscricao(t.id) || 'Inscrever-se →') + '</button></div>').join('') : vazioP('Nenhuma turma deste projeto com inscrições abertas agora. Quando abrir, ela aparece aqui e nos Avisos.')) + '</div>');
+  const ex = { 'educa-literarmy': pjLiter, 'educa-aeiou': pjAeiou, 'educa-study': pjStudy, 'educa-te-contei': pjTeContei }[slug];
+  if (ex && u) ex(u, ger);
+}
+
+/* LiterArmy: ciclos de leitura e resenhas */
+const SIT_LEIT = { atual: ['Leitura do momento', 'v'], proxima: ['Próxima leitura', 'l'], concluida: ['Concluída', 'c'] };
+let LIT = { u: null, ger: false, lista: [] };
+async function pjLiter(u, ger) {
+  LIT.u = u; LIT.ger = ger;
+  const { data } = await sb.schema('educa').from('leituras').select('*').eq('unidade_id', u.id).order('inicio', { ascending: false, nullsFirst: false });
+  LIT.lista = data || [];
+  const ord = ['atual', 'proxima', 'concluida'], L = LIT.lista.slice().sort((a, b) => ord.indexOf(a.situacao) - ord.indexOf(b.situacao));
+  $('pjExtra').innerHTML = '<div class="card">' + cab('livro', 'Ciclos de leitura') +
+    (ger ? '<div class="fl" style="margin-bottom:10px"><button class="bt bt-s" onclick="litForm()">+ Novo ciclo de leitura</button></div><div id="litForm"></div>' : '') +
+    (L.length ? L.map(l => '<div class="card" style="margin:10px 0;box-shadow:none;border:1px solid var(--borda)"><div class="lin" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="font-size:18px">' + esc(l.titulo) + '</h3><p class="suave">' + esc([l.autor, l.pais_origem, l.genero].filter(Boolean).join(' · ')) + '</p></div>' + chip(SIT_LEIT[l.situacao][0], SIT_LEIT[l.situacao][1]) + '</div>' +
+      (l.inicio || l.fim ? '<p class="suave">' + ic('cal') + ' ' + (l.inicio ? esc(dataBR(l.inicio)) : '…') + ' a ' + (l.fim ? esc(dataBR(l.fim)) : '…') + '</p>' : '') +
+      (l.encontros ? '<p>' + ic('pessoas') + ' ' + esc(l.encontros) + '</p>' : '') + (l.sinopse ? '<p style="margin-top:8px">' + esc(l.sinopse) + '</p>' : '') +
+      (l.onde_encontrar ? '<p class="suave" style="margin-top:8px"><b>Onde encontrar:</b> ' + esc(l.onde_encontrar) + '</p>' : '') +
+      '<div class="fl" style="margin-top:10px"><button class="bt bt-s bt-c" onclick="litResenhas(\'' + l.id + '\')">Resenhas</button>' +
+      (ger ? '<select style="width:auto" aria-label="Situação do ciclo" onchange="litSituacao(\'' + l.id + '\', this.value)">' + ord.map(s => '<option value="' + s + '"' + (s === l.situacao ? ' selected' : '') + '>' + SIT_LEIT[s][0] + '</option>').join('') + '</select><button class="bt bt-s bt-c" onclick="litForm(\'' + l.id + '\')">Editar</button>' : '') + '</div><div id="res-' + l.id + '"></div></div>').join('')
+      : vazioBox('livro', 'Nenhum ciclo de leitura cadastrado ainda', 'Quando o clube escolher a próxima obra, ela aparece aqui com o calendário dos encontros.')) +
+    '<div class="faixa">' + ic('ajuda') + '<span>O LiterArmy não distribui cópias dos livros. Leia com o seu exemplar, por bibliotecas ou por edições legalmente disponíveis.</span></div></div>';
+}
+function litForm(id) {
+  const l = LIT.lista.find(x => x.id === id) || {};
+  $('litForm').innerHTML = '<div class="card" style="box-shadow:none;border:1px solid var(--borda)"><h3 style="font-size:16px">' + (id ? 'Editar ciclo' : 'Novo ciclo de leitura') + '</h3><div class="g2">' +
+    pjCampo('lTit', 'Obra (título)') + pjCampo('lAut', 'Autor(a)') + pjCampo('lPais', 'País de origem') + pjCampo('lGen', 'Gênero') + pjCampo('lIni', 'Início', 'date') + pjCampo('lFim', 'Fim', 'date') + '</div>' +
+    pjCampo('lEnc', 'Encontros e saraus (dia, horário, link ou local)') + pjCampo('lSin', 'Sinopse', 'area') + pjCampo('lOnde', 'Onde encontrar (exemplares, bibliotecas, edições legais)', 'area', 2) +
+    '<div><label for="lSit">Situação</label><select id="lSit"><option value="proxima">Próxima leitura</option><option value="atual">Leitura do momento</option><option value="concluida">Concluída</option></select></div>' +
+    '<p class="fl" style="margin-top:12px"><button class="bt bt-s" onclick="litSalvar(\'' + (id || '') + '\')">Salvar ciclo</button><button class="bt bt-s bt-c" onclick="$(\'litForm\').innerHTML=\'\'">Cancelar</button></p><div id="msgLit" class="msg"></div></div>';
+  [['lTit', 'titulo'], ['lAut', 'autor'], ['lPais', 'pais_origem'], ['lGen', 'genero'], ['lIni', 'inicio'], ['lFim', 'fim'], ['lEnc', 'encontros'], ['lSin', 'sinopse'], ['lOnde', 'onde_encontrar'], ['lSit', 'situacao']].forEach(c => { if (l[c[1]]) $(c[0]).value = l[c[1]]; });
+  $('litForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function litSalvar(id) {
+  const d = { titulo: val('lTit'), autor: val('lAut') || null, pais_origem: val('lPais') || null, genero: val('lGen') || null, inicio: val('lIni') || null, fim: val('lFim') || null, encontros: val('lEnc') || null, sinopse: val('lSin') || null, onde_encontrar: val('lOnde') || null, situacao: val('lSit') || 'proxima' };
+  if (d.titulo.length < 2) return msg('msgLit', 'Informe o título da obra.', 'erro');
+  const e = sb.schema('educa').from('leituras');
+  const { error } = id ? await e.update(d).eq('id', id) : await e.insert(Object.assign({ unidade_id: LIT.u.id }, d));
+  if (error) return msg('msgLit', 'Não foi possível salvar: ' + error.message, 'erro');
+  pjLiter(LIT.u, LIT.ger);
+}
+async function litSituacao(id, s) { await sb.schema('educa').from('leituras').update({ situacao: s }).eq('id', id); pjLiter(LIT.u, LIT.ger); }
+async function litResenhas(id) {
+  const el = $('res-' + id);
+  if (el.dataset.aberto === '1') { el.innerHTML = ''; el.dataset.aberto = ''; return; }
+  el.dataset.aberto = '1'; el.innerHTML = '<p class="vazio">Carregando resenhas…</p>';
+  const { data } = await sb.schema('educa').rpc('resenhas_leitura', { p_leitura: id });
+  const R = data || [], minha = R.find(r => r.minha);
+  el.innerHTML = '<div style="margin-top:12px">' + (R.length ? R.map(r => '<div class="lst" style="align-items:flex-start">' + ic('balao') + '<div style="flex:1"><b>' + esc(r.autor) + '</b> ' + (r.nota ? '<span class="ouro">' + '★'.repeat(r.nota) + '</span>' : '') + (r.situacao === 'oculto' ? ' ' + chip('Oculta', 'c') : '') + '<p style="margin-top:4px;white-space:pre-wrap">' + esc(r.texto) + '</p><small class="suave">' + esc(dataBR(r.criado_em)) + '</small></div>' +
+      (r.posso_moderar && !r.minha ? '<button class="bt bt-s bt-c" onclick="litModerar(\'' + r.id + '\', \'' + (r.situacao === 'oculto' ? 'publicado' : 'oculto') + '\', \'' + id + '\')">' + (r.situacao === 'oculto' ? 'Mostrar' : 'Ocultar') + '</button>' : '') + '</div>').join('') : vazioP('Ainda não há resenhas desta leitura. Seja a primeira pessoa a contar o que achou.')) +
+    '<div style="margin-top:10px"><label for="rNota-' + id + '">' + (minha ? 'Editar a minha resenha' : 'Escrever a minha resenha') + '</label><select id="rNota-' + id + '" style="width:auto"><option value="">Sem nota</option>' + [5, 4, 3, 2, 1].map(n => '<option value="' + n + '"' + (minha && minha.nota === n ? ' selected' : '') + '>' + '★'.repeat(n) + '</option>').join('') + '</select>' +
+    '<textarea id="rTxt-' + id + '" rows="3" maxlength="3000" placeholder="O que você achou da obra? Evite contar o final sem avisar.">' + (minha ? esc(minha.texto) : '') + '</textarea><p class="fl" style="margin-top:8px"><button class="bt bt-s" onclick="litResenhar(\'' + id + '\')">Publicar resenha</button></p><div id="msgR-' + id + '" class="msg"></div></div></div>';
+}
+async function litResenhar(id) {
+  const texto = val('rTxt-' + id), nota = val('rNota-' + id);
+  if (texto.length < 3) return msg('msgR-' + id, 'Escreva a sua resenha.', 'erro');
+  const { error } = await sb.schema('educa').from('resenhas').upsert({ leitura_id: id, pessoa_id: eu, nota: nota ? +nota : null, texto }, { onConflict: 'leitura_id,pessoa_id' });
+  if (error) return msg('msgR-' + id, 'Não foi possível publicar agora.', 'erro');
+  $('res-' + id).dataset.aberto = ''; litResenhas(id);
+}
+async function litModerar(rid, s, lid) { await sb.schema('educa').from('resenhas').update({ situacao: s }).eq('id', rid); $('res-' + lid).dataset.aberto = ''; litResenhas(lid); }
+
+/* a e i o u MAP: campanhas regionais de alfabetização */
+const SIT_CAMP = { planejada: ['Planejada', 'l'], ativa: ['Em andamento', 'v'], concluida: ['Concluída', 'c'], cancelada: ['Cancelada', 'r'] };
+const PUB_CAMP = { criancas: 'Crianças', adultos: 'Adultos', todos: 'Crianças e adultos' };
+let CMP = { u: null, ger: false, lista: [], turmas: [] };
+async function pjAeiou(u, ger) {
+  CMP.u = u; CMP.ger = ger;
+  const e = sb.schema('educa');
+  const [c, imp, ct, tu] = await Promise.all([e.from('campanhas').select('*').eq('unidade_id', u.id).order('inicio', { ascending: false, nullsFirst: false }), e.rpc('impacto_campanhas', { p_unidade: u.id }), e.from('campanha_turmas').select('turma_id, campanha_id'),
+    ger ? sb.schema('nucleo').from('turmas').select('id, nome, situacao').eq('unidade_id', u.id).order('nome') : Promise.resolve({ data: [] })]);
+  CMP.lista = c.data || []; CMP.turmas = tu.data || [];
+  const I = {}; (imp.data || []).forEach(x => I[x.campanha_id] = x);
+  const lig = {}; (ct.data || []).forEach(x => (lig[x.campanha_id] = lig[x.campanha_id] || []).push(x.turma_id));
+  const tot = CMP.lista.reduce((s, x) => { const i = I[x.id] || {}; s.a += +i.alunos || 0; s.t += +i.turmas || 0; s.au += +i.aulas_realizadas || 0; return s; }, { a: 0, t: 0, au: 0 });
+  $('pjExtra').innerHTML = '<div class="nums">' + [['pin', CMP.lista.filter(x => x.situacao === 'ativa').length, 'Campanhas em andamento'], ['capelo', tot.t, 'Turmas nas campanhas'], ['pessoas', tot.a, 'Alunos alfabetizando'], ['cal', tot.au, 'Aulas realizadas']].map(x => '<div class="card num"><span>' + ic(x[0]) + '</span><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></div>').join('') + '</div>' +
+    '<div class="card">' + cab('pin', 'Campanhas regionais') +
+    (ger ? '<div class="fl" style="margin-bottom:10px"><button class="bt bt-s" onclick="cmpForm()">+ Nova campanha</button></div><div id="cmpForm"></div>' : '') +
+    (CMP.lista.length ? CMP.lista.map(x => { const i = I[x.id] || {}, risco = x.publico !== 'adultos' && !x.protocolo_criancas;
+      return '<div class="card" style="margin:10px 0;box-shadow:none;border:1px solid var(--borda)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h3 style="font-size:18px">' + esc(x.nome) + '</h3><p class="suave">' + esc([x.comunidade, x.cidade, x.estado, x.pais].filter(Boolean).join(' · ')) + '</p></div>' + chip(SIT_CAMP[x.situacao][0], SIT_CAMP[x.situacao][1]) + '</div>' +
+        '<p class="suave">' + ic('pessoas') + ' ' + PUB_CAMP[x.publico] + (x.inicio || x.fim ? ' · ' + (x.inicio ? esc(dataBR(x.inicio)) : '…') + ' a ' + (x.fim ? esc(dataBR(x.fim)) : '…') : '') + (x.local_aulas ? ' · ' + esc(x.local_aulas) : '') + '</p>' +
+        (x.parceiros ? '<p style="margin-top:6px"><b>Parceiros:</b> ' + esc(x.parceiros) + '</p>' : '') +
+        (x.meta_criancas || x.meta_adultos ? '<p style="margin-top:6px"><b>Metas:</b> ' + [x.meta_criancas ? x.meta_criancas + ' criança(s)' : '', x.meta_adultos ? x.meta_adultos + ' adulto(s)' : ''].filter(Boolean).join(' e ') + ' alfabetizados</p>' : '') +
+        '<div class="fl" style="gap:8px;margin-top:8px">' + chip((i.turmas || 0) + ' turma(s)', 'l') + chip((i.alunos || 0) + ' aluno(s)', 'l') + chip((i.aulas_realizadas || 0) + ' aula(s) realizada(s)', 'l') + chip('Presença: ' + (i.presenca == null ? '—' : i.presenca + '%'), 'v') + '</div>' +
+        (ger ? (risco ? '<div class="faixa" style="background:#fff2d6">' + ic('escudo') + '<span>Antes de iniciar esta campanha, confira o protocolo de proteção de crianças (autorização dos responsáveis, acompanhamento de adultos e local seguro).</span></div>' : '') +
+          (x.observacoes ? '<p class="suave" style="margin-top:6px"><b>Observações da equipe:</b> ' + esc(x.observacoes) + '</p>' : '') +
+          '<p class="suave" style="margin-top:6px"><b>Turmas ligadas:</b> ' + ((lig[x.id] || []).map(t => { const q = CMP.turmas.find(z => z.id === t); return q ? esc(q.nome) : ''; }).filter(Boolean).join(', ') || 'nenhuma') + '</p>' +
+          '<div class="fl" style="margin-top:8px"><select style="width:auto" aria-label="Situação da campanha" onchange="cmpSituacao(\'' + x.id + '\', this)">' + Object.keys(SIT_CAMP).map(s => '<option value="' + s + '"' + (s === x.situacao ? ' selected' : '') + '>' + SIT_CAMP[s][0] + '</option>').join('') + '</select>' +
+          '<select style="width:auto" aria-label="Ligar turma" onchange="cmpLigar(\'' + x.id + '\', this.value)"><option value="">Ligar uma turma…</option>' + CMP.turmas.map(t => '<option value="' + t.id + '">' + esc(t.nome) + '</option>').join('') + '</select>' +
+          '<button class="bt bt-s bt-c" onclick="cmpForm(\'' + x.id + '\')">Editar</button></div><div id="msgC-' + x.id + '" class="msg"></div>' : '') + '</div>'; }).join('')
+      : vazioBox('pin', 'Nenhuma campanha cadastrada ainda', 'As campanhas regionais de alfabetização aparecem aqui com o local, os parceiros e os resultados de cada turma.')) + '</div>';
+}
+function cmpForm(id) {
+  const x = CMP.lista.find(c => c.id === id) || {};
+  $('cmpForm').innerHTML = '<div class="card" style="box-shadow:none;border:1px solid var(--borda)"><h3 style="font-size:16px">' + (id ? 'Editar campanha' : 'Nova campanha') + '</h3>' + pjCampo('cNome', 'Nome da campanha') + '<div class="g2">' +
+    pjCampo('cPais', 'País') + pjCampo('cUf', 'Estado / província') + pjCampo('cCid', 'Cidade') + pjCampo('cCom', 'Comunidade, bairro ou região') + pjCampo('cLocal', 'Local das aulas') +
+    '<div><label for="cPub">Público</label><select id="cPub"><option value="todos">Crianças e adultos</option><option value="criancas">Crianças</option><option value="adultos">Adultos</option></select></div>' +
+    pjCampo('cMc', 'Meta: crianças alfabetizadas', 'number', ' min="0"') + pjCampo('cMa', 'Meta: adultos alfabetizados', 'number', ' min="0"') + pjCampo('cIni', 'Início', 'date') + pjCampo('cFim', 'Fim', 'date') + '</div>' +
+    pjCampo('cParc', 'Parceiros (instituições, escolas, ONGs, lideranças)', 'area', 2) + pjCampo('cObs', 'Observações da equipe (só a equipe vê)', 'area', 2) +
+    '<label class="flt" style="margin-top:10px"><input type="checkbox" id="cProt" style="width:auto"> Protocolo de proteção de crianças conferido (autorização dos responsáveis, adultos acompanhando, local seguro)</label>' +
+    '<p class="fl" style="margin-top:12px"><button class="bt bt-s" onclick="cmpSalvar(\'' + (id || '') + '\')">Salvar campanha</button><button class="bt bt-s bt-c" onclick="$(\'cmpForm\').innerHTML=\'\'">Cancelar</button></p><div id="msgCmp" class="msg"></div></div>';
+  [['cNome', 'nome'], ['cPais', 'pais'], ['cUf', 'estado'], ['cCid', 'cidade'], ['cCom', 'comunidade'], ['cLocal', 'local_aulas'], ['cPub', 'publico'], ['cMc', 'meta_criancas'], ['cMa', 'meta_adultos'], ['cIni', 'inicio'], ['cFim', 'fim'], ['cParc', 'parceiros'], ['cObs', 'observacoes']].forEach(c => { if (x[c[1]] != null) $(c[0]).value = x[c[1]]; });
+  if (!id) $('cPais').value = 'Brasil';
+  $('cProt').checked = !!x.protocolo_criancas;
+  $('cmpForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function cmpSalvar(id) {
+  const n = v => v === '' ? null : Math.max(0, parseInt(v, 10) || 0);
+  const d = { nome: val('cNome'), pais: val('cPais') || null, estado: val('cUf') || null, cidade: val('cCid') || null, comunidade: val('cCom') || null, local_aulas: val('cLocal') || null, publico: val('cPub'), meta_criancas: n(val('cMc')), meta_adultos: n(val('cMa')), inicio: val('cIni') || null, fim: val('cFim') || null, parceiros: val('cParc') || null, observacoes: val('cObs') || null, protocolo_criancas: $('cProt').checked };
+  if (d.nome.length < 3) return msg('msgCmp', 'Informe o nome da campanha.', 'erro');
+  const e = sb.schema('educa').from('campanhas');
+  const { error } = id ? await e.update(d).eq('id', id) : await e.insert(Object.assign({ unidade_id: CMP.u.id }, d));
+  if (error) return msg('msgCmp', /protocolo/.test(error.message) ? 'Para uma campanha em andamento com crianças, confira o protocolo de proteção antes.' : 'Não foi possível salvar: ' + error.message, 'erro');
+  pjAeiou(CMP.u, CMP.ger);
+}
+async function cmpSituacao(id, sel) {
+  const { error } = await sb.schema('educa').from('campanhas').update({ situacao: sel.value }).eq('id', id);
+  if (error) { msg('msgC-' + id, /protocolo/.test(error.message) ? 'Para iniciar uma campanha com crianças, marque antes o protocolo de proteção conferido (botão Editar).' : 'Não foi possível mudar a situação.', 'erro'); const x = CMP.lista.find(c => c.id === id); sel.value = x ? x.situacao : sel.value; return; }
+  pjAeiou(CMP.u, CMP.ger);
+}
+async function cmpLigar(id, turma) {
+  if (!turma) return;
+  const { error } = await sb.schema('educa').from('campanha_turmas').upsert({ turma_id: turma, campanha_id: id }, { onConflict: 'turma_id' });
+  if (error) return msg('msgC-' + id, 'Não foi possível ligar a turma.', 'erro');
+  pjAeiou(CMP.u, CMP.ger);
+}
+
+/* Study Army: biblioteca digital */
+const AREAS_STUDY = ['Linguagens', 'Redação', 'Matemática', 'Ciências da Natureza', 'Ciências Humanas', 'Atualidades', 'Outros'];
+let STD = { u: null, ger: false, lista: [], area: '', q: '' };
+async function pjStudy(u, ger) {
+  STD.u = u; STD.ger = ger;
+  const { data } = await sb.schema('educa').from('acervo').select('id, area, disciplina, tema, titulo, resumo, link, fonte_licenca, situacao, atualizado_em').eq('unidade_id', u.id).order('area').order('disciplina').order('titulo');
+  STD.lista = data || []; stdDesenhar();
+}
+function stdDesenhar() {
+  const L = STD.lista.filter(x => (STD.ger || x.situacao === 'publicado') && (!STD.area || x.area === STD.area) && (!STD.q || norm([x.titulo, x.disciplina, x.tema, x.resumo].join(' ')).indexOf(norm(STD.q)) >= 0));
+  const areas = [...new Set(STD.lista.map(x => x.area))];
+  $('pjExtra').innerHTML = '<div class="card">' + cab('camadas', 'Biblioteca de estudos') +
+    '<div class="fl" style="margin-bottom:10px"><input class="busca" style="flex:1 1 220px" placeholder="Buscar por assunto, disciplina ou tema…" value="' + esc(STD.q) + '" onchange="STD.q=this.value;stdDesenhar()" aria-label="Buscar no acervo">' +
+    '<select style="width:auto" aria-label="Área" onchange="STD.area=this.value;stdDesenhar()"><option value="">Todas as áreas</option>' + areas.map(a => '<option' + (a === STD.area ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select>' +
+    (STD.ger ? '<button class="bt bt-s" onclick="stdForm()">+ Novo material</button>' : '') + '</div><div id="stdForm"></div><div id="stdVer"></div>' +
+    (L.length ? L.map(x => '<div class="lst">' + ic('doc') + '<div style="flex:1;min-width:0"><b>' + esc(x.titulo) + '</b><small>' + esc([x.area, x.disciplina, x.tema].filter(Boolean).join(' › ')) + '</small>' + (x.resumo ? '<small>' + esc(x.resumo) + '</small>' : '') + '</div>' +
+      (x.situacao !== 'publicado' ? chip(x.situacao === 'rascunho' ? 'Rascunho' : 'Arquivado', 'c') : '') + '<button class="bt bt-s" onclick="stdAbrir(\'' + x.id + '\')">Estudar</button>' +
+      (STD.ger ? '<button class="bt bt-s bt-c" onclick="stdForm(\'' + x.id + '\')">Editar</button>' : '') + '</div>').join('')
+      : vazioBox('camadas', STD.lista.length ? 'Nenhum material neste filtro' : 'A biblioteca está sendo organizada', STD.lista.length ? 'Tente outra palavra ou outra área.' : 'Os materiais de estudo aparecem aqui por área, disciplina e tema.')) + '</div>';
+}
+async function stdAbrir(id) {
+  const { data, error } = await sb.schema('educa').from('acervo').select('*').eq('id', id).single();
+  if (error || !data) return;
+  sb.schema('educa').from('acervo_consultas').insert({ acervo_id: id, pessoa_id: eu }).then(() => {});
+  $('stdVer').innerHTML = '<div class="card" style="box-shadow:none;border:2px solid var(--vivo);margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><p class="sobre">' + esc([data.area, data.disciplina, data.tema].filter(Boolean).join(' › ')) + '</p><h3 style="font-size:20px">' + esc(data.titulo) + '</h3></div><button class="bt bt-s bt-c" onclick="$(\'stdVer\').innerHTML=\'\'">Fechar</button></div>' +
+    (data.conteudo ? '<div style="white-space:pre-wrap;line-height:1.65;margin-top:10px">' + esc(data.conteudo) + '</div>' : '') +
+    (data.link && urlOk(data.link) ? '<p style="margin-top:10px"><a class="bt bt-s" target="_blank" rel="noopener" href="' + esc(data.link) + '">Abrir o material completo</a></p>' : '') +
+    '<p class="suave" style="margin-top:12px;font-size:13px"><b>Fonte e licença:</b> ' + esc(data.fonte_licenca) + '</p></div>';
+  $('stdVer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function stdForm(id) {
+  let x = {};
+  if (id) { const r = await sb.schema('educa').from('acervo').select('*').eq('id', id).single(); x = r.data || {}; }
+  $('stdForm').innerHTML = '<div class="card" style="box-shadow:none;border:1px solid var(--borda);margin-bottom:12px"><h3 style="font-size:16px">' + (id ? 'Editar material' : 'Novo material') + '</h3><div class="g2">' +
+    '<div><label for="sArea">Área</label><select id="sArea">' + AREAS_STUDY.map(a => '<option>' + a + '</option>').join('') + '</select></div>' + pjCampo('sDisc', 'Disciplina') + pjCampo('sTema', 'Tema') + pjCampo('sTit', 'Título') + '</div>' +
+    pjCampo('sRes', 'Resumo (aparece na lista)', 'area', 2) + pjCampo('sCont', 'Texto do material', 'area', 10) + pjCampo('sLink', 'Link do material completo (opcional, começando com https://)') + pjCampo('sFonte', 'Fonte, autoria e licença de uso') +
+    '<div><label for="sSit">Situação</label><select id="sSit"><option value="publicado">Publicado</option><option value="rascunho">Rascunho</option><option value="arquivado">Arquivado</option></select></div>' +
+    '<p class="fl" style="margin-top:12px"><button class="bt bt-s" onclick="stdSalvar(\'' + (id || '') + '\')">Salvar material</button><button class="bt bt-s bt-c" onclick="$(\'stdForm\').innerHTML=\'\'">Cancelar</button></p><div id="msgStd" class="msg"></div></div>';
+  [['sArea', 'area'], ['sDisc', 'disciplina'], ['sTema', 'tema'], ['sTit', 'titulo'], ['sRes', 'resumo'], ['sCont', 'conteudo'], ['sLink', 'link'], ['sFonte', 'fonte_licenca'], ['sSit', 'situacao']].forEach(c => { if (x[c[1]] != null) $(c[0]).value = x[c[1]]; });
+  $('stdForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+async function stdSalvar(id) {
+  const d = { area: val('sArea'), disciplina: val('sDisc') || null, tema: val('sTema') || null, titulo: val('sTit'), resumo: val('sRes') || null, conteudo: val('sCont') || null, link: val('sLink') || null, fonte_licenca: val('sFonte'), situacao: val('sSit') };
+  if (d.titulo.length < 2) return msg('msgStd', 'Informe o título.', 'erro');
+  if (!d.fonte_licenca) return msg('msgStd', 'Informe a fonte e a licença de uso do material.', 'erro');
+  if (d.link && !urlOk(d.link)) return msg('msgStd', 'O link precisa começar com https://', 'erro');
+  if (!d.conteudo && !d.link) return msg('msgStd', 'Escreva o texto do material ou informe o link.', 'erro');
+  const e = sb.schema('educa').from('acervo');
+  const { error } = id ? await e.update(d).eq('id', id) : await e.insert(Object.assign({ unidade_id: STD.u.id }, d));
+  if (error) return msg('msgStd', 'Não foi possível salvar: ' + error.message, 'erro');
+  pjStudy(STD.u, STD.ger);
+}
+
+/* Te Contei?: mural de oportunidades e ranking (vem do sistema do Te Contei?, pelo MAP OS) */
+let TC = null, TCF = { cat: '', q: '', encerradas: false };
+async function tcCarregar() {
+  if (TC) return TC;
+  try { const r = await fetch(MAPOS, { method: 'POST', body: JSON.stringify({ fn: 'teConteiPublico', args: [] }) }); TC = (await r.json()).r || { ok: false }; }
+  catch (e) { TC = { ok: false, erro: 'Não foi possível carregar o mural agora.' }; }
+  return TC;
+}
+const tcEncerrada = o => !!o.prazoIso && o.prazoIso < new Date().toISOString().slice(0, 10);
+function tcCard(o, peq) {
+  return '<div class="card" style="' + (peq ? '' : 'margin:10px 0;box-shadow:none;') + 'border:1px solid var(--borda)">' +
+    '<div class="fl" style="gap:6px">' + (o.categoria ? chip(esc(o.categoria), 'l') : '') + (o.destaque ? chip('Destaque', 'a') : '') + (tcEncerrada(o) ? chip('Prazo encerrado', 'c') : '') + '</div>' +
+    '<h3 style="font-size:17px;margin-top:8px">' + esc(o.titulo) + '</h3>' + (o.instituicao ? '<p class="suave">' + esc(o.instituicao) + '</p>' : '') +
+    (o.descricao && !peq ? '<p style="margin-top:6px;white-space:pre-wrap">' + esc(o.descricao) + '</p>' : '') +
+    '<p class="suave" style="margin-top:6px;font-size:13px">' + [o.prazo ? 'Prazo: ' + esc(o.prazo) : '', o.publico ? 'Para: ' + esc(o.publico) : '', o.publicado ? 'Publicado em ' + esc(o.publicado) : ''].filter(Boolean).join(' · ') + '</p>' +
+    (o.colaborador && !peq ? '<p class="suave" style="font-size:13px">Enviado por ' + esc(o.colaborador) + '</p>' : '') +
+    (o.link ? '<p style="margin-top:8px"><a class="bt bt-s" target="_blank" rel="noopener" href="' + esc(o.link) + '">Ver na fonte oficial</a></p>' : '') + '</div>';
+}
+async function pjTeContei() {
+  $('pjExtra').innerHTML = '<p class="vazio">Carregando o mural…</p>';
+  const r = await tcCarregar();
+  if (!r.ok) { $('pjExtra').innerHTML = '<div class="card">' + vazioBox('chat', 'Mural em atualização', esc(r.erro || 'Volte em instantes.')) + '</div>'; return; }
+  tcDesenhar();
+}
+function tcDesenhar() {
+  const r = TC, L = r.oportunidades.filter(o => (TCF.encerradas || !tcEncerrada(o)) && (!TCF.cat || o.categoria === TCF.cat) && (!TCF.q || norm([o.titulo, o.descricao, o.instituicao, o.publico].join(' ')).indexOf(norm(TCF.q)) >= 0));
+  const cats = r.categorias.length ? r.categorias : [...new Set(r.oportunidades.map(o => o.categoria).filter(Boolean))];
+  $('pjExtra').innerHTML = '<div class="faixa" style="margin:0 0 14px">' + ic('mega') + '<span style="flex:1"><b>Sabe de uma oportunidade?</b> Conte pra gente: a curadoria confere e publica, e você soma pontos no ranking ' + esc(r.nomeRanking) + '.</span><a class="bt bt-s" target="_blank" rel="noopener" href="' + esc(r.form) + '">Enviar uma oportunidade</a></div>' +
+    '<div class="duas"><div class="a"><div class="card">' + cab('chat', 'Mural de oportunidades') +
+    '<div class="fl" style="margin-bottom:6px"><input class="busca" style="flex:1 1 200px" placeholder="Buscar…" value="' + esc(TCF.q) + '" onchange="TCF.q=this.value;tcDesenhar()" aria-label="Buscar oportunidade">' +
+    '<label class="flt"><input type="checkbox" style="width:auto" ' + (TCF.encerradas ? 'checked' : '') + ' onchange="TCF.encerradas=this.checked;tcDesenhar()"> Mostrar prazos encerrados</label></div>' +
+    '<div class="fl" style="gap:6px;margin-bottom:8px">' + ['', ...cats].map(c => '<button class="bt bt-s ' + (TCF.cat === c ? '' : 'bt-c') + '" onclick="TCF.cat=' + esc(JSON.stringify(c)) + ';tcDesenhar()">' + esc(c || 'Todas') + '</button>').join('') + '</div>' +
+    (L.length ? L.map(o => tcCard(o)).join('') : vazioBox('chat', r.oportunidades.length ? 'Nenhuma oportunidade neste filtro' : 'Novas oportunidades chegam em breve', r.oportunidades.length ? 'Tente outra categoria ou palavra.' : 'Assim que a curadoria publicar, as oportunidades aparecem aqui.')) +
+    '<p class="suave" style="font-size:12px;margin-top:8px">Atualizado em ' + esc(r.atualizado) + '. Confira sempre prazos e regras na fonte oficial.</p></div></div>' +
+    '<div class="b"><div class="card">' + cab('grafico', esc(r.nomeRanking)) +
+    (r.ranking.length ? r.ranking.slice(0, 10).map(x => '<div class="lst"><b style="min-width:28px;text-align:center">' + (x.posicao || '•') + '</b><div style="flex:1"><b>' + esc(x.colaborador) + '</b><small>' + [x.instagram ? esc(x.instagram) : '', x.nivel ? esc(x.nivel) : '', x.badge ? esc(x.badge) : ''].filter(Boolean).join(' · ') + '</small></div><span class="chip l">' + x.pontos + ' pts</span></div>').join('')
+      : vazioP('O ranking começa com os primeiros envios aprovados.')) + '</div></div></div>';
+}
+// Página pública: últimas oportunidades do Te Contei?
+async function tcPublico() {
+  const r = await tcCarregar();
+  if (!r.ok || !$('tcPub')) return;
+  const L = r.oportunidades.filter(o => !tcEncerrada(o)).slice(0, 6);
+  if (!L.length) return;
+  $('tcPubLista').innerHTML = L.map(o => tcCard(o, 1)).join('');
+  $('tcPubForm').href = r.form;
+  $('tcPub').classList.remove('oculto');
+}
+
 iniciar();
 </script>
 </body>
