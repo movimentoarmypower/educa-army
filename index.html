@@ -457,6 +457,7 @@ async function iniciar() {
     const c = (await r.json()).r;
     if (!c || !c.ok) throw new Error((c && c.erro) || 'Portal em configuração.');
     sb = supabase.createClient(c.url, c.chave);
+    setTimeout(verificarDaUrl, 300);
   } catch (e) { $('abertas').textContent = 'Não foi possível abrir o portal agora. Tente de novo em instantes.'; return; }
   carregarAbertas();
   const { data } = await sb.auth.getSession();
@@ -927,7 +928,7 @@ async function alInformar(turma) {
 async function alHistorico(D) {
   const { data } = await sb.schema('nucleo').from('vinculos').select('id, inicio, fim, situacao, turma_id, turma:turmas(id, nome, inicio, fim, situacao, unidade:unidades(nome, slug))').eq('pessoa_id', eu).eq('funcao', 'aluno').order('inicio');
   const vs = (data || []).filter(v => v.turma), conc = vs.filter(v => v.situacao !== 'ativo' || v.turma.situacao === 'encerrada'), and = vs.filter(v => v.situacao === 'ativo' && v.turma.situacao !== 'encerrada');
-  const ingresso = vs.length ? vs[0].inicio : null;
+  const ingresso = vs.length ? vs[0].inicio : null, docs = await meusDocumentos(), certs = docs.filter(d => d.tipo.indexOf('certificado') === 0), decl = docs.filter(d => d.tipo.indexOf('certificado') !== 0);
   const linha = (v, fim) => { const fr = D.freq.filter(f => f.aula && f.aula.turma_id === v.turma_id), p = fr.length ? Math.round(fr.filter(f => f.situacao !== 'falta').length * 100 / fr.length) + '%' : '—';
     return '<tr><td>' + ic('livro') + esc(v.turma.nome) + '</td><td>' + esc(dataBR(v.turma.inicio || v.inicio) || '—') + ' a ' + esc(dataBR(v.turma.fim || v.fim) || '—') + '</td><td>' + esc(nomeProjeto(v.turma)) + '</td><td>' + p + '</td><td>' + (fim ? chip('✓ Concluído', 'v') : chip(D.prog(v.turma_id) + '% · Em andamento', 'a')) + '</td></tr>'; };
   const tab = (l, fim) => l.length ? '<div class="rola"><table class="tb"><thead><tr><th>Curso / Turma</th><th>Período</th><th>Projeto</th><th>Frequência</th><th>Situação</th></tr></thead><tbody>' + l.map(v => linha(v, fim)).join('') + '</tbody></table></div>' : '';
@@ -935,8 +936,10 @@ async function alHistorico(D) {
     '<div class="card">' + cab('alvo', 'Cursos e turmas concluídas') + (tab(conc, 1) || vazioP('Nenhuma turma concluída ainda.')) + '</div>' +
     '<div class="card">' + cab('tela', 'Cursos em andamento') + (tab(and, 0) || vazioP('Nenhuma turma em andamento.')) + '</div></div>' +
     '<div class="b"><div class="card">' + cab('grafico', 'Resumo acadêmico') + '<div class="resf"><div class="l">' + ic('capelo') + '<b>' + conc.length + '</b><small>Concluídos</small></div><div class="a">' + ic('tela') + '<b>' + and.length + '</b><small>Em andamento</small></div><div class="v">' + ic('check') + '<b>' + D.presencas + '</b><small>Aulas assistidas</small></div></div></div>' +
-    '<div class="card">' + cab('alvo', 'Meus certificados') + vazioP('Os certificados das turmas concluídas aparecem aqui para baixar.') + '</div>' +
-    '<div class="card">' + cab('doc', 'Declarações e documentos') + '<p class="suave">Declaração de matrícula, de vínculo ou histórico escolar: peça à coordenação pelo Suporte.</p><a class="bt bt-s bt-c" style="margin-top:10px" href="#suporte">Pedir declaração</a></div></div></div>';
+    '<div class="card">' + cab('alvo', 'Meus certificados') + (certs.length ? certs.map(d => '<div class="lst">' + ic('doc') + '<div style="flex:1"><b>' + esc(TIPO_DOC[d.tipo].replace('Certificado de ', 'Certificado – ')) + '</b><small>' + esc(d.dados.turma || '') + ' · ' + esc(dataBR(d.emitido_em)) + (d.situacao === 'cancelado' ? ' · cancelado' : '') + '</small></div><button class="bt bt-s bt-c" onclick="verDocumento(\'' + d.codigo + '\')">Ver / PDF</button></div>').join('') : vazioP('Os certificados emitidos pelo professor ao concluir a turma aparecem aqui para baixar.')) + '</div>' +
+    '<div class="card">' + cab('doc', 'Declarações e documentos') + (D.ts.length ? '<label class="flt" style="margin-bottom:8px">Turma: <select id="decTurma">' + D.ts.map(t => '<option value="' + t.id + '">' + esc(t.nome) + '</option>').join('') + '</select></label><a class="acl" href="#aluno-historico" onclick="emitirDeclaracao(\'declaracao_matricula\');return false">' + ic('doc') + 'Declaração de matrícula</a>' : '') +
+      '<a class="acl" href="#aluno-historico" onclick="emitirDeclaracao(\'declaracao_vinculo\');return false">' + ic('doc') + 'Declaração de vínculo</a><a class="acl" href="#aluno-historico" onclick="emitirDeclaracao(\'historico\');return false">' + ic('lista') + 'Histórico escolar (completo)</a>' +
+      (decl.length ? '<h4 class="sub2">' + ic('relogio') + 'Emitidos</h4>' + decl.slice(0, 5).map(d => '<div class="lst"><div style="flex:1"><b>' + esc(TIPO_DOC[d.tipo]) + '</b><small>' + esc(dataBR(d.emitido_em)) + ' · ' + esc(d.codigo) + '</small></div><button class="lk" onclick="verDocumento(\'' + d.codigo + '\')">Ver</button></div>').join('') : '') + '<p class="suave" style="margin-top:8px">Cada documento tem um código de verificação.</p></div></div></div>';
 }
 function alIntensivao(D) {
   const ab = ABERTAS.filter(t => t.tipo === 'sessao'), minhas = D.ts.filter(t => t.tipo === 'sessao'), andm = minhas.filter(t => t.situacao !== 'encerrada'), conc = minhas.filter(t => t.situacao === 'encerrada');
@@ -1143,7 +1146,7 @@ function tpAtividades(T) {
     '<div class="b"><div class="card">' + cab('cal', 'Resumo das atividades') + '<div class="prog">' + anel(pct, 'entrega média', 110) + metricas([['check', 'Entregas', entr], ['relogio', 'Para corrigir', T.ent.filter(x => x.situacao === 'enviada').length], ['pessoas', 'Total de alunos', T.alunos.length]]) + '</div></div>' +
       '<div class="card">' + cab('raio', 'Ações rápidas') + '<a class="acl" href="#professor-t-atividades" onclick="setTimeout(()=>{$(\'fAtv\').open=true},300)">' + ic('doc') + 'Criar nova atividade</a><a class="acl" href="#professor-t-notas">' + ic('grafico') + 'Lançar notas</a><a class="acl" href="#aluno-atividades">' + ic('tela') + 'Ver como aluno</a></div></div></div>';
 }
-function tpNotas(T) {
+async function tpNotas(T) {
   const modo = PROF.nf || 'notas', em = T.alunos.filter(a => sitAluno(T, a.id)[1] === 'v').length, meds = T.alunos.map(a => T.media(a.id)).filter(m => m != null);
   const cols = T.avs.filter(a => a.situacao !== 'rascunho').map(a => ['v', a]).concat(T.ativ.filter(a => a.vale_nota && a.situacao !== 'rascunho').map(a => ['a', a]));
   const notaDe = (c, pid) => { const r = c[0] === 'v' ? T.res.find(x => x.avaliacao_id === c[1].id && x.pessoa_id === pid) : T.ent.find(x => x.atividade_id === c[1].id && x.pessoa_id === pid); return r && r.nota != null ? r.nota : null; };
@@ -1158,11 +1161,12 @@ function tpNotas(T) {
       corpo = '<div class="fl" style="margin-bottom:10px"><label class="flt">Aula: <select onchange="PROF.aula=this.value;telaProfessor(\'t-notas\')">' + aulas.map(a => '<option value="' + a.id + '" ' + (a.id === PROF.aula ? 'selected' : '') + '>' + esc(dataHora(a.inicio)) + ' — ' + esc(a.titulo) + '</option>').join('') + '</select></label>' + chip(cont('presente') + ' presentes', 'v') + chip(cont('falta') + ' faltas', 'r') + chip(cont('justificada') + ' justificadas', 'l') + '</div>' +
         (T.alunos.length ? T.alunos.map(a => '<div class="lst"><span class="avi">' + esc((a.nome[0] || '?').toUpperCase()) + '</span><div style="flex:1"><b>' + esc(a.nome) + '</b><small>' + esc(a.mat) + '</small></div><div class="pf">' + [['presente','P','Presente'],['falta','F','Falta'],['justificada','J','Justificada']].map(o => '<button class="' + (marca[a.id] === o[0] ? 'on ' + o[0] : '') + '" title="' + o[2] + '" aria-label="' + o[2] + ' para ' + esc(a.nome) + '" onclick="marcar(\'' + a.id + '\',\'' + o[0] + '\')">' + o[1] + '</button>').join('') + '</div></div>').join('') : vazioP('Nenhum aluno na turma.'));
     }
-  } else corpo = T.alunos.length ? '<div class="rola"><table class="tb"><thead><tr><th>Aluno(a)</th><th>Matrícula</th>' + cols.map(c => '<th>' + esc(c[1].titulo) + '</th>').join('') + '<th>Média</th><th>Presenças</th><th>Faltas</th><th>%</th><th>Situação</th></tr></thead><tbody>' +
+  } else if (modo === 'certificados') corpo = await painelCertificados(T);
+  else corpo = T.alunos.length ? '<div class="rola"><table class="tb"><thead><tr><th>Aluno(a)</th><th>Matrícula</th>' + cols.map(c => '<th>' + esc(c[1].titulo) + '</th>').join('') + '<th>Média</th><th>Presenças</th><th>Faltas</th><th>%</th><th>Situação</th></tr></thead><tbody>' +
       T.alunos.map(a => { const f = T.freqDe(a.id), s = sitAluno(T, a.id); return '<tr><td><b>' + esc(a.nome) + '</b></td><td>' + esc(a.mat) + '</td>' + cols.map(c => '<td>' + f1(notaDe(c, a.id)) + '</td>').join('') + '<td><b class="mbad">' + f1(T.media(a.id)) + '</b></td><td>' + f.p + '</td><td>' + f.f + '</td><td>' + pctTxt(f.pct) + '</td><td>' + chip(s[0], s[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       '<p class="suave" style="margin-top:10px">As notas vêm das correções em Atividades e Avaliações.</p>' : vazioBox('grafico', 'O quadro de notas aparece com os alunos', 'Cada aluno ganha uma linha com as notas de cada atividade e avaliação, a média, as presenças e as faltas.');
   $('corpo').innerHTML = '<div class="pvtopo"><div class="ola2">' + ic('grafico') + '<div><b>Notas e Frequência</b><small>Acompanhe o desempenho, as notas e a frequência dos alunos.</small></div></div>' + stat('pessoas', T.alunos.length, 'Alunos', 'l') + stat('check', em, 'Em dia', 'v') + stat('relogio', T.alunos.length - em, 'Pedem atenção', 'a') + stat('grafico', f1(meds.length ? meds.reduce((s, x) => s + x, 0) / meds.length : null), 'Média da turma', 'v') + stat('cal', pctTxt(T.part), 'Frequência média', 'b') + '</div>' +
-    '<div class="duas"><div class="a"><div class="card"><div class="cab"><span class="seg"><button class="' + (modo === 'notas' ? 'on' : '') + '" onclick="PROF.nf=\'notas\';telaProfessor(\'t-notas\')">Notas</button><button class="' + (modo === 'frequencia' ? 'on' : '') + '" onclick="PROF.nf=\'frequencia\';telaProfessor(\'t-notas\')">Frequência (chamada)</button></span></div>' + corpo + '</div></div>' +
+    '<div class="duas"><div class="a"><div class="card"><div class="cab"><span class="seg"><button class="' + (modo === 'notas' ? 'on' : '') + '" onclick="PROF.nf=\'notas\';telaProfessor(\'t-notas\')">Notas</button><button class="' + (modo === 'frequencia' ? 'on' : '') + '" onclick="PROF.nf=\'frequencia\';telaProfessor(\'t-notas\')">Frequência (chamada)</button><button class="' + (modo === 'certificados' ? 'on' : '') + '" onclick="PROF.nf=\'certificados\';telaProfessor(\'t-notas\')">Certificados</button></span></div>' + corpo + '</div></div>' +
     '<div class="b"><div class="card">' + cab('grafico', 'Resumo da turma') + metricas([['check', 'Em dia', em], ['relogio', 'Pedem atenção', T.alunos.length - em], ['pessoas', 'Total de alunos', T.alunos.length]]) + '</div>' +
       '<div class="card">' + cab('raio', 'Ações rápidas') + '<a class="acl" href="#professor-t-atividades">' + ic('doc') + 'Lançar / editar notas</a><a class="acl" href="#professor-t-chamada">' + ic('check') + 'Registrar frequência</a><a class="acl" href="#professor-t-relatorios">' + ic('lista') + 'Gerar boletim da turma</a></div>' +
       '<div class="card">' + cab('ajuda', 'Critério de "Em dia"') + '<p class="suave">Frequência a partir de 75% e média a partir de 6,0. Quem fica abaixo aparece como "Pede atenção" para você acompanhar de perto.</p></div></div></div>';
@@ -1549,6 +1553,88 @@ async function novaConversa(b) {
   $('mgRes').innerHTML = error ? '<p class="erro">Não foi possível buscar agora.</p>' : (data || []).length ? data.map(c => '<a class="conv" href="#mensagens" onclick="MSG.novo={pessoa_id:\'' + c.pessoa_id + '\',nome:\'' + esc(c.nome).replace(/'/g, '') + '\',papel:\'' + esc(c.papel) + '\'};MSG.com=\'' + c.pessoa_id + '\';MSG.busca=\'\';telaMensagens();return false"><span class="avi">' + esc(iniciais(c.nome)) + '</span><div><b>' + esc(c.nome) + '</b><small>' + esc(c.papel) + '</small></div></a>').join('') : vazioP('Ninguém encontrado. Você conversa com os professores da sua turma e com a coordenação.');
 }
 
+/* ---------- Certificados, declarações e verificação ---------- */
+const TIPO_DOC = { certificado_conclusao: 'Certificado de conclusão', certificado_participacao: 'Certificado de participação', declaracao_matricula: 'Declaração de matrícula', declaracao_vinculo: 'Declaração de vínculo', historico: 'Histórico escolar' };
+const URL_PORTAL = location.origin + location.pathname;
+function logoData() { const s = document.createElement('span'); s.className = 'lgC'; document.body.appendChild(s); const u = getComputedStyle(s).backgroundImage; s.remove(); const m = /url\("?(.*?)"?\)/.exec(u); return m ? m[1] : ''; }
+const mesExtenso = iso => { const d = new Date(iso); return d.getDate() + ' de ' + MESL[d.getMonth()].toLowerCase() + ' de ' + d.getFullYear(); };
+function abrirDocumento(doc) {
+  const d = doc.dados || {}, w = window.open('', '_blank');
+  if (!w) return alert('Permita a abertura de janelas para ver o documento.');
+  const cert = doc.tipo.indexOf('certificado') === 0, ver = URL_PORTAL + '?verificar=' + doc.codigo;
+  const per = (d.inicio ? dataBR(d.inicio) : '') + (d.fim ? ' a ' + dataBR(d.fim) : '');
+  let miolo;
+  if (cert) miolo = '<p class="k">Certificamos que</p><h1>' + esc(d.nome) + '</h1><p class="t">' + (doc.tipo === 'certificado_conclusao' ? 'concluiu' : 'participou de') + ' <b>' + esc(d.turma) + '</b>, do projeto <b>' + esc(d.projeto) + '</b>, oferecido pelo Educa Army – Movimento Army Power' + (per ? ', no período de ' + esc(per) : '') + ', com carga horária de <b>' + esc(d.carga_horaria) + ' horas</b>' +
+    (d.frequencia != null ? ', frequência de ' + esc(d.frequencia) + '%' : '') + (d.nota_final != null ? ' e nota final ' + String(d.nota_final).replace('.', ',') : '') + '.</p>';
+  else if (doc.tipo === 'declaracao_matricula') miolo = '<h2>Declaração de matrícula</h2><p class="t">Declaramos, para os devidos fins, que <b>' + esc(d.nome) + '</b>, matrícula ' + esc(d.matricula || '—') + ', está regularmente matriculada(o) na turma <b>' + esc(d.turma) + '</b> do projeto <b>' + esc(d.projeto) + '</b> do Educa Army – Movimento Army Power' + (per ? ', com período ' + esc(per) : '') + '.</p>';
+  else if (doc.tipo === 'declaracao_vinculo') miolo = '<h2>Declaração de vínculo</h2><p class="t">Declaramos, para os devidos fins, que <b>' + esc(d.nome) + '</b>, matrícula ' + esc(d.matricula || '—') + ', é aluna(o) do Educa Army – Movimento Army Power' + ((d.turmas || []).length ? ', com participação nas turmas listadas abaixo' : '') + '.</p>' + tabelaHist(d.turmas);
+  else miolo = '<h2>Histórico escolar</h2><p class="t"><b>' + esc(d.nome) + '</b> · Matrícula ' + esc(d.matricula || '—') + '</p>' + tabelaHist(d.turmas);
+  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + TIPO_DOC[doc.tipo] + ' – ' + esc(d.nome) + '</title><style>@page{size:A4 ' + (cert ? 'landscape' : 'portrait') + ';margin:0}body{margin:0;font-family:Georgia,serif;color:#2a0b31}' +
+    '.f{box-sizing:border-box;width:' + (cert ? '297mm;height:210mm' : '210mm;min-height:297mm') + ';padding:18mm 22mm;position:relative;border:10px solid #61246d;outline:3px solid #f4b52a;outline-offset:-22px;display:flex;flex-direction:column;align-items:center;text-align:center}' +
+    'img{height:' + (cert ? '34mm' : '26mm') + '}.k{letter-spacing:.3em;text-transform:uppercase;font-family:Arial;font-size:13px;color:#7b2a92;margin-top:8mm}h1{font-size:40px;margin:4mm 0;color:#61246d}h2{font-size:28px;color:#61246d;margin:8mm 0 4mm}.t{font-size:' + (cert ? '18px' : '16px') + ';line-height:1.7;max-width:220mm}' +
+    'table{border-collapse:collapse;width:100%;margin-top:6mm;font-family:Arial;font-size:13px}th,td{border:1px solid #e3d4e5;padding:7px;text-align:left}th{background:#f3e4f2}.rod{margin-top:auto;font-family:Arial;font-size:11.5px;color:#555;line-height:1.6}.data{margin-top:8mm;font-size:15px}.cod{font-family:monospace;font-weight:bold;color:#61246d}' +
+    '@media screen{body{background:#eee}.f{margin:20px auto;background:#fff}.bp{display:block;margin:10px auto;padding:10px 20px;background:#61246d;color:#fff;border:0;border-radius:10px;font-size:15px;cursor:pointer}}@media print{.bp{display:none}}</style></head><body><button class="bp" onclick="print()">Imprimir ou salvar em PDF</button><div class="f">' +
+    '<img src="' + logoData() + '" alt="Educa Army">' + miolo + '<p class="data">Emitido em ' + mesExtenso(doc.emitido_em) + '.</p>' +
+    '<div class="rod">' + (doc.situacao === 'cancelado' ? '<b style="color:#b3261e">DOCUMENTO CANCELADO</b><br>' : '') + 'Código de verificação: <span class="cod">' + esc(doc.codigo) + '</span> · Confira a autenticidade em ' + esc(ver) + '<br>Educa Army – Movimento Army Power · CNPJ 63.107.883/0001-53 · @movimentoarmypower</div></div></body></html>');
+  w.document.close();
+}
+function tabelaHist(ts) { return (ts || []).length ? '<table><thead><tr><th>Curso / Turma</th><th>Projeto</th><th>Período</th><th>Frequência</th><th>Nota</th><th>Situação</th></tr></thead><tbody>' + ts.map(t => '<tr><td>' + esc(t.turma) + '</td><td>' + esc(t.projeto) + '</td><td>' + esc((t.inicio ? dataBR(t.inicio) : '—') + (t.fim ? ' a ' + dataBR(t.fim) : '')) + '</td><td>' + (t.frequencia != null ? t.frequencia + '%' : '—') + '</td><td>' + (t.nota_final != null ? String(t.nota_final).replace('.', ',') : '—') + '</td><td>' + esc(t.situacao_aluno || '') + '</td></tr>').join('') + '</tbody></table>' : '<p class="t">Nenhuma turma registrada.</p>'; }
+async function meusDocumentos() { const { data } = await sb.schema('educa').from('documentos').select('*').eq('pessoa_id', eu).order('emitido_em', { ascending: false }); return data || []; }
+async function emitirDeclaracao(tipo) {
+  let turma = null;
+  if (tipo === 'declaracao_matricula') { turma = $('decTurma') && $('decTurma').value; if (!turma) return alert('Escolha a turma.'); }
+  const { data: cod, error } = await sb.schema('educa').rpc('emitir_declaracao', { p_tipo: tipo, p_turma: turma });
+  if (error) return alert('Não foi possível emitir: ' + error.message);
+  const docs = await meusDocumentos(), d = docs.find(x => x.codigo === cod); if (d) abrirDocumento(d);
+  telaAluno('historico');
+}
+async function verDocumento(cod) { const docs = await meusDocumentos(); const d = docs.find(x => x.codigo === cod) || (PROF.docs || []).find(x => x.codigo === cod); if (d) abrirDocumento(d); }
+// Verificação pública (?verificar=CÓDIGO)
+async function verificarDaUrl() {
+  const c = new URLSearchParams(location.search).get('verificar'); if (!c) return;
+  const { data, error } = await sb.schema('educa').rpc('verificar_documento', { p_codigo: c });
+  const m = document.createElement('div'); m.className = 'fundo-m'; m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div class="modal" style="text-align:center"><h2>' + (data ? (data.situacao === 'valido' ? '✓ Documento autêntico' : 'Documento cancelado') : 'Documento não encontrado') + '</h2>' +
+    (data ? '<p class="suave" style="margin:14px 0">' + esc(TIPO_DOC[data.tipo]) + '</p><p><b>' + esc(data.nome) + '</b></p>' + (data.turma ? '<p>' + esc(data.turma) + ' · ' + esc(data.projeto || '') + '</p>' : '') + (data.carga_horaria ? '<p>Carga horária: ' + esc(data.carga_horaria) + ' horas</p>' : '') + '<p class="suave" style="margin-top:8px">Emitido em ' + esc(dataBR(data.emitido_em)) + ' · Código ' + esc(data.codigo) + '</p>'
+      : '<p class="suave" style="margin-top:12px">' + (error ? 'Não foi possível conferir agora. Tente de novo em instantes.' : 'Confira se o código foi digitado corretamente: ' + esc(c)) + '</p>') + '<p style="margin-top:18px"><button class="bt" onclick="this.closest(\'.fundo-m\').remove()">Fechar</button></p></div>';
+  document.body.appendChild(m);
+}
+// Professor: certificados da turma
+async function painelCertificados(T) {
+  const { data } = await sb.schema('educa').from('documentos').select('*').eq('turma_id', T.t.id).like('tipo', 'certificado%').order('emitido_em', { ascending: false });
+  PROF.docs = data || [];
+  const val = pid => PROF.docs.find(d => d.pessoa_id === pid && d.situacao === 'valido');
+  return '<div class="fl" style="margin-bottom:12px"><label class="flt">Carga horária (horas): <input id="cgH" type="number" min="1" max="2000" style="width:90px" value="' + (PROF.carga || '') + '" onchange="PROF.carga=this.value"></label><label class="flt">Tipo: <select id="cgT"><option value="certificado_conclusao">Conclusão</option><option value="certificado_participacao">Participação</option></select></label></div>' +
+    (T.alunos.length ? T.alunos.map(a => { const d = val(a.id), f = T.freqDe(a.id), m = T.media(a.id);
+      return '<div class="lst"><span class="avi">' + esc(iniciais(a.nome)) + '</span><div style="flex:1"><b>' + esc(a.nome) + '</b><small>Frequência ' + pctTxt(f.pct) + ' · Média ' + f1(m) + '</small></div>' +
+        (d ? chip('✓ ' + d.codigo, 'v') + '<button class="bt bt-s bt-c" onclick="verDocumento(\'' + d.codigo + '\')">Ver</button><button class="lk" onclick="cancelarCert(\'' + d.codigo + '\')">Cancelar</button>' : '<button class="bt bt-s" onclick="emitirCert(\'' + T.t.id + '\',\'' + a.id + '\',this)">Emitir certificado</button>') + '</div>'; }).join('') : vazioP('Nenhum aluno na turma.')) +
+    '<p class="suave" style="margin-top:10px">Frequência e nota final entram no certificado do jeito que estão no momento da emissão. Cada certificado tem um código que qualquer pessoa confere no portal.</p>';
+}
+async function emitirCert(tid, pid, b) {
+  const c = +$('cgH').value; if (!c) return alert('Informe a carga horária em horas.');
+  b.disabled = true;
+  const { data: cod, error } = await sb.schema('educa').rpc('emitir_certificado', { p_turma: tid, p_pessoa: pid, p_tipo: $('cgT').value, p_carga: c });
+  b.disabled = false;
+  if (error) return alert('Não foi possível emitir: ' + error.message);
+  PROF.nf = 'certificados'; await telaProfessor('t-notas');
+}
+async function cancelarCert(cod) {
+  const m = prompt('Motivo do cancelamento (fica registrado):'); if (m === null) return;
+  const { error } = await sb.schema('educa').rpc('cancelar_documento', { p_codigo: cod, p_motivo: m });
+  if (error) return alert(error.message); PROF.nf = 'certificados'; telaProfessor('t-notas');
+}
+// Gestão: novo idioma (subprojeto de Idiomas do MAP)
+async function criarIdioma() {
+  const nome = $('id-n').value.trim(), proj = $('id-p').value.trim();
+  if (!nome || !proj) return msg('msgId', 'Preencha o idioma e o nome do projeto.', 'erro');
+  const pai = EQ.unidades.find(u => u.slug === 'educa-idiomas'); if (!pai) return msg('msgId', 'Projeto Idiomas do MAP não encontrado.', 'erro');
+  const slug = 'educa-idiomas-' + norm(nome).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (EQ.unidades.some(u => u.slug === slug)) return msg('msgId', 'Este idioma já existe.', 'erro');
+  const { error } = await sb.schema('nucleo').from('unidades').insert({ pai_id: pai.id, tipo: 'subprojeto', nome: nome + ' · ' + proj, slug, recursos: { turmas: true } });
+  if (error) return msg('msgId', 'Não foi possível criar: ' + error.message, 'erro');
+  telaGestao('turmas');
+}
+
 /* ---------- Central de Avisos ---------- */
 let AV = { todos: [], lista: [], lidos: new Set(), sel: null, f: 'todos', q: '', unid: null };
 const PUBLICO = { todos: 'Todos', alunos: 'Alunos', professores: 'Professores', equipe: 'Equipe', voluntarios: 'Voluntários' };
@@ -1720,6 +1806,7 @@ async function gsTurmas() {
     '<div><label for="tu-q">Vagas</label><input id="tu-q" type="number" min="1"></div><div><label for="tu-i">Início</label><input id="tu-i" type="date"></div><div><label for="tu-f">Fim</label><input id="tu-f" type="date"></div>' +
     '<div class="l2"><label for="tu-h">Dias e horários</label><input id="tu-h" placeholder="Ex.: terças, 19h às 20h30"></div><div><label for="tu-s">Situação</label><select id="tu-s">' + ['planejada','inscricoes','andamento'].map(s => '<option value="' + s + '">' + SIT_TURMA[s] + '</option>').join('') + '</select></div></div>' +
     '<p style="margin-top:14px"><button class="bt" id="bTu" onclick="criarTurma()">Criar turma</button></p><div id="msgTu" class="msg"></div></details>' +
+    '<details class="card dform"><summary>' + ic('globo') + '+ Novo idioma</summary><p class="suave" style="margin:8px 0">Cria o idioma dentro de Idiomas do MAP. Depois é só criar as turmas dele em "+ Nova turma".</p><div class="form"><div><label for="id-n">Idioma *</label><input id="id-n" placeholder="Ex.: Árabe"></div><div class="l2"><label for="id-p">Nome do projeto *</label><input id="id-p" placeholder="Ex.: Marhaba MAP"></div></div><p style="margin-top:14px"><button class="bt" onclick="criarIdioma()">Criar idioma</button></p><div id="msgId" class="msg"></div></details>' +
     '<div class="card">' + cab('lista', 'Turmas do Educa (' + EQ.turmas.length + ')') + (EQ.turmas.length ? '<div class="rola"><table class="tb"><thead><tr><th>Turma</th><th>Projeto</th><th>Alunos</th><th>Vagas</th><th>Início</th><th>Situação</th></tr></thead><tbody>' +
       EQ.turmas.map(x => '<tr><td><span class="tdt">' + thumb(x) + '<span><b>' + esc(x.nome) + '</b>' + (x.nivel ? '<br><span class="suave">' + esc(x.nivel) + '</span>' : '') + '</span></span></td><td>' + esc(nomeProjeto(x)) + '</td><td>' + alu.filter(v => v.turma_id === x.id).length + '</td><td>' + esc(x.vagas == null ? '—' : x.vagas) + '</td><td>' + esc(dataBR(x.inicio) || '—') + '</td><td><select aria-label="Situação de ' + esc(x.nome) + '" onchange="sitTurma(\'' + x.id + '\',this.value)">' +
         Object.keys(SIT_TURMA).map(s => '<option value="' + s + '" ' + (s === x.situacao ? 'selected' : '') + '>' + SIT_TURMA[s] + '</option>').join('') + '</select></td></tr>').join('') + '</tbody></table></div>'
