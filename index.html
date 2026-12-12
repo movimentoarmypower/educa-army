@@ -2315,6 +2315,18 @@ async function gereProjeto(id) {
 }
 const val = id => ($(id) && $(id).value || '').trim();
 const pjCampo = (id, rot, tipo, extra) => '<div><label for="' + id + '">' + rot + '</label>' + (tipo === 'area' ? '<textarea id="' + id + '" rows="' + (extra || 3) + '"></textarea>' : '<input id="' + id + '" type="' + (tipo || 'text') + '"' + (extra || '') + '>') + '</div>';
+async function pjCursos(u, ger) {
+  const { data } = await sb.schema('educa').rpc('cursos_projeto', { p_unidade: u.id });
+  if (!$('pjCursos')) return;
+  const L = (data || []).map(c => Object.assign({}, c, { decreto7: false }));
+  const g0 = POL.g; POL.g = false;
+  const linha = c => polCursoLinha(c).replace('<small>', '<small>' + (c.subprojeto ? esc(c.subprojeto) + ' · ' : ''));
+  const at = L.filter(c => ['andamento', 'inscricoes', 'planejada'].indexOf(c.situacao) >= 0), hi = L.filter(c => c.situacao === 'encerrada');
+  $('pjCursos').outerHTML = '<div class="pol-cursos2"><div class="card aei-c">' + cab('capelo', 'Cursos ativos (' + at.filter(c => c.situacao !== 'planejada').length + ')', '#turmas', 'Todas as turmas abertas') + (at.length ? at.map(linha).join('') : '<p class="suave" style="margin:0">Nenhum curso com inscrições abertas ou em andamento agora. Quando abrir, ele aparece aqui e nos Avisos.</p>') + '</div>' +
+    '<div class="card aei-c">' + cab('relogio', 'Histórico de cursos encerrados (' + hi.length + ')') + (hi.length ? hi.map(linha).join('') : '<p class="suave" style="margin:0">Os cursos que terminarem ficam guardados aqui.</p>') + '</div></div>' +
+    (ger ? '<p class="suave" style="font-size:13px;margin:-6px 0 18px">Os cursos vêm de <a href="#gestao-turmas">Gestão › Turmas</a>. Ao marcar uma turma como Encerrada, ela vai sozinha para o histórico.</p>' : '');
+  POL.g = g0;
+}
 async function telaProjeto(slug) {
   if (slug.indexOf('educa-aeiou') === 0) return telaAeiou(slug.split(':').slice(1).join(':'));
   if (slug.indexOf('educa-intensivao') === 0) return telaIntensivao(slug.split(':').slice(1).join(':'));
@@ -2328,7 +2340,8 @@ async function telaProjeto(slug) {
   $('tela').innerHTML = banner(p[1], esc(p[0]), esc(info[0]), '<a class="bt bt-s bt-c" href="#projetos">‹ Todos os projetos</a>') +
     (info[1] ? '<div class="card">' + cab('ajuda', 'Como funciona') + '<p class="suave" style="font-size:15px">' + esc(info[1]) + '</p></div>' : '') +
     '<div id="pjExtra"></div>' +
-    (slug === 'educa-te-contei' || slug === 'educa-study' ? '' : '<div class="card">' + cab('capelo', 'Turmas com inscrições abertas', '#turmas', 'Ver todas') + (turmas.length ? turmas.map(t => '<div class="lst">' + ic('capelo') + '<div style="flex:1"><b>' + esc(t.nome) + '</b><small>' + (t.nivel ? esc(t.nivel) + ' · ' : '') + (t.inicio ? 'início ' + esc(dataBR(t.inicio)) : 'início a definir') + (t.vagas ? ' · ' + t.vagas + ' vagas' : '') + '</small></div><button class="bt bt-s" onclick="inscrever(\'' + t.id + '\', this)">' + (minhaInscricao(t.id) || 'Inscrever-se →') + '</button></div>').join('') : vazioP('Nenhuma turma deste projeto com inscrições abertas agora. Quando abrir, ela aparece aqui e nos Avisos.')) + '</div>');
+    (slug === 'educa-te-contei' || slug === 'educa-study' || !u ? '' : '<div class="pol-cursos2" id="pjCursos"><p class="vazio">Carregando os cursos…</p></div>');
+  if (u && $('pjCursos')) pjCursos(u, ger);
   const ex = { 'educa-literarmy': pjLiter, 'educa-study': pjStudy }[slug];
   if (ex && u) ex(u, ger);
 }
