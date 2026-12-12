@@ -719,6 +719,11 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 @media(max-width:700px){.pl-tabs{flex-wrap:nowrap}}
 @media(max-width:1200px){.pl-tw{grid-template-columns:220px minmax(0,1fr)}}
 @media(max-width:700px){.pl-tw{grid-template-columns:minmax(0,1fr)}.pl-tw>aside:last-child{grid-column:auto}.pl-tabs2{flex-wrap:nowrap}}
+.pl-lnst{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 14px;background:#fff6d9;border:1px solid #f3d77a;margin-bottom:14px;flex-wrap:wrap}.pl-lnst.on{background:#e4f7ec;border-color:#9fdcb6}.pl-lnst>.ic{width:26px;height:26px;color:#a06a00;flex:0 0 auto}.pl-lnst.on>.ic{color:#1f8a4c}.pl-lnst div{flex:1 1 220px}.pl-lnst b{display:block;color:#3a0d4a}.pl-lnst small{font-size:12.5px;color:var(--txt2)}
+.pl-caso{border:1px solid #eee2f3;border-radius:14px;padding:14px;margin-bottom:12px;background:#fff;display:flex;flex-direction:column;gap:6px}.pl-caso p{margin:0;font-size:13.5px;line-height:1.5}.pl-caso h3{margin:4px 0 0;font-size:15.5px;color:#3a0d4a}
+.pl-cah{display:flex;align-items:flex-start;gap:10px}.pl-cah>div{flex:1;min-width:0}.pl-cah b{display:block;color:#3a0d4a}.pl-cah small{font-size:12.5px;color:var(--txt2)}.pl-cav{width:44px!important;height:44px!important;font-size:16px!important;border-radius:12px}
+.pl-cafon{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13px}.pl-cafon .ic{width:14px;height:14px;color:var(--vivo)}.pl-cafon a{color:var(--vivo);font-weight:700}
+.pl-resp,.pl-par2{border-left:3px solid #9b3fc8;background:#f8f1fc;border-radius:8px;padding:8px 10px}.pl-par2{border-color:#f3b33d;background:#fffaf0}.pl-resp b,.pl-par2 b{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#5d1474}.pl-resp .ic,.pl-par2 .ic{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -978,13 +983,26 @@ async function entrarNoPortal() {
   $('matricula').textContent = pessoa.codigo_map ? 'Matrícula ' + pessoa.codigo_map : '';
   $('euNome').textContent = nome.split(' ').slice(0, 2).join(' ');
   $('avatar').textContent = (nome.trim()[0] || 'E').toUpperCase();
+  await carregarFuncoes();
   const ordem = ['gestao_geral','conselho','coordenacao','apoio_admin','professor','monitor','mediador','voluntario','aluno'];
-  const f = vinculos.map(x => x.funcao).sort((a, b) => ordem.indexOf(a) - ordem.indexOf(b))[0];
-  $('euFuncao').textContent = f ? NOME_FUNCAO[f] : 'Membro MAP';
+  const rk = c => { const x = FUNCS.find(y => y.codigo === c); return x ? x.ordem : (ordem.indexOf(c) >= 0 ? ordem.indexOf(c) * 10 : 99); };
+  const f = vinculos.map(x => x.funcao).sort((a, b) => rk(a) - rk(b))[0];
+  $('euFuncao').textContent = f ? (NOME_FUNCAO[f] || f) : 'Membro MAP';
   $('publico').classList.add('oculto'); $('app').classList.remove('oculto');
   ['btTopo', 'btHero', 'btIdi'].forEach(b => $(b).textContent = 'Ir para minha área');
   try { await carregarAvisos(); await contarMensagens(); } catch (e) {}
   window.addEventListener('hashchange', rota); rota();
+}
+let FUNCS = [];
+async function carregarFuncoes() {
+  const { data } = await sb.schema('nucleo').from('funcoes').select('codigo, nome, descricao, ambiente, ordem, ativa, sistema, escopo').order('ordem').order('nome');
+  if (!data) return;
+  FUNCS = data;
+  FUNCS.forEach(f => {
+    if (!f.sistema || !NOME_FUNCAO[f.codigo]) NOME_FUNCAO[f.codigo] = f.nome;
+    if ((f.ambiente === 'gestao' || f.ambiente === 'docente') && AMB[f.ambiente].funcoes.indexOf(f.codigo) < 0) AMB[f.ambiente].funcoes.push(f.codigo);
+    if (f.ambiente === 'docente' && DOCENTE.indexOf(f.codigo) < 0) DOCENTE.push(f.codigo);
+  });
 }
 async function sair() { await sb.auth.signOut(); location.hash = ''; location.reload(); }
 
@@ -2329,26 +2347,77 @@ async function gsAlunos() {
     (lst.length ? '<div class="rola"><table class="tb"><thead><tr><th>Aluno(a)</th><th>Matrícula</th><th>Turma</th><th>Projeto</th><th>Desde</th></tr></thead><tbody>' + lst.map(v => '<tr><td><span class="tdt"><span class="avi">' + esc(((v.pessoa && v.pessoa.nome) || '?')[0].toUpperCase()) + '</span><b>' + esc(v.pessoa ? (v.pessoa.nome_social || v.pessoa.nome) : '') + '</b></span></td><td>' + esc(v.pessoa ? v.pessoa.codigo_map : '') + '</td><td>' + esc(v.turma ? v.turma.nome : '—') + '</td><td>' + esc(v.unidade.nome) + '</td><td>' + esc(dataBR(v.inicio)) + '</td></tr>').join('') + '</tbody></table></div>'
       : vazioBox('livro', 'Nenhum aluno por aqui', 'Os alunos aparecem quando as inscrições são aprovadas.')) + '</div>';
 }
+function selFuncoes() {
+  const L = FUNCS.filter(f => f.ativa && f.escopo !== 'outro' && ['gestao_geral', 'aluno'].indexOf(f.codigo) < 0);
+  if (!L.length) return '<select id="eqFuncao"><option value="professor">Professor(a)</option><option value="monitor">Monitor(a)</option><option value="mediador">Mediador(a) / Facilitador(a)</option><option value="coordenacao">Coordenação</option><option value="apoio_admin">Apoio administrativo</option><option value="voluntario">Voluntário(a)</option></select>';
+  const g = ['docente', 'gestao', 'equipe'];
+  return '<select id="eqFuncao">' + g.map(a => { const x = L.filter(f => f.ambiente === a); return x.length ? '<optgroup label="' + AMB_NOME[a] + '">' + x.map(f => '<option value="' + f.codigo + '">' + esc(f.nome) + '</option>').join('') + '</optgroup>' : ''; }).join('') + '</select>';
+}
 function gsEquipe() {
   $('corpo').innerHTML = '<div class="duas"><div class="a"><div class="card">' + cab('pessoas', 'Incluir na equipe do Educa') + '<p class="suave">Inclua quem entra e encerre quem sai. Ninguém é apagado: o histórico fica guardado. Se a pessoa já tiver cadastro no MAP (mesmo e-mail ou telefone), o sistema usa a ficha que já existe. Para dar uma turma a um professor, escolha a turma em "Onde atua".</p>' +
     '<div class="g3" style="margin-top:4px"><div><label for="eqNome">Nome completo</label><input id="eqNome"></div><div><label for="eqEmail">E-mail</label><input id="eqEmail" type="email"></div><div><label for="eqTel">Telefone (com DDD)</label><input id="eqTel" inputmode="tel"></div></div>' +
-    '<div class="g3"><div style="grid-column:span 2"><label for="eqLugar">Onde atua</label><select id="eqLugar">' + EQ.lugares.map(l => '<option value="' + l.v + '">' + esc(l.nome) + '</option>').join('') + '</select></div><div><label for="eqFuncao">Função</label><select id="eqFuncao"><option value="professor">Professor(a)</option><option value="monitor">Monitor(a)</option><option value="mediador">Mediador(a) / Facilitador(a)</option><option value="coordenacao">Coordenação</option><option value="apoio_admin">Apoio administrativo</option><option value="voluntario">Voluntário(a)</option></select></div></div>' +
+    '<div class="g3"><div style="grid-column:span 2"><label for="eqLugar">Onde atua</label><select id="eqLugar">' + EQ.lugares.map(l => '<option value="' + l.v + '">' + esc(l.nome) + '</option>').join('') + '</select></div><div><label for="eqFuncao">Função</label>' + selFuncoes() + '</div></div>' +
     '<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="bt" id="bEq" onclick="incluirEquipe()">+ Incluir na equipe</button><button class="bt bt-c" onclick="euMesma()">Preencher com os meus dados</button></p><div id="msgEq" class="msg"></div></div></div>' +
     '<div class="b"><div class="card">' + cab('pessoas', 'Equipe do Educa') + '<div id="eqLista"><p class="vazio">Carregando…</p></div></div></div></div>';
   listarEquipe();
 }
+const AMB_NOME = { gestao: 'Gestão e coordenação', docente: 'Professores e monitores', equipe: 'Equipe e voluntariado', aluno: 'Alunos' };
+const AREAS_PERM = { estrutura: 'Estrutura e projetos', turmas: 'Turmas', equipe: 'Equipe', alunos: 'Alunos', pessoas: 'Cadastro de pessoas', relatorios: 'Relatórios', acessos: 'Acessos e permissões', aulas: 'Aulas', materiais: 'Materiais', frequencia: 'Frequência', atividades: 'Atividades', avaliacoes: 'Avaliações', financeiro: 'Pagamentos da turma' };
 async function gsPermissoes() {
-  const { data } = await sb.schema('nucleo').from('funcao_permissoes').select('funcao, area, nivel');
-  const fp = data || [], funcs = ['gestao_geral','coordenacao','apoio_admin','professor','monitor','mediador','voluntario','aluno'].filter(f => fp.some(x => x.funcao === f));
+  const n = sb.schema('nucleo');
+  const [fpR, pode, uso] = await Promise.all([n.from('funcao_permissoes').select('funcao, area, nivel'), n.rpc('pode_gerir_funcoes'), n.rpc('funcoes_uso'), carregarFuncoes()]);
+  const fp = fpR.data || [], ger = !!pode.data, U = {}; (uso.data || []).forEach(x => U[x.funcao] = x.pessoas);
+  const funcs = (FUNCS.length ? FUNCS.filter(f => f.escopo !== 'outro').map(f => f.codigo) : ['gestao_geral','coordenacao','apoio_admin','professor','monitor','mediador','voluntario','aluno']).filter(f => FUNCS.length || fp.some(x => x.funcao === f));
   EQ.perf = funcs.indexOf(EQ.perf) >= 0 ? EQ.perf : (funcs.indexOf('professor') >= 0 ? 'professor' : funcs[0]);
-  const AREAS = { estrutura: 'Estrutura e projetos', turmas: 'Turmas', equipe: 'Equipe', alunos: 'Alunos', pessoas: 'Cadastro de pessoas', relatorios: 'Relatórios', acessos: 'Acessos', aulas: 'Aulas', materiais: 'Materiais', frequencia: 'Frequência', atividades: 'Atividades', avaliacoes: 'Avaliações', financeiro: 'Pagamentos da turma' };
-  const NV = ['Sem acesso', 'Consultar', 'Editar', 'Administrar'];
-  const nivel = (f, a) => { const x = fp.find(y => y.funcao === f && (y.area === a || y.area === '*')); return x ? x.nivel : 0; };
-  $('corpo').innerHTML = '<div class="pvtopo">' + stat('pessoas', funcs.length, 'Perfis de acesso', 'l') + stat('camadas', Object.keys(AREAS).length, 'Áreas controladas', 'b') + stat('escudo', '4', 'Níveis de acesso', 'v') + '</div>' +
-    '<div class="duas"><div class="b" style="flex:1 1 260px"><div class="card">' + cab('pessoas', 'Perfis de acesso') + funcs.map(f => '<a class="mpt ' + (f === EQ.perf ? 'on' : '') + '" href="#gestao-permissoes" onclick="EQ.perf=\'' + f + '\';telaGestao(\'permissoes\');return false"><span class="avi">' + ic(f === 'gestao_geral' ? 'escudo' : f === 'aluno' ? 'capelo' : 'pessoas') + '</span><div><b>' + esc(NOME_FUNCAO[f] || f) + '</b></div><span>›</span></a>').join('') + '</div></div>' +
-    '<div class="a"><div class="card">' + cab('escudo', 'Permissões do perfil: ' + esc(NOME_FUNCAO[EQ.perf] || '')) + (funcs.length ? '<div class="rola"><table class="tb perm"><thead><tr><th>Módulo / Área</th>' + NV.map(n => '<th>' + n + '</th>').join('') + '</tr></thead><tbody>' +
-      Object.keys(AREAS).map(a => { const n = nivel(EQ.perf, a); return '<tr><td><b>' + AREAS[a] + '</b></td>' + NV.map((x, i) => '<td>' + (i === n ? '<span class="ckm on">✓</span>' : '<span class="ckm"></span>') + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table></div>' : vazioP('Não foi possível ler os perfis agora.')) +
-      '<p class="suave" style="margin-top:10px">' + ic('escudo') + ' As permissões ficam guardadas no banco do MAP e valem em todos os portais. Mudanças nesta tabela são feitas pela Gestão Geral com o Claude, para manter a segurança.</p></div></div></div>';
+  const F = FUNCS.find(x => x.codigo === EQ.perf) || { codigo: EQ.perf, nome: NOME_FUNCAO[EQ.perf] || EQ.perf, ambiente: 'equipe', ativa: true, sistema: true };
+  const meu = fp.filter(x => x.funcao === EQ.perf), tudo = (meu.find(x => x.area === '*') || {}).nivel || 0;
+  if (EQ.pmDe !== EQ.perf) { EQ.pmDe = EQ.perf; EQ.pm = {}; meu.forEach(x => { if (x.area !== '*') EQ.pm[x.area] = x.nivel; }); EQ.pmAll = tudo; EQ.pmMud = false; }
+  const areas = Object.assign({}, AREAS_PERM); fp.forEach(x => { if (x.area !== '*' && !areas[x.area]) areas[x.area] = x.area; });
+  const NV = ['Sem acesso', 'Consultar', 'Editar', 'Administrar'], fixa = ['gestao_geral', 'aluno'].indexOf(EQ.perf) >= 0, ed2 = ger && !fixa;
+  const nv = a => Math.max(EQ.pmAll || 0, EQ.pm[a] || 0);
+  const icF = f => { const x = FUNCS.find(y => y.codigo === f); const a = x ? x.ambiente : (f === 'gestao_geral' ? 'gestao' : 'equipe'); return f === 'gestao_geral' ? 'escudo' : a === 'gestao' ? 'estrela' : a === 'docente' ? 'capelo' : a === 'aluno' ? 'livro' : 'pessoas'; };
+  $('corpo').innerHTML = '<div class="pvtopo">' + stat('pessoas', funcs.length, 'Funções', 'l') + stat('camadas', Object.keys(areas).length, 'Áreas controladas', 'b') + stat('escudo', '4', 'Níveis de acesso', 'v') + '</div>' +
+    '<div class="duas"><div class="b" style="flex:1 1 280px"><div class="card">' + cab('pessoas', 'Funções') + (ger ? '<button class="bt" style="width:100%;margin-bottom:10px" onclick="gsNovaFuncao()">+ Nova função</button>' : '') +
+      funcs.map(f => { const x = FUNCS.find(y => y.codigo === f) || {}; return '<a class="mpt ' + (f === EQ.perf ? 'on' : '') + '" href="#gestao-permissoes" onclick="EQ.perf=\'' + f + '\';telaGestao(\'permissoes\');return false"><span class="avi">' + ic(icF(f)) + '</span><div><b>' + esc(NOME_FUNCAO[f] || f) + '</b><small>' + esc(AMB_NOME[x.ambiente] || '') + (U[f] ? ' · ' + U[f] + (U[f] > 1 ? ' pessoas' : ' pessoa') : '') + '</small></div>' + (x.ativa === false ? chip('Desativada', 'c') : x.sistema === false ? chip('Criada', 'l') : '') + '</a>'; }).join('') + '</div></div>' +
+    '<div class="a"><div class="card">' + cab('escudo', 'Função: ' + esc(F.nome || NOME_FUNCAO[EQ.perf] || '')) +
+      (ed2 ? '<div class="g3"><div><label for="fnNome">Nome da função</label><input id="fnNome" value="' + esc(F.nome || '') + '" maxlength="60" oninput="EQ.pmMud=true"></div><div><label for="fnAmb">Onde trabalha</label><select id="fnAmb" ' + (F.sistema ? 'disabled' : '') + ' onchange="EQ.pmMud=true">' + ['gestao', 'docente', 'equipe'].map(a => '<option value="' + a + '"' + (a === F.ambiente ? ' selected' : '') + '>' + AMB_NOME[a] + '</option>').join('') + '</select></div><div><label for="fnOrd">Ordem na lista</label><input id="fnOrd" type="number" min="1" max="99" value="' + (F.ordem || 50) + '"></div></div>' +
+        '<div><label for="fnDesc">O que essa função faz</label><input id="fnDesc" value="' + esc(F.descricao || '') + '" maxlength="300" placeholder="Ex.: assistente da Gestão Geral, com os mesmos poderes de gestão"></div>' +
+        '<label class="ckl" style="margin:12px 0 4px"><input type="checkbox" id="fnAll" ' + (EQ.pmAll >= 3 ? 'checked' : '') + ' onchange="EQ.pmAll=this.checked?3:0;EQ.pmMud=true;gsPermissoes()"> <b>Acesso total</b>: administra todas as áreas do lugar onde a pessoa for incluída (como a Gestão Geral)</label>'
+        : '<p class="suave">' + esc(F.descricao || (fixa ? 'Função fixa do sistema.' : '')) + '</p>') +
+      '<div class="rola"><table class="tb perm"><thead><tr><th>Módulo / Área</th>' + NV.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' +
+      Object.keys(areas).map(a => { const v = nv(a); return '<tr><td><b>' + esc(areas[a]) + '</b></td>' + NV.map((x, i) => '<td>' + (ed2 && EQ.pmAll < 3 ? '<button class="ckm' + (i === v ? ' on' : '') + '" style="cursor:pointer;background-color:' + (i === v ? '' : '#fff') + '" aria-label="' + esc(areas[a]) + ': ' + x + '" onclick="EQ.pm[\'' + a + '\']=' + i + ';EQ.pmMud=true;gsPermissoes()">' + (i === v ? '✓' : '') + '</button>' : (i === v ? '<span class="ckm on">✓</span>' : '<span class="ckm"></span>')) + '</td>').join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
+      (ed2 ? '<div id="msgFn" class="msg"></div><p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt" onclick="gsSalvarFuncao()">' + ic('check') + ' Salvar função</button>' +
+        (F.sistema ? '' : '<button class="bt bt-c" onclick="gsAtivarFuncao(\'' + EQ.perf + '\',' + (F.ativa === false) + ')">' + (F.ativa === false ? 'Reativar função' : 'Desativar função') + '</button>') + (EQ.pmMud ? '<span class="chip a" style="align-self:center">Alterações não salvas</span>' : '') + '</p>' : '') +
+      '<p class="suave" style="margin-top:10px">' + ic('escudo') + ' ' + (ger ? 'As permissões valem em todos os portais do MAP. Para dar a função a alguém, use Gestão › Equipe › "Função". Por segurança, só quem tem poderes iguais ou maiores pode incluir alguém numa função.' : 'Só a Gestão Geral cria e muda funções. As permissões valem em todos os portais do MAP.') + '</p></div></div></div>';
+}
+function gsPermsAtuais() { const p = {}; if (EQ.pmAll) p['*'] = EQ.pmAll; Object.keys(EQ.pm || {}).forEach(a => { if (EQ.pm[a] > (EQ.pmAll || 0)) p[a] = EQ.pm[a]; }); return p; }
+async function gsSalvarFuncao() {
+  const nome = $('fnNome').value.trim(); if (nome.length < 3) return msg('msgFn', 'Dê um nome à função.', 'erro');
+  const { error } = await sb.schema('nucleo').rpc('salvar_funcao', { p_codigo: EQ.perf, p_nome: nome, p_descricao: $('fnDesc').value.trim(), p_ambiente: $('fnAmb').value, p_ordem: parseInt($('fnOrd').value, 10) || 50, p_perms: gsPermsAtuais() });
+  if (error) return msg('msgFn', 'Não foi possível salvar: ' + error.message, 'erro');
+  EQ.pmDe = null; await carregarFuncoes(); gsPermissoes();
+}
+async function gsAtivarFuncao(c, sim) {
+  if (!sim && !confirm('Desativar esta função? Quem já está nela continua com os acessos; ela só deixa de aparecer para novas inclusões.')) return;
+  const { error } = await sb.schema('nucleo').rpc('ativar_funcao', { p_codigo: c, p_ativa: sim }); if (error) return alert(error.message);
+  await carregarFuncoes(); gsPermissoes();
+}
+function gsNovaFuncao() {
+  const base = FUNCS.filter(f => f.escopo !== 'outro' && f.codigo !== 'aluno');
+  aeiModal('Nova função', fCampo('Nome da função *', fIn('nfNome', 'text', ' maxlength="60" placeholder="Ex.: Assistente Geral"')) + fCampo('O que essa função faz', fIn('nfDesc', 'text', ' maxlength="300" placeholder="Ex.: assistente da Gestão Geral"')) +
+    fCampo('Onde trabalha', '<select id="nfAmb">' + ['gestao', 'docente', 'equipe'].map(a => '<option value="' + a + '">' + AMB_NOME[a] + '</option>').join('') + '</select>') +
+    fCampo('Começar com as permissões de', '<select id="nfBase"><option value="">Nenhuma (marco depois)</option><option value="*">Acesso total (como a Gestão Geral)</option>' + base.filter(f => f.codigo !== 'gestao_geral').map(f => '<option value="' + f.codigo + '">' + esc(f.nome) + '</option>').join('') + '</select>') +
+    '<p class="suave" style="font-size:13px">Depois de criar, ajuste as permissões área por área e inclua a pessoa em Gestão › Equipe.</p>', 'gsCriarFuncao()');
+}
+async function gsCriarFuncao() {
+  const nome = val('nfNome'); if (nome.length < 3) return msg('msgAei', 'Dê um nome à função.', 'erro');
+  const b = val('nfBase'), n = sb.schema('nucleo'); let perms = {};
+  if (b === '*') perms = { '*': 3 }; else if (b) { const { data } = await n.from('funcao_permissoes').select('area, nivel').eq('funcao', b); (data || []).forEach(x => perms[x.area] = x.nivel); }
+  $('bAei').disabled = true;
+  const { data, error } = await n.rpc('salvar_funcao', { p_codigo: null, p_nome: nome, p_descricao: val('nfDesc'), p_ambiente: val('nfAmb'), p_ordem: val('nfAmb') === 'gestao' ? 2 : 30, p_perms: perms });
+  $('bAei').disabled = false;
+  if (error) return msg('msgAei', 'Não foi possível criar: ' + error.message, 'erro');
+  aeiFechar(); await carregarFuncoes(); EQ.perf = data; EQ.pmDe = null; gsPermissoes();
 }
 async function gsDenuncias() {
   const { data, error } = await sb.schema('educa').rpc('denuncias_abertas');
@@ -2429,7 +2498,7 @@ async function incluirEquipe() {
   let erro = r.error;
   if (!erro) { const r2 = await n.from('vinculos').insert({ pessoa_id: r.data, unidade_id: l.unidade, turma_id: l.turma, funcao: $('eqFuncao').value }); erro = r2.error; }
   $('bEq').disabled = false;
-  if (erro) return msg('msgEq', 'Não foi possível incluir: ' + erro.message, 'erro');
+  if (erro) return msg('msgEq', /mais poderes/.test(erro.message) ? 'Esta função tem mais poderes do que os seus neste lugar. Só a Gestão Geral pode incluir alguém nela.' : 'Não foi possível incluir: ' + erro.message, 'erro');
   msg('msgEq', nome + ' foi incluída(o). Ela entra no portal com o e-mail ' + email + '.', 'ok');
   ['eqNome','eqEmail','eqTel'].forEach(id => $(id).value = '');
   if (r.data === eu) await recarregarVinculos();
@@ -3707,7 +3776,7 @@ async function telaPolitica(sub) {
   barraProjeto('Politicamente Army', 'educa-politicamente', onde);
   const [pa, cf] = await Promise.all([ed().rpc('pol_painel', { p_unidade: POL.u.id }), ed().from('int_config').select('pix_chave, pix_nome, pix_cidade, valores').eq('unidade_id', POL.u.id).maybeSingle()]);
   POL.p = pa.data || {}; POL.g = !!POL.p.gere; POL.cfg = cf.data || { valores: [2, 5, 10, 20] };
-  if (!v) { POL.r = (await ed().rpc('pol_cursos_resumo', { p_unidade: POL.u.id })).data || {}; POL.k = await plDados('cont'); }
+  if (!v) { POL.r = (await ed().rpc('pol_cursos_resumo', { p_unidade: POL.u.id })).data || {}; POL.k = await plDados('cont'); POL.lr = POL.g ? ((await ed().rpc('pol_lista_resumo', { p_unidade: POL.u.id })).data || {}) : {}; }
   if (v === 'cursos') return polCursos(a);
   if (v === 'trilha' && a) return polTrilha(a, partes[2]);
   if (v === 'decreto7') return polDecreto();
@@ -3738,7 +3807,7 @@ function polPainel() {
     ['camadas', 'Fontes e Informações', 'Banco de fontes, dados e informações verificadas para seus estudos e ações.', 'Consultar fontes', 'fontes', 'pol-i4']];
   const at = (p.atualizacoes || []).slice(0, 3);
   $('tela').innerHTML = polHero() + '<div class="int-kpis">' + k.map(x => '<a class="aei-kpi ' + x[3] + '" href="#projeto-educa-politicamente:' + x[4] + '">' + ic(x[0]) + '<div><b>' + (x[1] || 0) + '</b><span>' + x[2] + '</span></div></a>').join('') + '</div>' +
-    (g && (POL.k || {}).mulheres_pendentes ? '<a class="pol-alerta" href="#projeto-educa-politicamente:mural">' + ic('sino') + '<span><b>' + POL.k.mulheres_pendentes + ' sugest' + (POL.k.mulheres_pendentes > 1 ? 'ões' : 'ão') + '</b> do Mural de Mulheres aguardando revisão da equipe.</span><i>Revisar ›</i></a>' : '') +
+    (g && (POL.lr || {}).recebido ? '<a class="pol-alerta" href="#projeto-educa-politicamente:mural:lista">' + ic('balanca') + '<span><b>' + POL.lr.recebido + ' caso' + (POL.lr.recebido > 1 ? 's' : '') + '</b> enviado' + (POL.lr.recebido > 1 ? 's' : '') + ' para a Lista Negra aguardando a curadoria.</span><i>Revisar ›</i></a>' : '') + (g && (POL.k || {}).mulheres_pendentes ? '<a class="pol-alerta" href="#projeto-educa-politicamente:mural">' + ic('sino') + '<span><b>' + POL.k.mulheres_pendentes + ' sugest' + (POL.k.mulheres_pendentes > 1 ? 'ões' : 'ão') + '</b> do Mural de Mulheres aguardando revisão da equipe.</span><i>Revisar ›</i></a>' : '') +
     '<div class="pol-grade"><div class="pol-esq"><h2 class="aei-h2">' + ic('raio') + 'Ações rápidas</h2>' +
     '<div class="pol-acoes a3">' + acoes.slice(0, 3).map(polAcao).join('') + '</div><div class="pol-acoes a4">' + acoes.slice(3).map(polAcao).join('') + '</div>' +
     '<div class="pol-cards">' + cards.map(c => '<div class="pol-card ' + c[5] + '"><h3>' + ic(c[0]) + c[1] + '</h3><p>' + c[2] + '</p><button class="pol-bt" onclick="' + polIr(c[4]) + '">' + c[3] + ' ›</button></div>').join('') + '</div></div>' +
@@ -4164,6 +4233,7 @@ async function polMateriais(cat) {
 const ABAS_MUR = [['', 'estrela', 'Destaques'], ['area', 'grade', 'Por Área de Atuação'], ['conquistas', 'trofeu', 'Conquistas e Projetos'], ['acompanhar', 'sino', 'Para Acompanhar'], ['lista', 'proibido', 'Lista Negra']];
 async function polMural(aba) {
   aba = aba || '';
+  if (aba === 'lista') return polListaNegra();
   const f = POL.wf || (POL.wf = {});
   const [{ data }, { data: S }] = await Promise.all([ed().from('pol_mulheres').select('*').eq('unidade_id', POL.u.id).order('destaque', { ascending: false }).order('nome'), eu ? ed().from('pol_mulheres_seguir').select('mulher_id').eq('pessoa_id', eu) : { data: [] }]);
   const A = data || [], seg = (S || []).map(x => x.mulher_id), pub = A.filter(x => x.situacao === 'publicado'), pend = POL.g ? A.filter(x => x.situacao !== 'publicado') : [], minhas = A.filter(x => x.situacao !== 'publicado' && x.sugerido_por === eu && !POL.g);
@@ -4448,6 +4518,108 @@ function polSalvarFonte(id) {
   aeiSalvar('pol_fontes', d, id || null).then(ok => { if (ok === false && /duplicate|unique/.test($('msgAei').textContent)) msg('msgAei', 'Essa fonte já está cadastrada.', 'erro'); });
 }
 async function plExcluirFonte(id) { if (!confirm('Excluir esta fonte?')) return; await ed().from('pol_fontes').delete().eq('id', id); aeiFechar(); rota(); }
+
+
+/* ---------- Lista Negra da Política: envios e curadoria ---------- */
+const TIPO_LN = { votacao: 'Votação', projeto: 'Projeto de lei', declaracao: 'Declaração pública', gestao: 'Ato de gestão', outro: 'Outro' };
+const SIT_LN = { recebido: ['Recebido', 'a'], em_verificacao: ['Em verificação', 'l'], verificado: ['Verificado', 'b'], publicado: ['Publicado', 'v'], recusado: ['Recusado', 'c'], arquivado: ['Arquivado', 'c'] };
+const CRITERIOS_LN = ['Só entram fatos públicos e verificáveis: votações nominais, projetos de lei, atos de gestão ou declarações públicas registradas.', 'Todo caso precisa de link para a fonte oficial ou para um veículo reconhecido.', 'Os critérios são os mesmos para todas as pessoas e todos os partidos.', 'O texto descreve o fato, sem xingamentos, apelidos ou opiniões.', 'A pessoa citada pode ter a sua resposta registrada no caso (direito de resposta).'];
+async function polListaNegra() {
+  const g = plPrev(), f = POL.lf || (POL.lf = { sit: 'recebido' });
+  const [{ data: R }, { data: P }, { data: M }] = await Promise.all([ed().rpc('pol_lista_resumo', { p_unidade: POL.u.id }), ed().rpc('pol_alertas_publicos', { p_unidade: POL.u.id }),
+    eu ? ed().from('pol_alertas').select('*').eq('unidade_id', POL.u.id).order('criado_em', { ascending: false }) : { data: [] }]);
+  const res = R || {}, pub = P || [], todos = M || [], aberta = !!res.publica;
+  const meus = todos.filter(x => x.enviado_por === eu);
+  const fila = POL.g ? todos.filter(x => f.sit === 'todos' || x.situacao === f.sit) : [];
+  let corpo = '';
+  if (POL.g) {
+    corpo += '<div class="card pl-c pl-cur"><div class="pl-ch"><h2>' + ic('escudo') + 'Curadoria da Lista Negra</h2><span class="pl-tb"><button class="bt bt-s bt-c" onclick="plFormAlerta()">+ Cadastrar caso</button></span></div>' +
+      '<div class="pl-lnst ' + (aberta ? 'on' : '') + '">' + ic(aberta ? 'olho' : 'cadeado') + '<div><b>' + (aberta ? 'A lista está aberta para os membros' : 'Para os membros, a lista aparece como "Em breve"') + '</b><small>' + (aberta ? 'Só os casos publicados aparecem, sem o nome de quem enviou e sem as anotações da equipe.' : 'Os membros já podem enviar casos. A equipe recebe, verifica e publica; os publicados só aparecem quando a lista for aberta.') + '</small></div><button class="pl-bt' + (aberta ? '2' : '') + '" onclick="plAbrirLista(' + !aberta + ')">' + (aberta ? 'Voltar para "Em breve"' : 'Abrir a lista') + '</button></div>' +
+      plKpis([['sino', res.recebido || 0, 'Recebidos'], ['lupa', res.em_verificacao || 0, 'Em verificação'], ['check', res.verificado || 0, 'Verificados'], ['olho', res.publicado || 0, 'Publicados']]) +
+      '<div class="pl-flt" style="margin-bottom:12px">' + [['recebido', 'Recebidos'], ['em_verificacao', 'Em verificação'], ['verificado', 'Verificados'], ['publicado', 'Publicados'], ['recusado', 'Recusados'], ['arquivado', 'Arquivados'], ['todos', 'Todos']].map(t => '<button class="' + (f.sit === t[0] ? 'on' : '') + '" onclick="POL.lf.sit=\'' + t[0] + '\';polListaNegra()">' + t[1] + (res[t[0]] ? ' (' + res[t[0]] + ')' : '') + '</button>').join('') + '</div>' +
+      (fila.length ? fila.map(plCasoGestao).join('') : '<p class="suave">Nenhum caso nesta etapa.</p>') + '</div>';
+  }
+  if (aberta || POL.g) corpo += '<div class="card pl-c"><h2 class="pl-h2">' + ic('balanca') + 'Casos publicados (' + pub.length + ')' + (!aberta ? ' <span class="chip a" style="margin-left:6px">Prévia: só a equipe vê</span>' : '') + '</h2>' + (pub.length ? pub.map(plCasoPublico).join('') : '<p class="suave">Nenhum caso publicado ainda.</p>') + '</div>';
+  else corpo += '<div class="card pl-c pl-breve">' + ic('balanca') + '<div><span class="pl-emb">Em breve</span><h2>Lista Negra da Política</h2><p>Espaço de alerta com políticos(as) que atuam contra os direitos das mulheres e da sociedade, com base em fatos verificados: votações, projetos e declarações públicas, sempre com a fonte oficial.</p><p>Você já pode enviar casos: a equipe recebe, verifica e prepara a lista.</p><button class="pl-bt" style="background:#fff;color:#5d1474;margin-top:6px" onclick="plFormAlerta()">' + ic('mais') + ' Enviar um caso</button></div></div>';
+  if (meus.length && !POL.g) corpo += '<div class="card pl-c"><h2 class="pl-h2">' + ic('relogio') + 'Meus envios (' + meus.length + ')</h2>' + meus.map(x => '<div class="pl-caso"><div class="pl-cah"><b>' + esc(x.titulo) + '</b>' + chip(SIT_LN[x.situacao][0], SIT_LN[x.situacao][1]) + '</div><small>' + esc(x.nome) + ' · enviado em ' + dataBR(x.criado_em) + '</small>' + (x.situacao === 'recusado' && x.motivo_recusa ? '<p class="suave"><b>Motivo:</b> ' + esc(x.motivo_recusa) + '</p>' : '') + '</div>').join('') + '</div>';
+  $('tela').innerHTML = plTopo(['', 'Politicamente Army'], 'venus', 'Mural de Mulheres', '<button class="bt bt-s" onclick="plFormAlerta()">' + ic('mais') + ' Enviar um caso</button>') +
+    '<section class="pl-hero"><span class="pl-hico">' + ic('balanca') + '</span><div class="pl-ht"><h1>Lista Negra <b>da Política</b></h1><p>Alerta sobre políticos(as) que atuam contra os direitos das mulheres e da sociedade, com base em fatos verificados e fontes oficiais.</p></div><span class="pl-harte" style="background-image:url(' + plImg('hmur') + ')"></span></section>' +
+    plTabs(ABAS_MUR, 'lista', 'mural') + '<div class="pl-g2r"><div>' + corpo + '</div><aside>' +
+    '<div class="card pl-c pl-info"><h3>' + ic('escudo') + 'Critérios da lista</h3>' + CRITERIOS_LN.map(t => '<p class="pl-ok">' + ic('check') + t + '</p>').join('') + '</div>' +
+    '<div class="card pl-c pl-info"><h3>' + ic('mapa') + 'Como funciona</h3>' + ['Um membro ou a equipe envia o caso com a fonte.', 'A equipe confere a fonte e o fato.', 'Caso verificado pode ser publicado.', 'Casos sem fonte ou fora dos critérios são recusados, com o motivo.'].map((t, i) => '<div class="st-passo"><i>' + (i + 1) + '</i>' + t + '</div>').join('') + '</div></aside></div>';
+}
+function plCasoMeta(x) { return esc([x.cargo, [x.partido, x.uf].filter(Boolean).join(' – ')].filter(Boolean).join(' – ')); }
+function plFontes(x) { return '<p class="pl-cafon">' + ic('externo') + '<a href="' + esc(x.fonte_url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.fonte_nome || 'Fonte') + '</a>' + (x.outras_fontes || []).filter(Boolean).map((u, i) => ' · <a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">Fonte ' + (i + 2) + '</a>').join('') + '</p>'; }
+function plCasoPublico(x) {
+  return '<div class="pl-caso"><div class="pl-cah"><span class="pl-mav pl-cav">' + esc(x.nome.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()) + '</span><div><b>' + esc(x.nome) + '</b><small>' + plCasoMeta(x) + '</small></div><span class="pl-tag">' + (TIPO_LN[x.tipo] || '') + '</span></div>' +
+    '<h3>' + esc(x.titulo) + '</h3><p>' + esc(x.fato) + '</p><small class="suave">' + (x.data_fato ? 'Data do fato: ' + dataBR(x.data_fato) + ' · ' : '') + (x.tema ? 'Tema: ' + esc(x.tema) : '') + '</small>' + plFontes(x) +
+    (x.resposta ? '<div class="pl-resp"><b>' + ic('chat') + ' Resposta da pessoa citada</b><p>' + esc(x.resposta) + '</p></div>' : '') + '</div>';
+}
+function plCasoGestao(x) {
+  const s = x.situacao, b = (t, a, c) => '<button class="' + (c || 'pl-bt2') + '" onclick="' + a + '">' + t + '</button>';
+  const acoes = [];
+  if (s === 'recebido') acoes.push(b('Iniciar verificação', "plSitAlerta('" + x.id + "','em_verificacao')", 'pl-bt'));
+  if (s === 'em_verificacao' || s === 'recebido') acoes.push(b('Marcar como verificado', "plSitAlerta('" + x.id + "','verificado')", s === 'em_verificacao' ? 'pl-bt' : 'pl-bt2'));
+  if (s === 'verificado') acoes.push(b('Publicar', "plSitAlerta('" + x.id + "','publicado')", 'pl-bt'));
+  if (s === 'publicado') acoes.push(b('Tirar do ar', "plSitAlerta('" + x.id + "','verificado')"));
+  if (s === 'recusado' || s === 'arquivado') acoes.push(b('Reabrir', "plSitAlerta('" + x.id + "','em_verificacao')"));
+  acoes.push(b(ic('editar') + 'Editar', "plFormAlerta('" + x.id + "')"));
+  if (['recusado', 'publicado', 'arquivado'].indexOf(s) < 0) acoes.push(b('Recusar', "plSitAlerta('" + x.id + "','recusado')"));
+  if (s !== 'arquivado') acoes.push(b('Arquivar', "plSitAlerta('" + x.id + "','arquivado')"));
+  return '<div class="pl-caso"><div class="pl-cah"><div><b>' + esc(x.titulo) + '</b><small>' + esc(x.nome) + (plCasoMeta(x) ? ' · ' + plCasoMeta(x) : '') + ' · ' + (TIPO_LN[x.tipo] || '') + '</small></div>' + chip(SIT_LN[s][0], SIT_LN[s][1]) + '</div>' +
+    '<p>' + esc(x.fato) + '</p>' + plFontes(x) + '<small class="suave">Recebido em ' + dataBR(x.criado_em) + (x.data_fato ? ' · fato de ' + dataBR(x.data_fato) : '') + (x.revisado_em ? ' · última revisão ' + dataBR(x.revisado_em) : '') + '</small>' +
+    (x.parecer ? '<div class="pl-par2"><b>' + ic('escudo') + ' Anotação da equipe</b><p>' + esc(x.parecer) + '</p></div>' : '') + (x.motivo_recusa && s === 'recusado' ? '<p class="suave"><b>Motivo da recusa:</b> ' + esc(x.motivo_recusa) + '</p>' : '') +
+    (x.resposta ? '<div class="pl-resp"><b>' + ic('chat') + ' Direito de resposta</b><p>' + esc(x.resposta) + '</p></div>' : '') + '<div class="pl-ma">' + acoes.join('') + '</div></div>';
+}
+async function plSitAlerta(id, s) {
+  const d = { situacao: s };
+  if (s === 'recusado') { const m = prompt('Motivo da recusa (a pessoa que enviou vê este motivo):'); if (m === null) return; if (m.trim().length < 3) return alert('Escreva o motivo.'); d.motivo_recusa = m.trim(); }
+  if (s === 'verificado') { const p = prompt('Como o caso foi verificado? (fica só para a equipe)'); if (p === null) return; if (p.trim()) d.parecer = p.trim(); }
+  if (s === 'publicado' && !confirm('Publicar este caso? Ele aparece para os membros quando a lista estiver aberta.')) return;
+  const { error } = await ed().from('pol_alertas').update(d).eq('id', id);
+  if (error) return alert(/verificados/.test(error.message) ? 'Marque o caso como verificado antes de publicar.' : 'Não foi possível: ' + error.message);
+  polListaNegra();
+}
+async function plAbrirLista(sim) {
+  if (!confirm(sim ? 'Abrir a Lista Negra para os membros? Só os casos publicados vão aparecer.' : 'Voltar a mostrar "Em breve" para os membros?')) return;
+  const { error } = await ed().from('pol_config').upsert({ unidade_id: POL.u.id, lista_publica: sim }, { onConflict: 'unidade_id' });
+  if (error) return alert('Não foi possível agora.'); polListaNegra();
+}
+async function plFormAlerta(id) {
+  if (!eu) { abrirLogin(); return; }
+  let x = { tipo: 'votacao' }; if (id) x = (await ed().from('pol_alertas').select('*').eq('id', id).single()).data || x;
+  const g = POL.g;
+  aeiModal(id ? 'Editar caso' : g ? 'Cadastrar caso' : 'Enviar um caso para a Lista Negra', (g ? '' : '<p class="suave">Conte um fato público e verificável. A equipe confere a fonte antes de qualquer publicação. Seu nome não aparece na lista.</p>') +
+    '<div class="g2">' + fCampo('Nome do(a) político(a) *', fIn('alNome', 'text', ' maxlength="120"')) + fCampo('Cargo', fIn('alCargo', 'text', ' maxlength="120" placeholder="Ex.: Deputado(a) Federal"')) + fCampo('Partido', fIn('alPart', 'text', ' maxlength="40"')) + fCampo('Estado (UF)', fIn('alUf', 'text', ' maxlength="2"')) +
+    fCampo('Tipo de fato', '<select id="alTipo">' + opt(TIPO_LN, x.tipo) + '</select>') + fCampo('Tema', fIn('alTema', 'text', ' maxlength="80" placeholder="Ex.: Direitos das mulheres"')) + '</div>' +
+    fCampo('Título do caso *', fIn('alTit', 'text', ' maxlength="160" placeholder="Ex.: Votou contra o projeto que amplia a licença-maternidade"')) +
+    fCampo('O que aconteceu *', '<textarea id="alFato" rows="4" maxlength="3000" placeholder="Descreva só o fato: o quê, quando e onde. Sem xingamentos nem opiniões."></textarea>') +
+    '<div class="g2">' + fCampo('Data do fato', fIn('alData', 'date')) + fCampo('Nome da fonte', fIn('alFonN', 'text', ' maxlength="200" placeholder="Ex.: Câmara dos Deputados"')) + '</div>' +
+    fCampo('Link da fonte oficial (https://) *', fIn('alFon', 'url')) + fCampo('Outras fontes (um link por linha)', '<textarea id="alOut" rows="2"></textarea>') +
+    (g ? fCampo('Direito de resposta (aparece junto do caso)', '<textarea id="alResp" rows="2" maxlength="2000"></textarea>') + fCampo('Anotação da equipe (só a equipe vê)', '<textarea id="alPar" rows="2" maxlength="3000"></textarea>')
+      : '<label class="flt"><input type="checkbox" id="alOk" style="width:auto"> Confirmo que o caso é verdadeiro, tem fonte pública e segue os critérios da lista.</label>'), 'plSalvarAlerta(\'' + (id || '') + '\')');
+  aeiPreencher([['alNome', 'nome'], ['alCargo', 'cargo'], ['alPart', 'partido'], ['alUf', 'uf'], ['alTema', 'tema'], ['alTit', 'titulo'], ['alFato', 'fato'], ['alData', 'data_fato'], ['alFonN', 'fonte_nome'], ['alFon', 'fonte_url'], ['alResp', 'resposta'], ['alPar', 'parecer']], x);
+  $('alOut').value = (x.outras_fontes || []).join('\n');
+  if (!g) $('bAei').textContent = 'Enviar para a equipe';
+}
+async function plSalvarAlerta(id) {
+  const fon = val('alFon'), out = $('alOut').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (val('alNome').length < 2) return msg('msgAei', 'Informe o nome.', 'erro');
+  if (val('alTit').length < 5) return msg('msgAei', 'Escreva um título para o caso.', 'erro');
+  if (val('alFato').length < 20) return msg('msgAei', 'Descreva o fato com um pouco mais de detalhe.', 'erro');
+  if (!/^https:\/\/\S+$/.test(fon) || out.some(u => !/^https:\/\/\S+$/.test(u))) return msg('msgAei', 'Os links precisam começar com https://', 'erro');
+  if (val('alUf') && !/^[A-Za-z]{2}$/.test(val('alUf'))) return msg('msgAei', 'Use a sigla do estado com 2 letras.', 'erro');
+  if (!POL.g && !$('alOk').checked) return msg('msgAei', 'Confirme que o caso segue os critérios.', 'erro');
+  const d = { nome: val('alNome'), cargo: val('alCargo') || null, partido: val('alPart') || null, uf: val('alUf').toUpperCase() || null, tipo: val('alTipo'), tema: val('alTema') || null, titulo: val('alTit'), fato: val('alFato'), data_fato: val('alData') || null, fonte_url: fon, fonte_nome: val('alFonN') || null, outras_fontes: out };
+  if (POL.g) Object.assign(d, { resposta: val('alResp') || null, parecer: val('alPar') || null });
+  if (!id) d.unidade_id = POL.u.id;
+  $('bAei').disabled = true;
+  const t = ed().from('pol_alertas'), { error } = id ? await t.update(d).eq('id', id) : await t.insert(d);
+  $('bAei').disabled = false;
+  if (error) return msg('msgAei', 'Não foi possível salvar agora.', 'erro');
+  aeiFechar(); if (!POL.g && !id) alert('Caso enviado! A equipe vai verificar a fonte. Você acompanha em "Meus envios".');
+  ir('projeto-educa-politicamente:mural:lista'); polListaNegra();
+}
 
 /* ===================== Study Army — biblioteca digital de estudos (12/12/2026) =====================
    Layout aprovado pela Mary ("Layout Study Army", 17 telas). Migrações 015 e 016.
