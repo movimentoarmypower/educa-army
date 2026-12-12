@@ -269,6 +269,42 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 @media(max-width:1100px){.msgs3{grid-template-columns:1fr 1.4fr}.msgs3 .b2{grid-column:1/-1}}@media(max-width:860px){.msgs3{grid-template-columns:1fr}}
 @media(max-width:1100px){.tgr{grid-template-columns:auto 1fr}.tgp{grid-column:1/-1;border:0;padding:0}}
 @media(max-width:860px){.marca>span,.marca i,.eut,.vbar{display:none}.bnr{padding:18px}.bnr h2{font-size:22px}.bnr.grande h2{font-size:34px}.bstk2{display:none}.bic{width:50px;height:50px}.g2,.msgs{grid-template-columns:1fr}.abas2{display:flex;overflow-x:auto}.abas2 a{min-width:96px}.tgr{grid-template-columns:1fr}.busca{width:100%}}
+
+/* ---------- Te Contei? (visual do mural) ---------- */
+.tc{--tcR:#3a1546;--tcR2:#5a2470;--tcY:#e2df2f;display:flex;flex-direction:column;gap:0}
+.tc-hero{position:relative;overflow:hidden;border-radius:26px 26px 0 0;background:radial-gradient(circle at 88% 85%,rgba(255,255,255,.07) 0 120px,transparent 121px),radial-gradient(circle at 92% 95%,transparent 0 160px,rgba(255,255,255,.08) 161px 163px,transparent 164px),linear-gradient(125deg,#2e0f39,var(--tcR) 40%,var(--tcR2));padding:54px 48px 110px;display:flex;align-items:center;gap:36px;flex-wrap:wrap}
+.tc-logo{width:150px;height:150px;border-radius:50%;flex:0 0 auto;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.tc-hx{flex:1 1 380px;min-width:0}
+.tc-kick{display:flex;align-items:center;gap:10px;color:var(--tcY);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}.tc-kick:before{content:"";width:32px;height:2px;background:var(--tcY)}
+.tc-hero h1{font-family:Sora,sans-serif;color:#fff;font-size:44px;line-height:1.08;margin:0 0 14px;font-weight:800}.tc-hero h1 span{color:var(--tcY);display:block}
+.tc-sub{color:#efe3f2;font-size:15px;max-width:560px;margin:0 0 18px;line-height:1.55}
+.tc-hb{display:flex;flex-wrap:wrap;gap:10px}.tc-pill{border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:99px;padding:7px 16px;font-size:13px;font-weight:600;text-decoration:none}.tc-pill.sol{background:var(--tcY);color:var(--tcR);border-color:var(--tcY);font-weight:800}
+.tc-busca{position:relative;margin:-74px 26px 0;background:#fff;border-radius:22px;box-shadow:0 18px 46px rgba(58,21,70,.16);padding:22px 24px;z-index:2}
+.tc-bx{display:flex;gap:10px;align-items:center}.tc-bx input{flex:1;min-width:0;padding:13px 14px 13px 44px;border-radius:14px;border:1px solid #e6dbe8;font-size:15px}
+.tc-lupa{position:absolute;margin-left:15px;color:#9a7fa3;display:grid}.tc-bb{background:var(--tcR);color:#fff;border:0;border-radius:14px;padding:13px 24px;font-weight:800;cursor:pointer}
+.tc-lbl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tcR);margin:16px 0 10px}
+.tc-chips{display:flex;flex-wrap:wrap;gap:8px}.tc-chip{border:1px solid #e3d4e5;background:#fff;color:var(--tcR);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px}
+.tc-chip.on{background:var(--vivo);border-color:var(--vivo);color:#fff}.tc-chip i{width:6px;height:6px;border-radius:50%;background:#fff}.tc-chip em{font-style:normal;background:var(--lil2);color:var(--tcR);border-radius:99px;padding:0 7px;font-size:11px}.tc-chip.on em{background:rgba(255,255,255,.25);color:#fff}
+.tc-enc{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);margin:14px 0 0}.tc-enc input{width:auto}
+.tc-sec{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:34px 4px 14px}.tc-sec h2{margin:2px 0 0;font-size:26px}
+.tc-kick2{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--vivo);margin:0}.tc-n{font-size:13px;color:var(--txt2)}
+.tc-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.tc-card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 22px rgba(58,21,70,.06);transition:transform .15s,box-shadow .15s}
+.tc-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(58,21,70,.12)}.tc-card.dest{border:2px solid var(--tcY,#e2df2f)}.tc-card.enc{opacity:.62}
+.tc-top{display:flex;gap:6px;flex-wrap:wrap}.tc-cat{background:var(--lil2);color:#5a2470;border-radius:99px;padding:4px 11px;font-size:11px;font-weight:800}.tc-dst{background:#3a1546;color:#e2df2f;border-radius:99px;padding:4px 11px;font-size:11px;font-weight:800}
+.tc-card h3{font-size:18px;margin:4px 0 0;line-height:1.3}.tc-inst{color:var(--vivo);font-weight:700;font-size:13px;margin:0}
+.tc-desc{font-size:14px;color:var(--txt2);margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.tc-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--txt2);margin-top:auto;padding-top:6px}.tc-meta span{background:var(--fundo);border-radius:8px;padding:4px 9px}
+.tc-pz{font-weight:700}.tc-pz.urg{background:#fff2d6!important;color:#8a5a00}.tc-pz.enc{background:#efedf0!important;color:#555}
+.tc-pe{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #f4ecf5;padding-top:10px;margin-top:4px}.tc-pe small{font-size:12px;color:var(--txt2)}
+.tc-bt{background:#3a1546;color:#fff;border-radius:12px;padding:9px 16px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}.tc-bt:hover{background:var(--vivo)}
+.tc-vazio{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:46px 20px;text-align:center;display:flex;flex-direction:column;gap:6px}.tc-vazio b{font-family:Sora,sans-serif;font-size:18px;color:#3a1546}.tc-vazio span{color:var(--txt2);font-size:14px}
+.tc-duo{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-top:26px}
+.tc-cta{background:linear-gradient(125deg,#3a1546,#5a2470);border-radius:22px;padding:26px;display:flex;gap:20px;align-items:center;color:#fff}.tc-cta img{width:96px;height:96px;border-radius:50%;flex:0 0 auto}.tc-cta h3{color:#e2df2f;margin:0 0 6px;font-size:20px}.tc-cta p{color:#efe3f2;font-size:14px;margin:0 0 14px;line-height:1.5}.tc-cta .tc-bt{background:#e2df2f;color:#3a1546;display:inline-block}
+.tc-rk{background:#fff;border:1px solid var(--borda);border-radius:22px;padding:22px}.tc-rk h3{margin:2px 0 10px;font-size:19px}
+.tc-rl{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #f4ecf5}.tc-rl>div{flex:1;min-width:0}.tc-rl small{display:block;color:var(--txt2);font-size:12px}.tc-rl>span{background:var(--lil2);color:#5a2470;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800}.tc-pos{min-width:30px;text-align:center;font-size:17px}.tc-rv{color:var(--txt2);font-size:14px}
+.tc-rod{text-align:center;border-top:1px solid #e9dfeb;margin-top:30px;padding:18px 0 4px;display:flex;flex-direction:column;gap:4px}.tc-rod b{font-family:Sora,sans-serif;color:#3a1546}.tc-rod b span{color:#c9c51c}.tc-rod small{color:var(--txt2);font-size:12px}
+@media(max-width:860px){.tc-hero{padding:34px 22px 100px;gap:20px}.tc-logo{width:96px;height:96px}.tc-hero h1{font-size:30px}.tc-busca{margin:-70px 10px 0;padding:16px}.tc-bb{padding:13px 16px}.tc-duo{grid-template-columns:1fr}.tc-cta{flex-direction:column;text-align:center}}
 </style>
 </head>
 <body>
@@ -316,7 +352,7 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 
 <section id="tcPub" class="sec oculto">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px"><div><p class="sobre">Te Contei?</p><h2>Oportunidades que valem a pena</h2></div><a class="bt" id="tcPubForm" target="_blank" rel="noopener" href="#">Enviar uma oportunidade</a></div>
-<div class="g3" id="tcPubLista" style="margin-top:18px"></div>
+<div class="tc-grade" id="tcPubLista" style="margin-top:18px"></div>
 <p class="suave" style="margin-top:12px">Cursos gratuitos, bolsas e informações de utilidade pública, conferidos pela curadoria do Educa Army. Confira sempre prazos e regras na fonte oficial.</p>
 </section>
 
@@ -2117,6 +2153,7 @@ const val = id => ($(id) && $(id).value || '').trim();
 const pjCampo = (id, rot, tipo, extra) => '<div><label for="' + id + '">' + rot + '</label>' + (tipo === 'area' ? '<textarea id="' + id + '" rows="' + (extra || 3) + '"></textarea>' : '<input id="' + id + '" type="' + (tipo || 'text') + '"' + (extra || '') + '>') + '</div>';
 async function telaProjeto(slug) {
   const p = PROJETOS.find(x => x[2] === slug); if (!p) return telaProjetos();
+  if (slug === 'educa-te-contei') return telaTeContei();
   const info = PJ_INFO[slug] || [DESC[slug], ''];
   $('tela').innerHTML = banner(p[1], esc(p[0]), esc(info[0]), '<a class="bt bt-s bt-c" href="#projetos">‹ Todos os projetos</a>') + '<p class="carregando vazio">Carregando…</p>';
   const U = await unidadesEduca(), u = U[slug], ger = u ? await gereProjeto(u.id) : false;
@@ -2125,7 +2162,7 @@ async function telaProjeto(slug) {
     (info[1] ? '<div class="card">' + cab('ajuda', 'Como funciona') + '<p class="suave" style="font-size:15px">' + esc(info[1]) + '</p></div>' : '') +
     '<div id="pjExtra"></div>' +
     (slug === 'educa-te-contei' || slug === 'educa-study' ? '' : '<div class="card">' + cab('capelo', 'Turmas com inscrições abertas', '#turmas', 'Ver todas') + (turmas.length ? turmas.map(t => '<div class="lst">' + ic('capelo') + '<div style="flex:1"><b>' + esc(t.nome) + '</b><small>' + (t.nivel ? esc(t.nivel) + ' · ' : '') + (t.inicio ? 'início ' + esc(dataBR(t.inicio)) : 'início a definir') + (t.vagas ? ' · ' + t.vagas + ' vagas' : '') + '</small></div><button class="bt bt-s" onclick="inscrever(\'' + t.id + '\', this)">' + (minhaInscricao(t.id) || 'Inscrever-se →') + '</button></div>').join('') : vazioP('Nenhuma turma deste projeto com inscrições abertas agora. Quando abrir, ela aparece aqui e nos Avisos.')) + '</div>');
-  const ex = { 'educa-literarmy': pjLiter, 'educa-aeiou': pjAeiou, 'educa-study': pjStudy, 'educa-te-contei': pjTeContei }[slug];
+  const ex = { 'educa-literarmy': pjLiter, 'educa-aeiou': pjAeiou, 'educa-study': pjStudy }[slug];
   if (ex && u) ex(u, ger);
 }
 
@@ -2305,7 +2342,7 @@ async function stdSalvar(id) {
   pjStudy(STD.u, STD.ger);
 }
 
-/* Te Contei?: mural de oportunidades e ranking (vem do sistema do Te Contei?, pelo MAP OS) */
+/* Te Contei?: mural de oportunidades e ranking no visual do Te Contei? (vem do sistema do Te Contei?, pelo MAP OS) */
 let TC = null, TCF = { cat: '', q: '', encerradas: false };
 async function tcCarregar() {
   if (TC) return TC;
@@ -2314,42 +2351,58 @@ async function tcCarregar() {
   return TC;
 }
 const tcEncerrada = o => !!o.prazoIso && o.prazoIso < new Date().toISOString().slice(0, 10);
-function tcCard(o, peq) {
-  return '<div class="card" style="' + (peq ? '' : 'margin:10px 0;box-shadow:none;') + 'border:1px solid var(--borda)">' +
-    '<div class="fl" style="gap:6px">' + (o.categoria ? chip(esc(o.categoria), 'l') : '') + (o.destaque ? chip('Destaque', 'a') : '') + (tcEncerrada(o) ? chip('Prazo encerrado', 'c') : '') + '</div>' +
-    '<h3 style="font-size:17px;margin-top:8px">' + esc(o.titulo) + '</h3>' + (o.instituicao ? '<p class="suave">' + esc(o.instituicao) + '</p>' : '') +
-    (o.descricao && !peq ? '<p style="margin-top:6px;white-space:pre-wrap">' + esc(o.descricao) + '</p>' : '') +
-    '<p class="suave" style="margin-top:6px;font-size:13px">' + [o.prazo ? 'Prazo: ' + esc(o.prazo) : '', o.publico ? 'Para: ' + esc(o.publico) : '', o.publicado ? 'Publicado em ' + esc(o.publicado) : ''].filter(Boolean).join(' · ') + '</p>' +
-    (o.colaborador && !peq ? '<p class="suave" style="font-size:13px">Enviado por ' + esc(o.colaborador) + '</p>' : '') +
-    (o.link ? '<p style="margin-top:8px"><a class="bt bt-s" target="_blank" rel="noopener" href="' + esc(o.link) + '">Ver na fonte oficial</a></p>' : '') + '</div>';
+function tcDias(o) { if (!o.prazoIso) return null; return Math.round((new Date(o.prazoIso + 'T12:00:00') - new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00')) / 864e5); }
+function tcCard(o) {
+  const d = tcDias(o), enc = tcEncerrada(o);
+  const prazo = !o.prazo ? '' : enc ? '<span class="tc-pz enc">Prazo encerrado</span>' : (d !== null && d <= 7 ? '<span class="tc-pz urg">' + (d === 0 ? 'Último dia!' : 'Faltam ' + d + ' dia' + (d > 1 ? 's' : '')) + '</span>' : '<span class="tc-pz">Até ' + esc(o.prazo) + '</span>');
+  return '<article class="tc-card' + (o.destaque ? ' dest' : '') + (enc ? ' enc' : '') + '">' +
+    '<div class="tc-top">' + (o.categoria ? '<span class="tc-cat">' + esc(o.categoria) + '</span>' : '') + (o.destaque ? '<span class="tc-dst">★ Destaque</span>' : '') + '</div>' +
+    '<h3>' + esc(o.titulo) + '</h3>' + (o.instituicao ? '<p class="tc-inst">' + esc(o.instituicao) + '</p>' : '') +
+    (o.descricao ? '<p class="tc-desc">' + esc(o.descricao) + '</p>' : '') +
+    '<div class="tc-meta">' + prazo + (o.publico ? '<span>Para: ' + esc(o.publico) + '</span>' : '') + '</div>' +
+    '<div class="tc-pe">' + (o.colaborador ? '<small>Contado por <b>' + esc(o.colaborador) + '</b></small>' : '<small></small>') +
+    (o.link ? '<a class="tc-bt" target="_blank" rel="noopener" href="' + esc(o.link) + '">Acessar ›</a>' : '') + '</div></article>';
 }
-async function pjTeContei() {
-  $('pjExtra').innerHTML = '<p class="vazio">Carregando o mural…</p>';
+function tcHero(form) {
+  return '<section class="tc-hero"><img class="tc-logo" src="te-contei.svg" alt="Te Contei?"><div class="tc-hx"><p class="tc-kick">Mural de oportunidades</p>' +
+    '<h1>Oportunidades para o seu <span>próximo passo.</span></h1><p class="tc-sub">Cursos, oficinas, projetos, bolsas e outras oportunidades gratuitas, selecionadas e verificadas pela comunidade Te Contei?.</p>' +
+    '<div class="tc-hb"><span class="tc-pill">Informação que abre caminhos.</span>' + (form ? '<a class="tc-pill sol" target="_blank" rel="noopener" href="' + esc(form) + '">+ Contar uma oportunidade</a>' : '') + '</div></div></section>';
+}
+async function telaTeContei() {
+  $('tela').innerHTML = '<div class="tc">' + tcHero('') + '<p class="vazio" style="text-align:center;padding:40px">Carregando o mural…</p></div>';
   const r = await tcCarregar();
-  if (!r.ok) { $('pjExtra').innerHTML = '<div class="card">' + vazioBox('chat', 'Mural em atualização', esc(r.erro || 'Volte em instantes.')) + '</div>'; return; }
+  if (!r.ok) { $('tela').innerHTML = '<div class="tc">' + tcHero('') + '<div class="tc-vazio"><b>Mural em atualização.</b><span>' + esc(r.erro || 'Volte em instantes.') + '</span></div></div>'; return; }
   tcDesenhar();
 }
+function tcBuscar() { TCF.q = ($('tcQ') || {}).value || ''; tcDesenhar(); }
 function tcDesenhar() {
-  const r = TC, L = r.oportunidades.filter(o => (TCF.encerradas || !tcEncerrada(o)) && (!TCF.cat || o.categoria === TCF.cat) && (!TCF.q || norm([o.titulo, o.descricao, o.instituicao, o.publico].join(' ')).indexOf(norm(TCF.q)) >= 0));
+  const r = TC, todas = r.oportunidades.filter(o => TCF.encerradas || !tcEncerrada(o));
+  const L = todas.filter(o => (!TCF.cat || o.categoria === TCF.cat) && (!TCF.q || norm([o.titulo, o.descricao, o.instituicao, o.publico, o.categoria].join(' ')).indexOf(norm(TCF.q)) >= 0));
   const cats = r.categorias.length ? r.categorias : [...new Set(r.oportunidades.map(o => o.categoria).filter(Boolean))];
-  $('pjExtra').innerHTML = '<div class="faixa" style="margin:0 0 14px">' + ic('mega') + '<span style="flex:1"><b>Sabe de uma oportunidade?</b> Conte pra gente: a curadoria confere e publica, e você soma pontos no ranking ' + esc(r.nomeRanking) + '.</span><a class="bt bt-s" target="_blank" rel="noopener" href="' + esc(r.form) + '">Enviar uma oportunidade</a></div>' +
-    '<div class="duas"><div class="a"><div class="card">' + cab('chat', 'Mural de oportunidades') +
-    '<div class="fl" style="margin-bottom:6px"><input class="busca" style="flex:1 1 200px" placeholder="Buscar…" value="' + esc(TCF.q) + '" onchange="TCF.q=this.value;tcDesenhar()" aria-label="Buscar oportunidade">' +
-    '<label class="flt"><input type="checkbox" style="width:auto" ' + (TCF.encerradas ? 'checked' : '') + ' onchange="TCF.encerradas=this.checked;tcDesenhar()"> Mostrar prazos encerrados</label></div>' +
-    '<div class="fl" style="gap:6px;margin-bottom:8px">' + ['', ...cats].map(c => '<button class="bt bt-s ' + (TCF.cat === c ? '' : 'bt-c') + '" onclick="TCF.cat=' + esc(JSON.stringify(c)) + ';tcDesenhar()">' + esc(c || 'Todas') + '</button>').join('') + '</div>' +
-    (L.length ? L.map(o => tcCard(o)).join('') : vazioBox('chat', r.oportunidades.length ? 'Nenhuma oportunidade neste filtro' : 'Novas oportunidades chegam em breve', r.oportunidades.length ? 'Tente outra categoria ou palavra.' : 'Assim que a curadoria publicar, as oportunidades aparecem aqui.')) +
-    '<p class="suave" style="font-size:12px;margin-top:8px">Atualizado em ' + esc(r.atualizado) + '. Confira sempre prazos e regras na fonte oficial.</p></div></div>' +
-    '<div class="b"><div class="card">' + cab('grafico', esc(r.nomeRanking)) +
-    (r.ranking.length ? r.ranking.slice(0, 10).map(x => '<div class="lst"><b style="min-width:28px;text-align:center">' + (x.posicao || '•') + '</b><div style="flex:1"><b>' + esc(x.colaborador) + '</b><small>' + [x.instagram ? esc(x.instagram) : '', x.nivel ? esc(x.nivel) : '', x.badge ? esc(x.badge) : ''].filter(Boolean).join(' · ') + '</small></div><span class="chip l">' + x.pontos + ' pts</span></div>').join('')
-      : vazioP('O ranking começa com os primeiros envios aprovados.')) + '</div></div></div>';
+  const conta = c => todas.filter(o => o.categoria === c).length;
+  const medalha = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + 'º';
+  $('tela').innerHTML = '<div class="tc">' + tcHero(r.form) +
+    '<div class="tc-busca"><form class="tc-bx" onsubmit="tcBuscar();return false"><span class="tc-lupa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="tcQ" placeholder="O que você está procurando?" value="' + esc(TCF.q) + '" aria-label="Buscar oportunidade"><button class="tc-bb" type="submit">Buscar</button></form>' +
+    '<p class="tc-lbl">Explorar por categoria</p><div class="tc-chips">' +
+    ['', ...cats].map(c => '<button class="tc-chip' + (TCF.cat === c ? ' on' : '') + '" onclick="TCF.cat=' + esc(JSON.stringify(c)) + ';tcDesenhar()">' + (TCF.cat === c ? '<i></i>' : '') + esc(c || 'Todas') + (c && conta(c) ? ' <em>' + conta(c) + '</em>' : '') + '</button>').join('') + '</div>' +
+    '<label class="tc-enc"><input type="checkbox" ' + (TCF.encerradas ? 'checked' : '') + ' onchange="TCF.encerradas=this.checked;tcDesenhar()"> Mostrar também os prazos encerrados</label></div>' +
+    '<div class="tc-sec"><div><p class="tc-kick2">Curadoria Te Contei?</p><h2>Oportunidades</h2></div><span class="tc-n">' + L.length + ' oportunidade' + (L.length === 1 ? '' : 's') + ' encontrada' + (L.length === 1 ? '' : 's') + '</span></div>' +
+    (L.length ? '<div class="tc-grade">' + L.map(tcCard).join('') + '</div>'
+      : '<div class="tc-vazio"><b>Nenhuma oportunidade encontrada.</b><span>' + (r.oportunidades.length ? 'Tente outra palavra ou escolha uma categoria diferente.' : 'Assim que a curadoria publicar, as novidades aparecem aqui.') + '</span></div>') +
+    '<div class="tc-duo"><div class="tc-cta"><img src="te-contei.svg" alt="" aria-hidden="true"><div><h3>Sabe de uma oportunidade?</h3><p>Conte pra gente! A curadoria confere a fonte, o prazo e as condições e publica aqui. Cada envio aprovado soma pontos no ranking ' + esc(r.nomeRanking) + '.</p><a class="tc-bt" target="_blank" rel="noopener" href="' + esc(r.form) + '">Contar uma oportunidade ›</a></div></div>' +
+    '<div class="tc-rk"><p class="tc-kick2">Ranking</p><h3>' + esc(r.nomeRanking) + '</h3>' +
+    (r.ranking.length ? r.ranking.slice(0, 10).map((x, i) => '<div class="tc-rl"><b class="tc-pos">' + medalha(i) + '</b><div><b>' + esc(x.colaborador) + '</b><small>' + [x.instagram, x.nivel, x.badge].filter(Boolean).map(esc).join(' · ') + '</small></div><span>' + x.pontos + ' pts</span></div>').join('')
+      : '<p class="tc-rv">O ranking começa com os primeiros envios aprovados. Que tal ser a primeira pessoa?</p>') + '</div></div>' +
+    '<footer class="tc-rod"><b>Te Cont<span>e</span>i?</b><small>Oportunidades gratuitas selecionadas e verificadas pela nossa comunidade. Confira sempre prazos e regras na fonte oficial · atualizado em ' + esc(r.atualizado) + '</small></footer></div>';
 }
+
 // Página pública: últimas oportunidades do Te Contei?
 async function tcPublico() {
   const r = await tcCarregar();
   if (!r.ok || !$('tcPub')) return;
   const L = r.oportunidades.filter(o => !tcEncerrada(o)).slice(0, 6);
   if (!L.length) return;
-  $('tcPubLista').innerHTML = L.map(o => tcCard(o, 1)).join('');
+  $('tcPubLista').innerHTML = L.map(tcCard).join('');
   $('tcPubForm').href = r.form;
   $('tcPub').classList.remove('oculto');
 }
