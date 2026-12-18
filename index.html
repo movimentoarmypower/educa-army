@@ -2921,12 +2921,12 @@ async function euMesma() {
 }
 async function listarEquipe() {
   const { data, error } = await sb.schema('nucleo').from('vinculos')
-    .select('id, funcao, inicio, pessoa:pessoas(nome, codigo_map), unidade:unidades(nome, slug), turma:turmas(nome)')
+    .select('id, funcao, inicio, pessoa_id, unidade_id, turma_id, pessoa:pessoas(nome, codigo_map), unidade:unidades(nome, slug), turma:turmas(nome)')
     .neq('funcao', 'aluno').neq('funcao', 'gestao_geral').eq('situacao', 'ativo').order('inicio', { ascending: false });
-  const vs = (data || []).filter(v => v.unidade && v.unidade.slug.indexOf('educa') === 0);
+  const vs = (data || []).filter(v => v.unidade && v.unidade.slug.indexOf('educa') === 0); EQ.vs = vs;
   if ($('eqLista')) $('eqLista').innerHTML = error ? '<p class="erro">Não foi possível carregar.</p>' : (vs.length ? vs.map(v => {
     const nm = v.pessoa ? v.pessoa.nome : '', ini = nm.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
-    return '<div class="pessoa"><span class="i">' + esc(ini) + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(nm) + '</b><span class="suave">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) + ' · ' + esc(v.turma ? v.turma.nome : v.unidade.nome) + ' · desde ' + esc(dataBR(v.inicio)) + '</span></div><button class="lk" onclick="encerrarEquipe(\'' + v.id + '\')">Encerrar</button></div>';
+    return '<div class="pessoa"><span class="i">' + esc(ini) + '</span><div style="flex:1;min-width:0"><b style="display:block">' + esc(nm) + '</b><span class="suave">' + esc(NOME_FUNCAO[v.funcao] || v.funcao) + ' · ' + esc(v.turma ? v.turma.nome : v.unidade.nome) + ' · desde ' + esc(dataBR(v.inicio)) + '</span></div><button class="lk" onclick="editarEquipe(\'' + v.id + '\')">Editar</button>&nbsp;&nbsp;<button class="lk" onclick="encerrarEquipe(\'' + v.id + '\')">Encerrar</button></div>';
   }).join('') : '<p class="vazio">Ninguém cadastrado ainda.</p>');
   return vs.length;
 }
@@ -2944,6 +2944,31 @@ async function incluirEquipe() {
   ['eqNome','eqEmail','eqTel'].forEach(id => $(id).value = '');
   if (r.data === eu) await recarregarVinculos();
   listarEquipe();
+}
+
+function editarEquipe(id) {
+  const v = (EQ.vs || []).find(x => x.id === id); if (!v) return;
+  const lugar = 'u:' + v.unidade_id, lugarT = v.turma_id ? (EQ.lugares.find(l => l.turma === v.turma_id) || {}).v : null, atual = lugarT || lugar;
+  EQ.ed = v;
+  aeiModal('Editar pessoa da equipe',
+    '<p class="suave">Ao mudar a função ou o lugar, o registro anterior é encerrado e um novo é aberto. Assim o histórico da pessoa continua guardado.</p>' +
+    '<label for="edNome">Nome completo</label><input id="edNome" value="' + esc(v.pessoa ? v.pessoa.nome : '') + '">' +
+    '<label for="edLugar">Onde atua</label><select id="edLugar">' + EQ.lugares.map(l => '<option value="' + l.v + '"' + (l.v === atual ? ' selected' : '') + '>' + esc(l.nome) + '</option>').join('') + '</select>' +
+    '<label for="eqFuncao">Função</label>' + selFuncoes().replace('id="eqFuncao"', 'id="edFuncao"').replace('value="' + v.funcao + '"', 'value="' + v.funcao + '" selected'),
+    'salvarEdicaoEquipe()');
+}
+async function salvarEdicaoEquipe() {
+  const v = EQ.ed, n = sb.schema('nucleo'), nome = $('edNome').value.trim(), l = EQ.lugares.find(x => x.v === $('edLugar').value), f = $('edFuncao').value;
+  if (!nome || !l) return msg('msgAei', 'Preencha o nome e onde a pessoa atua.', 'erro');
+  const b = $('bAei'); b.disabled = true; msg('msgAei', 'Salvando…');
+  try {
+    if (v.pessoa && nome !== v.pessoa.nome) { const { error } = await n.from('pessoas').update({ nome }).eq('id', v.pessoa_id); if (error) throw error; }
+    if (f !== v.funcao || l.unidade !== v.unidade_id || (l.turma || null) !== (v.turma_id || null)) {
+      const r1 = await n.from('vinculos').insert({ pessoa_id: v.pessoa_id, unidade_id: l.unidade, turma_id: l.turma, funcao: f }); if (r1.error) throw r1.error;
+      const r2 = await n.from('vinculos').update({ situacao: 'encerrado', motivo_saida: 'Mudança de função ou lugar no Educa' }).eq('id', v.id); if (r2.error) throw r2.error;
+    }
+    aeiFechar(); if (v.pessoa_id === eu) await recarregarVinculos(); listarEquipe();
+  } catch (e) { b.disabled = false; msg('msgAei', /mais poderes/.test(e.message || '') ? 'Esta função tem mais poderes do que os seus neste lugar. Só a Gestão Geral pode dar essa função.' : 'Não foi possível salvar: ' + (e.message || e), 'erro'); }
 }
 async function recarregarVinculos() {
   const { data } = await sb.schema('nucleo').from('vinculos').select('id, funcao, situacao, unidade_id, turma_id, unidade:unidades(nome, slug), turma:turmas(id, nome, tipo, situacao)').eq('pessoa_id', eu).eq('situacao', 'ativo');
