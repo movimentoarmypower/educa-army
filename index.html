@@ -1147,6 +1147,7 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 <div id="telaEntrada">
 <h2>Entrar no portal</h2>
 <p class="suave" style="text-align:center;margin-top:6px">Use o mesmo e-mail do seu cadastro no MAP. Você recebe um código de acesso no e-mail.</p>
+<div id="mapcLista"></div>
 <div id="passoEmail"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com">
 <p style="margin-top:14px"><button class="bt" style="width:100%" id="bCodigo" onclick="enviarCodigo()">Receber código</button></p></div>
 <div id="passoCodigo" class="oculto"><label for="codigo">Código recebido no e-mail</label><input id="codigo" inputmode="numeric" maxlength="8" placeholder="Digite o código">
@@ -1203,7 +1204,7 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 <button class="sino" aria-label="Avisos" onclick="ir('avisos')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0"></path></svg><i></i></button>
 <span class="vbar"></span>
 <button class="eu" onclick="abrirEuMenu(event)" aria-haspopup="true"><span class="av" id="avatar"></span><span class="eut"><b id="euNome"></b><small id="euFuncao"></small></span><span class="chev">⌄</span></button>
-<div id="euMenu" class="eumenu oculto"><p><b id="ola"></b><small id="matricula"></small></p><a href="#ambientes">Meus ambientes</a><a href="#tela-inicial">Tela inicial</a><a href="#suporte">Suporte</a><a href="#sair">Sair</a></div>
+<div id="euMenu" class="eumenu oculto"><p><b id="ola"></b><small id="matricula"></small></p><a href="#ambientes">Meus ambientes</a><a href="#tela-inicial">Tela inicial</a><a href="#suporte">Suporte</a><a href="#trocar">Trocar de conta</a><a href="#sair">Sair</a></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gAnel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c13fd6"/><stop offset="1" stop-color="#7b2a92"/></linearGradient></defs></svg>
 <nav id="navProj" class="navproj oculto" aria-label="Navegação do projeto"></nav>
@@ -1241,7 +1242,7 @@ const bandeira = (k, svg) => '<svg viewBox="0 0 30 30" aria-hidden="true"><defs>
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 function msg(id, t, tipo) { $(id).className = 'msg ' + (tipo || ''); $(id).textContent = t || ''; }
-function abrirLogin() { if (eu) return ir('inicio'); $('mLogin').classList.remove('oculto'); verPerdi(false); setTimeout(() => $('email').focus(), 50); }
+function abrirLogin() { if (eu) return ir('inicio'); $('mLogin').classList.remove('oculto'); if (typeof MAPC !== 'undefined') MAPC.pintar('mapcLista'); verPerdi(false); setTimeout(() => $('email').focus(), 50); }
 function fecharLogin() { $('mLogin').classList.add('oculto'); }
 function verPerdi(s) { $('telaPerdi').classList.toggle('oculto', !s); $('telaEntrada').classList.toggle('oculto', s); }
 
@@ -1336,12 +1337,12 @@ function telaSemMatricula(nomePortal, email) {
     '<p style="margin:0 0 16px;line-height:1.5;color:#6d5c85;font-size:14px">Já é membro com outro e-mail? Saia e entre com o e-mail do seu cadastro.</p>' +
     '<div style="display:flex;flex-wrap:wrap;gap:10px"><a href="' + PORTA_CADASTRO + '" target="_blank" rel="noopener" style="background:linear-gradient(90deg,#6a1fb0,#d42a8b);color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:24px">Fazer meu cadastro gratuito</a>' +
     '<button type="button" id="semMatSair" style="background:#fff;color:#6a1fb0;border:2px solid #6a1fb0;font:inherit;font-weight:700;padding:10px 20px;border-radius:24px;cursor:pointer">Sair e entrar com outro e-mail</button></div></div>';
-  document.getElementById('semMatSair').onclick = async function () { try { await sb.auth.signOut(); } catch (e) {} location.hash = ''; location.reload(); };
+  document.getElementById('semMatSair').onclick = function () { MAPC.trocar(); };
 }
 async function entrarNoPortal() {
   const n = sb.schema('nucleo');
   const { data: id, error } = await n.rpc('vincular_minha_conta', { p_nome: null });
-  if (error) { await sb.auth.signOut(); abrirLogin(); return msg('msgEntrada', error.message, 'erro'); }
+  if (error) { await sb.auth.signOut({ scope: 'local' }); abrirLogin(); return msg('msgEntrada', error.message, 'erro'); }
   eu = id; fecharLogin();
   try { await verificarAceite(); } catch (e) {}
   const [p, v, i] = await Promise.all([
@@ -1354,7 +1355,7 @@ async function entrarNoPortal() {
     if (!m.membro) { const u = (await sb.auth.getUser()).data.user; telaSemMatricula('Educa Army', u && u.email); return; }
   }
   const nome = pessoa.nome_social || pessoa.nome || '';
-  $('ola').textContent = nome;
+  $('ola').textContent = nome; if (typeof MAPC !== 'undefined') MAPC.nome(nome);
   $('matricula').textContent = pessoa.codigo_map ? 'Matrícula ' + pessoa.codigo_map : '';
   $('euNome').textContent = nome.split(' ').slice(0, 2).join(' ');
   $('avatar').textContent = (nome.trim()[0] || 'E').toUpperCase();
@@ -1379,7 +1380,7 @@ async function carregarFuncoes() {
     if (f.ambiente === 'docente' && DOCENTE.indexOf(f.codigo) < 0) DOCENTE.push(f.codigo);
   });
 }
-async function sair() { await sb.auth.signOut(); location.hash = ''; location.reload(); }
+async function sair() { return MAPC.sair(); }
 
 /* ---------- Projetos ---------- */
 const DESC = { 'educa-idiomas': 'Turmas regulares de idiomas com professores parceiros.', 'educa-intensivao': 'Encontros avulsos, com vagas e reserva.', 'educa-portugues-gringo': 'Português para Armys de outros países.', 'educa-aeiou': 'Turmas e grupos por região.', 'educa-aprovanam': 'Preparatório com simulados.', 'educa-army-rica': 'Educação financeira em trilhas.', 'educa-army-tour': 'Turmas com aulas gravadas.', 'educa-historia-coreia': 'História e cultura coreana, com aulas gravadas.', 'educa-literarmy': 'Clubes de leitura.', 'educa-politicamente': 'Formação cidadã, não partidária.', 'educa-study': 'Biblioteca de estudos e simulados.', 'educa-sustenta': 'Sustentabilidade na prática, em trilhas.', 'educa-boas-maneiras': 'Boas maneiras e convivência.', 'educa-te-contei': 'Curadoria de conteúdos para a comunidade.' };
@@ -1452,6 +1453,7 @@ function rota() {
   if (!eu) return;
   let h = (location.hash || '#inicio').slice(1) || 'inicio';
   if (h === 'sair') return sair();
+  if (h === 'trocar') return MAPC.trocar();
   if (LEGAL[h]) return;
   const ini = h === 'tela-inicial';
   $('publico').classList.toggle('oculto', !ini); $('app').classList.toggle('oculto', ini);
@@ -7852,6 +7854,61 @@ async function stSalvarQuestoesSim(sid) {
 }
 
 iniciar();
+</script>
+<script>
+/* ---------- Contas salvas neste aparelho (todos os portais MAP) ---------- */
+const MAPC = (function () {
+  const K = 'map_contas_v1';
+  const ler = () => { try { return JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { return {}; } };
+  const gravar = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} };
+  const cli = () => { try { return sb; } catch (e) { return null; } };
+  const tx = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  function guardar(s, nome) {
+    if (!s || !s.user || !s.user.email || !s.refresh_token) return;
+    const o = ler(), e = s.user.email.toLowerCase(), a = o[e] || {};
+    o[e] = { email: e, nome: nome || a.nome || '', at: s.access_token, rt: s.refresh_token, quando: Date.now() };
+    gravar(o);
+  }
+  function esquecer(email) { const o = ler(); delete o[String(email || '').toLowerCase()]; gravar(o); }
+  let ligado = false;
+  const t = setInterval(function () {
+    const c = cli(); if (!c || !c.auth || ligado) return;
+    ligado = true; clearInterval(t);
+    c.auth.onAuthStateChange(function (ev, s) { if (s && ev !== 'SIGNED_OUT') guardar(s); });
+  }, 300);
+  async function atual() { const c = cli(); if (!c) return null; try { return (await c.auth.getSession()).data.session; } catch (e) { return null; } }
+  async function nome(n) { const s = await atual(); if (s) guardar(s, n); }
+  async function entrarCom(email) {
+    const c = cli(), d = ler()[email]; if (!c || !d) return;
+    const s0 = await atual(); if (s0) guardar(s0);
+    try { await c.auth.signOut({ scope: 'local' }); } catch (e) {}
+    const r = await c.auth.setSession({ access_token: d.at, refresh_token: d.rt });
+    if (r.error || !r.data || !r.data.session) { esquecer(email); alert('Esta conta precisa entrar de novo: digite o e-mail e receba um novo código.'); location.reload(); return; }
+    guardar(r.data.session, d.nome); location.hash = ''; location.reload();
+  }
+  async function trocar() {
+    const c = cli(), s = await atual(); if (s) guardar(s);
+    try { await c.auth.signOut({ scope: 'local' }); } catch (e) {}
+    location.hash = ''; location.reload();
+  }
+  async function sair() {
+    const c = cli(), s = await atual(); if (s && s.user) esquecer(s.user.email);
+    try { await c.auth.signOut({ scope: 'local' }); } catch (e) {}
+    location.hash = ''; location.reload();
+  }
+  function pintar(id) {
+    const el = document.getElementById(id); if (!el) return;
+    const l = Object.values(ler()).sort((a, b) => b.quando - a.quando);
+    el.innerHTML = !l.length ? '' : '<div class="mapc"><div class="mapc-t">Contas salvas neste aparelho</div>' +
+      l.map(c => '<div class="mapc-l"><button type="button" class="mapc-b" onclick="MAPC.entrarCom(\'' + tx(c.email) + '\')"><span class="mapc-av">' + tx((c.nome || c.email)[0].toUpperCase()) + '</span><span class="mapc-n"><b>' + tx(c.nome || c.email.split('@')[0]) + '</b><small>' + tx(c.email) + '</small></span><span class="mapc-ir">Entrar ›</span></button>' +
+        '<button type="button" class="mapc-x" title="Remover deste aparelho" onclick="MAPC.esquecer(\'' + tx(c.email) + '\');MAPC.pintar(\'' + id + '\')">×</button></div>').join('') +
+      '<div class="mapc-t" style="margin-top:12px">Ou entre com outro e-mail</div></div>';
+  }
+  const css = document.createElement('style');
+  css.textContent = '.mapc{margin:6px 0 10px;text-align:left}.mapc-t{font-size:12px;font-weight:700;color:#5A189A;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}.mapc-l{display:flex;gap:6px;align-items:center;margin-bottom:6px}.mapc-b{flex:1;display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e3d5f5;border-radius:14px;background:#faf6ff;cursor:pointer;font:inherit;text-align:left}.mapc-b:hover{border-color:#7B2CBF;background:#f3eaff}.mapc-av{width:34px;height:34px;border-radius:50%;background:#FF7900;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}.mapc-n{flex:1;min-width:0}.mapc-n b{display:block;color:#3C096C;font-size:14px}.mapc-n small{display:block;color:#6b5a80;font-size:12px;overflow:hidden;text-overflow:ellipsis}.mapc-ir{color:#FF6000;font-weight:700;font-size:13px}.mapc-x{border:0;background:none;color:#9a8aad;font-size:20px;cursor:pointer;padding:4px 8px}';
+  document.head.appendChild(css);
+  return { guardar, esquecer, nome, entrarCom, trocar, sair, pintar, ler };
+})();
 </script>
 </body>
 </html>
