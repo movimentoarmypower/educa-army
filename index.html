@@ -970,7 +970,7 @@ details.mnu{position:relative}details.mnu summary{list-style:none;cursor:pointer
 .lt-f{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.lt-f>div{min-width:0}.lt-f .w{grid-column:1/-1}.lt-f label{display:block;font-size:13px;font-weight:700;color:#2c0436;margin-bottom:4px}.lt-f input:not([type=checkbox]):not([type=radio]),.lt-f select,.lt-f textarea{width:100%}.lt-cnt{display:block;text-align:right;font-size:11px;color:var(--txt2)}
 .lt-rad{display:flex;gap:8px;flex-wrap:wrap}.lt-rad label{display:flex!important;align-items:center;gap:6px;margin:0!important;padding:8px 12px;border:1px solid #e6d3f0;border-radius:10px;font-weight:600!important;cursor:pointer;flex:1;min-width:110px;justify-content:center}.lt-rad label:has(input:checked){border-color:var(--vivo);background:#f7eefc;color:#5d136f}.lt-rad input{width:auto;margin:0}.lt-rad .ic{width:16px;height:16px;color:var(--vivo)}
 .lt-chk{display:flex!important;align-items:center;gap:8px;font-weight:600!important;cursor:pointer}.lt-chk input{width:auto;margin:0}
-.lt-up{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lt-up input[type=file]{flex:1;min-width:160px}.lt-up small{width:100%;color:var(--txt2);font-size:11.5px}
+.imp-sep{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}.imp-aba{display:block;margin:0 0 12px}.imp-aba small{display:block;color:var(--suave,#6b6b6b)}.imp-aba select{max-width:340px}.imp-drive .fl{gap:8px;flex-wrap:wrap}.lt-up{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lt-up input[type=file]{flex:1;min-width:160px}.lt-up small{width:100%;color:var(--txt2);font-size:11.5px}
 .lt-upd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:2px dashed #d6b5e6;border-radius:14px;padding:12px;background:#fdfaff}.lt-upd>.ic{width:26px;height:26px;color:var(--vivo);transform:rotate(180deg)}.lt-upd>div{flex:1;min-width:160px}.lt-upd b{display:block;font-size:13px}.lt-upd small{font-size:12px;color:var(--txt2)}
 .lt-wzb{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.lt-wzb .bt{min-width:150px;justify-content:center}
 .lt-w{width:100%;justify-content:center;display:flex;margin-top:10px}
@@ -1440,7 +1440,7 @@ const MENU = [['inicio','casa','Início'],['ambientes','camadas','Meus ambientes
   ['turmas','globo','Turmas abertas'],['projetos','livro','Projetos'],['agenda','cal','Agenda'],['avisos','mega','Avisos'],['comunidades','pessoas','Comunidades'],['mensagens','chat','Mensagens'],
   ['suporte','ajuda','Suporte'],['tela-inicial','tela','Tela inicial'],['sair','sairI','Sair']];
 let NAVISOS = 0;
-const SUBMENU = { gestao: [['gestao-turmas','capelo','Turmas'],['gestao-professores','pessoas','Professores'],['gestao-alunos','livro','Alunos'],['gestao-inscricoes','lista','Inscrições'],['gestao-pagamentos','cartao','Pagamentos'],['gestao-equipe','camadas','Equipe'],['gestao-permissoes','escudo','Permissões'],['gestao-avisos','mega','Avisos'],['gestao-denuncias','escudo','Denúncias'],['gestao-acessos','chat','Troca de e-mail']], professor: [['professor-turmas','capelo','Minhas turmas'],['professor-t-conteudos','pasta','Conteúdos'],['professor-t-atividades','doc','Atividades'],['professor-t-avaliacoes','check','Avaliações'],['professor-t-notas','grafico','Notas e frequência'],['professor-t-alunos','pessoas','Alunos'],['professor-t-relatorios','lista','Relatórios']] };
+const SUBMENU = { gestao: [['gestao-turmas','capelo','Turmas'],['gestao-professores','pessoas','Professores'],['gestao-alunos','livro','Alunos'],['gestao-inscricoes','lista','Inscrições'],['importar-planilhas','baixar','Importar planilhas'],['gestao-pagamentos','cartao','Pagamentos'],['gestao-equipe','camadas','Equipe'],['gestao-permissoes','escudo','Permissões'],['gestao-avisos','mega','Avisos'],['gestao-denuncias','escudo','Denúncias'],['gestao-acessos','chat','Troca de e-mail']], professor: [['professor-turmas','capelo','Minhas turmas'],['professor-t-conteudos','pasta','Conteúdos'],['professor-t-atividades','doc','Atividades'],['professor-t-avaliacoes','check','Avaliações'],['professor-t-notas','grafico','Notas e frequência'],['professor-t-alunos','pessoas','Alunos'],['professor-t-relatorios','lista','Relatórios']] };
 function desenharMenu(h) {
   const base = h.split('-')[0];
   const item = (m, sub) => '<a href="#' + m[0] + '" class="' + (sub ? 'sm ' : '') + (m[0] === h || (!sub && m[0] === base && !SUBMENU[base]) || (!sub && m[0] === base && h === base) ? 'on' : '') + '">' + ic(m[1]) + '<span style="flex:1">' + m[2] + '</span>' + (m[0] === 'avisos' && NAVISOS ? '<i class="bdg">' + NAVISOS + '</i>' : '') + (m[0] === 'mensagens' && NMSG ? '<i class="bdg">' + NMSG + '</i>' : '') + '</a>';
@@ -1470,6 +1470,7 @@ function rota() {
   if (base === 'comunidades') return telaComunidades(aba);
   if (base === 'mensagens') return telaMensagens(aba);
   if (base === 'projeto') return telaProjeto(aba);
+  if (base === 'importar') return telaImportar(aba);
   const T = { inicio: telaInicio, ambientes: telaAmbientes, projetos: telaProjetos, turmas: telaTurmas, agenda: telaAgenda, suporte: telaSuporte, avisos: telaAvisos, comunidades: telaComunidades, mensagens: telaMensagens };
   (T[h] || telaInicio)();
 }
@@ -2766,7 +2767,7 @@ async function decidir(id, sit, b) {
 async function gsInscricoes() {
   const l = await carregarInscricoes();
   $('corpo').innerHTML = '<div class="pvtopo">' + stat('lista', l.filter(i => i.situacao === 'solicitada').length, 'Aguardando decisão', 'r') + stat('relogio', l.filter(i => i.situacao === 'espera').length, 'Na lista de espera', 'a') + stat('capelo', EQ.turmas.filter(t => t.situacao === 'inscricoes').length, 'Turmas com inscrições abertas', 'l') + '</div>' +
-    '<div class="card">' + cab('lista', 'Pedidos de inscrição') + tabelaInscricoes(l) + '</div>';
+    '<div class="card">' + cab('lista', 'Pedidos de inscrição') + '<div class="fl" style="margin-bottom:10px"><a class="bt bt-s" href="#importar-planilhas">' + ic('baixar') + ' Importar planilha de inscrições (computador ou Google Drive)</a></div>' + tabelaInscricoes(l) + '</div>';
 }
 const SIT_TURMA = { planejada: 'Planejada', inscricoes: 'Inscrições abertas', andamento: 'Em andamento', encerrada: 'Encerrada', cancelada: 'Cancelada' };
 async function gsTurmas() {
@@ -3181,6 +3182,7 @@ async function telaProjeto(slug) {
   const turmas = ABERTAS.filter(t => t.unidade && t.unidade.slug && t.unidade.slug.indexOf(slug) === 0);
   $('tela').innerHTML = banner(p[1], esc(p[0]), esc(info[0]), '<a class="bt bt-s bt-c" href="#projetos">‹ Todos os projetos</a>') +
     (info[1] ? '<div class="card">' + cab('ajuda', 'Como funciona') + '<p class="suave" style="font-size:15px">' + esc(info[1]) + '</p></div>' : '') +
+    (ger ? '<div class="fl" style="margin:0 0 14px"><a class="bt bt-s" href="#importar-planilhas:' + slug + '">' + ic('baixar') + ' Importar planilha de inscrições</a></div>' : '') +
     '<div id="pjExtra"></div>' +
     (slug === 'educa-te-contei' || slug === 'educa-study' || !u ? '' : '<div class="pol-cursos2" id="pjCursos"><p class="vazio">Carregando os cursos…</p></div>');
   if (u && $('pjCursos')) pjCursos(u, ger);
@@ -5544,23 +5546,36 @@ async function idiMateriais() {
 
 /* ---------- Importação de planilhas ---------- */
 let IMP = { passo: 1, acao: 'ambos', idi: '' };
+// 20/12/2026: a mesma importação serve para todos os projetos do Educa (rota #importar-planilhas) e aceita planilhas do Google Drive.
+const impGeral = () => (location.hash || '').indexOf('#importar-') === 0;
+const impIdi = () => !impGeral();
+const impTs = () => impIdi() ? IDI.turmas : (IMP.turmas || []);
+const impTNome = t => impIdi() ? (t.idioma_nome + ' – ' + idiTurmaCurta(t)) : (t.nome || '');
+const impSep = () => IMP.sep || [];
+function impNovo() { IMP = { passo: 1, acao: IMP.acao, idi: IMP.idi, modo: IMP.modo, u: IMP.u, turmas: IMP.turmas, projs: IMP.projs }; idiImportar(); }
 const IMP_CAMPOS = [['nome', 'Nome do aluno', ['nome', 'aluno', 'name', 'participante']], ['email', 'E-mail', ['mail']], ['telefone', 'Telefone / WhatsApp', ['tel', 'whats', 'celular', 'fone', 'contato']], ['idioma', 'Idioma', ['idioma', 'lingua', 'language', 'curso']], ['professor', 'Professor(a)', ['prof', 'teacher']], ['turma', 'Turma', ['turma', 'classe', 'grupo', 'class']], ['nivel', 'Nível', ['nivel', 'level']], ['status', 'Status da inscrição', ['status', 'situa', 'aprov']]];
 const IMP_SIT = { solicitada: 'Nova inscrição (para análise)', aceita: 'Aceita (matricula na turma)', espera: 'Lista de espera', recusada: 'Recusada', cancelada: 'Cancelada / desistência' };
 async function idiImportar() {
-  const { data: H } = await sb.schema('educa').from('idi_importacoes').select('id, arquivo, total, inscricoes_novas, cadastros_novos, atualizadas, ignoradas, erros, criado_em').order('criado_em', { ascending: false }).limit(8);
+  if (impIdi() && IMP.modo === 'geral') IMP = { passo: 1, acao: 'ambos', idi: '' };
+  let qh = sb.schema('educa').from('idi_importacoes').select('id, arquivo, total, inscricoes_novas, cadastros_novos, atualizadas, ignoradas, erros, criado_em');
+  if (!impIdi() && IMP.u) qh = qh.eq('unidade_id', IMP.u.id);
+  const { data: H } = await qh.order('criado_em', { ascending: false }).limit(8);
   IMP.hist = H || [];
   const passos = [['Enviar planilha'], ['Conferir e classificar'], ['Importar cadastros'], ['Confirmar e concluir']];
   let corpo = '';
   if (IMP.passo === 1) corpo = '<div class="idi-imp1"><label class="idi-drop" id="impDrop" ondragover="event.preventDefault();this.classList.add(\'on\')" ondragleave="this.classList.remove(\'on\')" ondrop="event.preventDefault();this.classList.remove(\'on\');idiLerArquivo(event.dataTransfer.files[0])">' + ic('baixar') + '<b>Arraste e solte a planilha aqui</b><span>ou clique para selecionar o arquivo</span><span class="pl-bt2">' + ic('pasta') + 'Selecionar planilha</span><small>Formatos aceitos: .xlsx, .xls, .csv · Tamanho máximo: 20 MB</small><input type="file" accept=".xlsx,.xls,.csv" class="oculto" onchange="idiLerArquivo(this.files[0])"></label>' +
-    '<div class="card pl-c"><h2 class="pl-h2">' + ic('engrenagem') + 'Configurações da importação</h2><div class="idi-cfgi"><label>Projeto</label><select disabled><option>Idiomas do MAP</option></select><label>Idioma</label><select onchange="IMP.idi=this.value"><option value="">Identificar pela planilha</option>' + IDIOMAS.map(d => '<option value="' + d[0] + '"' + (IMP.idi === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select>' +
+    '<div class="card pl-c imp-drive"><h2 class="pl-h2">' + ic('pasta') + 'Ou use uma planilha do Google Drive</h2><p class="suave">Abra a planilha no Google Drive, copie o endereço que aparece no navegador e cole aqui. A planilha precisa estar compartilhada com o seu e-mail.</p><div class="fl"><input id="impLink" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="Link da planilha no Google Drive" style="flex:1 1 260px" onkeydown="if(event.key===\'Enter\')impDoDrive()"><button class="bt" id="bDrive" onclick="impDoDrive()">' + ic('baixar') + ' Buscar no Drive</button></div><div id="msgDrive" class="msg"></div></div>' +
+    '<div class="card pl-c"><h2 class="pl-h2">' + ic('engrenagem') + 'Configurações da importação</h2><div class="idi-cfgi"><label>Projeto</label>' + (impIdi() ? '<select disabled><option>Idiomas do MAP</option></select><label>Idioma</label><select onchange="IMP.idi=this.value"><option value="">Identificar pela planilha</option>' + IDIOMAS.map(d => '<option value="' + d[0] + '"' + (IMP.idi === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select>'
+      : '<select aria-label="Projeto" onchange="location.hash=\'importar-planilhas:\'+this.value">' + (IMP.projs || []).map(p => '<option value="' + esc(p.slug) + '"' + (IMP.u && IMP.u.id === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>').join('') + '</select>') +
     '<label>Ação da importação</label><div>' + [['novos', 'Incluir novos cadastros'], ['atualizar', 'Atualizar cadastros existentes'], ['ambos', 'Incluir e atualizar (recomendado)']].map(x => '<label class="flt"><input type="radio" name="impA" style="width:auto" value="' + x[0] + '"' + (IMP.acao === x[0] ? ' checked' : '') + ' onchange="IMP.acao=this.value"> ' + x[1] + '</label>').join('') + '</div></div><div id="msgImp" class="msg"></div></div></div>';
   else if (IMP.passo === 2) corpo = idiImpPasso2();
   else if (IMP.passo === 3) corpo = idiImpPasso3();
   else corpo = idiImpPasso4();
-  $('tela').innerHTML = idiTopo('baixar', 'Importação de Planilhas', 'Importe as planilhas de inscrições do projeto Idiomas do MAP e distribua automaticamente os cadastros por idioma, turma e professor.') +
-    idiBanner('Importação e <span class="ouro">Distribuição de Inscrições</span>', 'Envie a planilha gerada pelo formulário de inscrições. O sistema faz a leitura, organiza os dados e inclui os alunos nas turmas corretas.', 'coord') +
+  $('tela').innerHTML = (impIdi() ? idiTopo('baixar', 'Importação de Planilhas', 'Importe as planilhas de inscrições do projeto Idiomas do MAP e distribua automaticamente os cadastros por idioma, turma e professor.') +
+    idiBanner('Importação e <span class="ouro">Distribuição de Inscrições</span>', 'Envie a planilha gerada pelo formulário de inscrições. O sistema faz a leitura, organiza os dados e inclui os alunos nas turmas corretas.', 'coord')
+    : banner('baixar', 'Importação e <span class="ouro">Distribuição de Inscrições</span>', 'Envie a planilha do formulário de inscrições de ' + esc(IMP.u ? IMP.u.nome : 'um projeto') + ', pelo computador ou pelo Google Drive. O sistema separa as inscrições por turma e professor(a) e inclui os alunos nas turmas corretas, sem duplicar cadastros.', '<a class="bt bt-s bt-c" href="#projetos">‹ Projetos</a>')) +
     '<div class="pl-g2r"><div><div class="idi-steps">' + passos.map((p, i) => '<span class="' + (IMP.passo === i + 1 ? 'on' : IMP.passo > i + 1 ? 'ok' : '') + '"><i>' + (IMP.passo > i + 1 ? '✓' : i + 1) + '</i>' + p[0] + '</span>').join('<b>›</b>') + '</div>' + corpo + '</div>' +
-    '<aside><div class="card pl-c pl-info"><h3>' + ic('ajuda') + 'Como funciona?</h3>' + ['Exporte a planilha do formulário de inscrições.', 'Envie o arquivo nesta tela.', 'O sistema lê os dados e identifica o idioma, o professor e a turma.', 'Você confere as informações e confirma a importação.'].map((t, i) => '<div class="st-passo"><i>' + (i + 1) + '</i>' + t + '</div>').join('') +
+    '<aside><div class="card pl-c pl-info"><h3>' + ic('ajuda') + 'Como funciona?</h3>' + ['Abra a planilha do formulário de inscrições (no computador ou no Google Drive).', 'Envie o arquivo ou cole o link do Drive nesta tela.', 'O sistema lê os dados e separa as inscrições por ' + (impIdi() ? 'idioma, ' : '') + 'professor(a), turma e status.', 'Você confere as informações e confirma a importação.'].map((t, i) => '<div class="st-passo"><i>' + (i + 1) + '</i>' + t + '</div>').join('') +
       '<p class="idi-aten">' + ic('check') + '<span><b>Atenção:</b> um único formulário pode servir para várias turmas e professores. Cada inscrição é separada pelas colunas da planilha (ex.: Idioma, Professor, Turma, Status).</span></p></div>' +
     '<div class="card pl-c"><div class="pl-ch"><h2>' + ic('relogio') + 'Histórico de importações</h2></div>' + (IMP.hist.length ? IMP.hist.map(h => '<button class="idi-hi" onclick="idiVerImport(\'' + h.id + '\')">' + ic('grade') + '<span><b>' + esc(h.arquivo) + '</b><small>' + dataBR(h.criado_em) + ' • ' + h.total + ' registros</small></span>' + chip(h.erros ? 'Com alertas' : 'Concluída', h.erros ? 'amar' : 'v') + '</button>').join('') : '<p class="suave">Nenhuma importação ainda.</p>') + '</div></aside></div>' +
     '<div class="idi-impn">' + ic('ajuda') + '<span><b>Importante:</b> o projeto pode usar um único formulário de inscrição para diferentes turmas e professores. Exemplo: a Prof.ª Raira (Inglês) abre 30 vagas e, após o preenchimento, o formulário é fechado. Depois, a Prof.ª Stephanie (Inglês) abre nova turma para 20 vagas usando o mesmo formulário. Todas as inscrições vão para a mesma planilha, com status, professor(a) e turma identificados. O sistema lê a planilha, separa os cadastros por turma e professor e atualiza a Gestão, sem duplicidade.</span></div>';
@@ -5571,26 +5586,51 @@ async function idiLerArquivo(file) {
   if (!/\.(xlsx|xls|csv)$/i.test(file.name)) return msg('msgImp', 'Envie um arquivo .xlsx, .xls ou .csv.', 'erro');
   if (file.size > 20 * 1024 * 1024) return msg('msgImp', 'O arquivo passa de 20 MB.', 'erro');
   msg('msgImp', 'Lendo a planilha…', 'ok');
+  try { await impLerBuffer(await file.arrayBuffer(), file.name, 'msgImp'); }
+  catch (e) { msg('msgImp', 'Não foi possível ler este arquivo. Salve como .xlsx ou .csv e tente de novo.', 'erro'); }
+}
+// Lê a planilha (do computador ou do Drive) e escolhe a primeira aba com inscrições
+async function impLerBuffer(buf, nome, caixa) {
+  await idiCarregarXlsx();
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+  const linhasDe = n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: false }).filter(r => r.some(c => String(c).trim()));
+  const aba = wb.SheetNames.find(n => linhasDe(n).length >= 2);
+  if (!aba) return msg(caixa, 'A planilha não tem linhas de inscrição.', 'erro');
+  IMP.wb = wb; IMP.arquivo = nome; await impUsarAba(aba);
+}
+async function impUsarAba(aba) {
+  const linhas = XLSX.utils.sheet_to_json(IMP.wb.Sheets[aba], { header: 1, defval: '', raw: false }).filter(r => r.some(c => String(c).trim()));
+  IMP.aba = aba; IMP.cols = (linhas[0] || []).map((c, i) => String(c).trim() || 'Coluna ' + (i + 1)); IMP.rows = linhas.slice(1).map((r, i) => ({ linha: i + 2, v: r.map(c => String(c).trim()) }));
+  IMP.map = {}; IMP_CAMPOS.forEach(c => { const i = IMP.cols.findIndex(h => c[2].some(k => norm(h).indexOf(k) >= 0) && !Object.values(IMP.map).includes(IMP.cols.indexOf(h))); if (i >= 0) IMP.map[c[0]] = i; });
+  IMP.sep = ['professor', 'turma', 'nivel'].map(k => IMP.map[k]).filter(i => i != null);
+  if (!IMP.sep.length && IMP.map.status != null) IMP.sep = [IMP.map.status]; // turma escrita no status (ex.: "Turma Prof. Ana – aprovada")
+  IMP.grupos = {}; IMP.statusMap = {}; IMP.fora = new Set(); IMP.todas = false; IMP.passo = 2; await idiConferirCadastros(); idiImportar();
+}
+// Planilha do Google Drive: o MAP OS confere o login e se a planilha está compartilhada com a pessoa
+async function impDoDrive() {
+  const link = val('impLink'); if (!link) return msg('msgDrive', 'Cole o link da planilha do Google Drive.', 'erro');
+  $('bDrive').disabled = true; msg('msgDrive', 'Buscando a planilha no Google Drive…', 'ok');
   try {
-    await idiCarregarXlsx();
-    const buf = await file.arrayBuffer(), wb = XLSX.read(buf, { type: 'array', cellDates: true }), ws = wb.Sheets[wb.SheetNames[0]];
-    const linhas = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false }).filter(r => r.some(c => String(c).trim()));
-    if (linhas.length < 2) return msg('msgImp', 'A planilha não tem linhas de inscrição.', 'erro');
-    IMP.arquivo = file.name; IMP.cols = linhas[0].map((c, i) => String(c).trim() || 'Coluna ' + (i + 1)); IMP.rows = linhas.slice(1).map((r, i) => ({ linha: i + 2, v: r.map(c => String(c).trim()) }));
-    IMP.map = {}; IMP_CAMPOS.forEach(c => { const i = IMP.cols.findIndex(h => c[2].some(k => norm(h).indexOf(k) >= 0) && !Object.values(IMP.map).includes(IMP.cols.indexOf(h))); if (i >= 0) IMP.map[c[0]] = i; });
-    IMP.grupos = {}; IMP.statusMap = {}; IMP.fora = new Set(); IMP.passo = 2; await idiConferirCadastros(); idiImportar();
-  } catch (e) { msg('msgImp', 'Não foi possível ler este arquivo. Salve como .xlsx ou .csv e tente de novo.', 'erro'); }
+    const s = (await sb.auth.getSession()).data.session; if (!s) throw new Error('Sua sessão expirou. Entre de novo no portal.');
+    const r = await fetch(MAPOS, { method: 'POST', body: JSON.stringify({ fn: 'portalPlanilhaDrive', args: [s.access_token, link] }) });
+    const j = await r.json(); if (j.__erro) throw new Error(j.__erro === 'Ação não permitida.' ? 'A busca no Google Drive ainda está sendo ativada. Tente de novo mais tarde ou envie o arquivo pelo computador.' : j.__erro);
+    const d = j.r || {}; if (!d.ok) throw new Error(d.erro || 'Não foi possível buscar a planilha.');
+    const bin = atob(d.b64), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    msg('msgDrive', 'Lendo a planilha…', 'ok'); IMP.fonte = 'drive';
+    await impLerBuffer(buf.buffer, d.nome, 'msgDrive');
+  } catch (e) { if ($('bDrive')) { $('bDrive').disabled = false; msg('msgDrive', e.message || 'Não foi possível buscar a planilha.', 'erro'); } }
 }
 const impV = (r, campo) => IMP.map[campo] == null ? '' : (r.v[IMP.map[campo]] || '');
-function impIdioma(r) { const t = norm(impV(r, 'idioma') + ' ' + impV(r, 'turma')); const d = IDIOMAS.find(d => t.indexOf(norm(d[1])) >= 0 || t.indexOf(norm(d[2])) >= 0 || (d[0] === 'ingles' && /english|ingles/.test(t)) || (d[0] === 'mandarim' && /chines|mandarin/.test(t))); return d ? d[0] : IMP.idi || ''; }
-const impChave = r => [impIdioma(r), norm(impV(r, 'professor')), norm(impV(r, 'turma')), norm(impV(r, 'nivel'))].join('|');
+function impIdioma(r) { if (!impIdi()) return ''; const t = norm(impV(r, 'idioma') + ' ' + impV(r, 'turma')); const d = IDIOMAS.find(d => t.indexOf(norm(d[1])) >= 0 || t.indexOf(norm(d[2])) >= 0 || (d[0] === 'ingles' && /english|ingles/.test(t)) || (d[0] === 'mandarim' && /chines|mandarin/.test(t))); return d ? d[0] : IMP.idi || ''; }
+const impChave = r => [impIdioma(r)].concat(impSep().map(i => norm(r.v[i] || ''))).join('|');
 function impSugerir(r) {
-  const k = impIdioma(r), prof = norm(impV(r, 'professor')), tur = norm(impV(r, 'turma') + ' ' + impV(r, 'nivel'));
+  const k = impIdioma(r), prof = norm(impV(r, 'professor')), tur = norm(impSep().map(i => r.v[i] || '').join(' ') || (impV(r, 'turma') + ' ' + impV(r, 'nivel')));
   let best = null, sc = 0;
-  IDI.turmas.filter(t => !k || t.idioma === k).forEach(t => {
-    let s = k ? 2 : 0; const nm = norm(t.nome), pr = norm(idiProf(t));
-    const pm = prof && prof.split(/\s+/).filter(w => w.length > 2 && !/^prof/.test(w)).some(w => pr.indexOf(w) >= 0);
+  impTs().filter(t => !k || t.idioma === k).forEach(t => {
+    let s = k ? 2 : 0; const nm = norm(t.nome), pr = (t.professores || []).length ? norm(idiProf(t)) : '';
+    const pm = pr && (prof || tur).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !/^prof/.test(w)).some(w => pr.split(/[^a-z0-9]+/).indexOf(w) >= 0);
     if (pm) s += 4; else if (prof) return;
+    if (!k && nm && tur && (tur.indexOf(nm) >= 0 || nm.indexOf(tur) >= 0)) s += 3;
     const n1 = (tur.match(/(?:turma|t)\s*(\d+)/) || [])[1]; if (n1 && new RegExp('turma\\s*' + n1 + '\\b').test(nm)) s += 3; else if (n1 && !pm) return;
     ['basico', 'intermediario', 'avancado', 'conversacao'].forEach(nv => { if (tur.indexOf(nv) >= 0 && nm.indexOf(nv) >= 0) s += 2; });
     if (['inscricoes', 'andamento'].indexOf(t.situacao) >= 0) s += 1;
@@ -5601,30 +5641,34 @@ function impSugerir(r) {
 function impSituacao(v) { const n = norm(v); if (!n) return 'solicitada'; if (/cancel|desist/.test(n)) return 'cancelada'; if (/recus|reprov|negad/.test(n)) return 'recusada'; if (/espera|fila/.test(n)) return 'espera'; if (/aprov|aceit|matric|confirm|ativ/.test(n)) return 'aceita'; return 'solicitada'; }
 async function idiConferirCadastros() {
   const em = [...new Set(IMP.rows.map(r => impV(r, 'email').toLowerCase()).filter(Boolean))].slice(0, 3000), tl = [...new Set(IMP.rows.map(r => impV(r, 'telefone').replace(/\D/g, '')).filter(Boolean))].slice(0, 3000);
-  const { data } = await sb.schema('educa').rpc('idi_conferir', { p_emails: em, p_telefones: tl }); IMP.conf = data || {};
+  const { data } = impIdi() ? await sb.schema('educa').rpc('idi_conferir', { p_emails: em, p_telefones: tl }) : await sb.schema('educa').rpc('imp_conferir', { p_unidade: IMP.u.id, p_emails: em, p_telefones: tl }); IMP.conf = data || {};
 }
 function impTurmaDe(r) { const k = impChave(r); if (IMP.grupos[k] === undefined) IMP.grupos[k] = impSugerir(r); return IMP.grupos[k]; }
 function impCad(r) { const c = IMP.conf[impV(r, 'email').toLowerCase()] || IMP.conf[impV(r, 'telefone').replace(/\D/g, '')]; if (!c) return ['Novo cadastro', 'l']; const t = impTurmaDe(r); if (t && c.alunos.indexOf(t) >= 0) return ['Já na turma', 'c']; if (t && c.turmas.some(x => x.turma_id === t)) return ['Já inscrito', 'c']; return ['Já cadastrado', 'v']; }
 function idiImpPasso2() {
   const G = {}; IMP.rows.forEach(r => { const k = impChave(r); (G[k] = G[k] || { r, n: 0 }).n++; impTurmaDe(r); });
   const sts = [...new Set(IMP.rows.map(r => impV(r, 'status')))]; sts.forEach(s => { if (IMP.statusMap[s] === undefined) IMP.statusMap[s] = impSituacao(s); });
-  const opT = (sel, k) => '<option value="">Não importar</option>' + IDI.turmas.filter(t => !k || t.idioma === k).map(t => '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(t.idioma_nome + ' – ' + idiTurmaCurta(t) + ' · ' + idiProf(t) + ' (' + (SIT_TUR[t.situacao] || [''])[0] + ')') + '</option>').join('');
-  const ver = IMP.todas ? IMP.rows : IMP.rows.slice(0, 40);
-  return '<div class="card pl-c"><h2 class="pl-h2">' + ic('engrenagem') + 'Colunas identificadas em "' + esc(IMP.arquivo) + '"</h2><div class="idi-mapc">' + IMP_CAMPOS.map(c => '<label><small>' + c[1] + '</small><select onchange="IMP.map[\'' + c[0] + '\']=this.value===\'\'?null:+this.value;IMP.grupos={};idiImportar()"><option value="">— não tem —</option>' + IMP.cols.map((h, i) => '<option value="' + i + '"' + (IMP.map[c[0]] === i ? ' selected' : '') + '>' + esc(h) + '</option>').join('') + '</select></label>').join('') + '</div></div>' +
-    '<div class="card pl-c"><h2 class="pl-h2">' + ic('capelo') + 'Distribuição por turma (' + Object.keys(G).length + ' grupo' + (Object.keys(G).length === 1 ? '' : 's') + ')</h2><p class="suave">Cada combinação de idioma, professor(a) e turma da planilha vai para uma turma do portal. Confira e ajuste antes de importar.</p>' +
-      Object.keys(G).map(k => { const g = G[k], idk = impIdioma(g.r); return '<div class="idi-grp">' + (idk ? idiFl(idk) : ic('sino')) + '<span><b>' + esc(idk ? idiNome(idk) : 'Idioma não identificado') + '</b> · ' + esc(impV(g.r, 'professor') || 'sem professor') + ' · ' + esc([impV(g.r, 'turma'), impV(g.r, 'nivel')].filter(Boolean).join(' ') || 'sem turma') + '<small>' + g.n + ' inscrição(ões)</small></span><select aria-label="Turma do portal" onchange="IMP.grupos[\'' + k.replace(/'/g, "\\'") + '\']=this.value;idiImportar()">' + opT(IMP.grupos[k], idk) + '</select></div>'; }).join('') + '</div>' +
+  const opT = (sel, k) => '<option value="">Não importar</option>' + impTs().filter(t => !k || t.idioma === k).map(t => '<option value="' + t.id + '"' + (t.id === sel ? ' selected' : '') + '>' + esc(impTNome(t) + ' · ' + idiProf(t) + ' (' + (SIT_TUR[t.situacao] || [''])[0] + ')') + '</option>').join('');
+  const ver = IMP.todas ? IMP.rows : IMP.rows.slice(0, 40), usadas = ['nome', 'email', 'telefone'].map(c => IMP.map[c]);
+  const abas = IMP.wb && IMP.wb.SheetNames.length > 1 ? '<label class="imp-aba"><small>Aba da planilha</small><select onchange="impUsarAba(this.value)">' + IMP.wb.SheetNames.map(n => '<option' + (n === IMP.aba ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>' : '';
+  return '<div class="card pl-c"><h2 class="pl-h2">' + ic('engrenagem') + 'Colunas identificadas em "' + esc(IMP.arquivo) + '"</h2>' + abas + '<div class="idi-mapc">' + IMP_CAMPOS.filter(c => impIdi() || c[0] !== 'idioma').map(c => '<label><small>' + c[1] + '</small><select onchange="impMapa(\'' + c[0] + '\',this.value)"><option value="">— não tem —</option>' + IMP.cols.map((h, i) => '<option value="' + i + '"' + (IMP.map[c[0]] === i ? ' selected' : '') + '>' + esc(h) + '</option>').join('') + '</select></label>').join('') + '</div></div>' +
+    '<div class="card pl-c"><h2 class="pl-h2">' + ic('lista') + 'Como separar as turmas</h2><p class="suave">Marque as colunas que mostram de qual turma é cada inscrição (por exemplo: professor(a), turma, nível ou o status, quando a turma está escrita nele). Cada combinação diferente vira um grupo abaixo.</p><div class="imp-sep">' +
+      IMP.cols.map((h, i) => usadas.indexOf(i) >= 0 ? '' : '<label class="flt"><input type="checkbox" style="width:auto"' + (impSep().indexOf(i) >= 0 ? ' checked' : '') + ' onchange="impSepTroca(' + i + ',this.checked)"> ' + esc(h) + '</label>').join('') + '</div></div>' +
+    '<div class="card pl-c"><h2 class="pl-h2">' + ic('capelo') + 'Distribuição por turma (' + Object.keys(G).length + ' grupo' + (Object.keys(G).length === 1 ? '' : 's') + ')</h2><p class="suave">Cada combinação ' + (impIdi() ? 'de idioma e ' : '') + 'das colunas marcadas vai para uma turma do portal. O sistema sugere a turma pelo nome da professora e da turma; confira e ajuste antes de importar.</p>' +
+      (impTs().length ? '' : '<p class="idi-aviso a">' + ic('sino') + '<span>Este projeto ainda não tem turmas no portal em que você possa importar. Crie a turma primeiro e depois volte aqui.</span></p>') +
+      Object.keys(G).map(k => { const g = G[k], idk = impIdioma(g.r), rot = impSep().map(i => g.r.v[i]).filter(Boolean).join(' · ') || 'sem turma indicada'; return '<div class="idi-grp">' + (idk ? idiFl(idk) : ic(impIdi() ? 'sino' : 'capelo')) + '<span>' + (impIdi() ? '<b>' + esc(idk ? idiNome(idk) : 'Idioma não identificado') + '</b> · ' : '') + esc(rot) + '<small>' + g.n + ' inscrição(ões)</small></span><select aria-label="Turma do portal" onchange="IMP.grupos[\'' + k.replace(/'/g, "\\'") + '\']=this.value;idiImportar()">' + opT(IMP.grupos[k], idk) + '</select></div>'; }).join('') + '</div>' +
     (IMP.map.status != null ? '<div class="card pl-c"><h2 class="pl-h2">' + ic('lista') + 'Status da planilha</h2><div class="idi-mapc">' + sts.map(s => '<label><small>"' + esc(s || '(vazio)') + '" vira</small><select onchange="IMP.statusMap[\'' + String(s).replace(/'/g, "\\'") + '\']=this.value">' + opt(IMP_SIT, IMP.statusMap[s]) + '</select></label>').join('') + '</div><p class="suave" style="font-size:13px">"Aceita" matricula o aluno na turma (respeitando as vagas; sem vaga, vai para a lista de espera).</p></div>' : '') +
-    '<div class="card pl-c"><h2 class="pl-h2">' + ic('pessoas') + 'Prévia da planilha <small class="suave">(' + IMP.rows.length + ' inscrições encontradas)</small></h2><div class="rola"><table class="tb idi-tb"><thead><tr><th><input type="checkbox" aria-label="Marcar todas" checked onchange="IMP.rows.forEach(r=>this.checked?IMP.fora.delete(r.linha):IMP.fora.add(r.linha));idiImportar()"></th><th>Aluno(a)</th><th>E-mail</th><th>Idioma</th><th>Professor(a)</th><th>Turma no portal</th><th>Status na planilha</th><th>Cadastro</th></tr></thead><tbody>' +
-      ver.map(r => { const t = IDI.turmas.find(x => x.id === impTurmaDe(r)), c = impCad(r), k = impIdioma(r), st = IMP.statusMap[impV(r, 'status')] || 'solicitada';
-        return '<tr' + (IMP.fora.has(r.linha) ? ' class="idi-off"' : '') + '><td><input type="checkbox" aria-label="Importar linha ' + r.linha + '"' + (IMP.fora.has(r.linha) ? '' : ' checked') + ' onchange="this.checked?IMP.fora.delete(' + r.linha + '):IMP.fora.add(' + r.linha + ');idiImportar()"></td><td>' + esc(impV(r, 'nome') || '—') + '</td><td>' + esc(impV(r, 'email') || '—') + '</td><td>' + (k ? '<span class="idi-pill b">' + esc(idiNome(k)) + '</span>' : chip('?', 'r')) + '</td><td>' + (impV(r, 'professor') ? '<span class="idi-pill p">' + esc(impV(r, 'professor')) + '</span>' : '—') + '</td><td>' + (t ? esc(t.idioma_nome + ' – ' + idiTurmaCurta(t)) : chip('Sem turma', 'r')) + '</td><td><span class="idi-pill g">' + esc(IMP_SIT[st].split(' (')[0]) + '</span></td><td>' + chip(c[0], c[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="card pl-c"><h2 class="pl-h2">' + ic('pessoas') + 'Prévia da planilha <small class="suave">(' + IMP.rows.length + ' inscrições encontradas)</small></h2><div class="rola"><table class="tb idi-tb"><thead><tr><th><input type="checkbox" aria-label="Marcar todas" checked onchange="IMP.rows.forEach(r=>this.checked?IMP.fora.delete(r.linha):IMP.fora.add(r.linha));idiImportar()"></th><th>Aluno(a)</th><th>E-mail</th>' + (impIdi() ? '<th>Idioma</th>' : '') + '<th>Professor(a)</th><th>Turma no portal</th><th>Status na planilha</th><th>Cadastro</th></tr></thead><tbody>' +
+      ver.map(r => { const t = impTs().find(x => x.id === impTurmaDe(r)), c = impCad(r), k = impIdioma(r), st = IMP.statusMap[impV(r, 'status')] || 'solicitada';
+        return '<tr' + (IMP.fora.has(r.linha) ? ' class="idi-off"' : '') + '><td><input type="checkbox" aria-label="Importar linha ' + r.linha + '"' + (IMP.fora.has(r.linha) ? '' : ' checked') + ' onchange="this.checked?IMP.fora.delete(' + r.linha + '):IMP.fora.add(' + r.linha + ');idiImportar()"></td><td>' + esc(impV(r, 'nome') || '—') + '</td><td>' + esc(impV(r, 'email') || '—') + '</td>' + (impIdi() ? '<td>' + (k ? '<span class="idi-pill b">' + esc(idiNome(k)) + '</span>' : chip('?', 'r')) + '</td>' : '') + '<td>' + (impV(r, 'professor') ? '<span class="idi-pill p">' + esc(impV(r, 'professor')) + '</span>' : '—') + '</td><td>' + (t ? esc(impTNome(t)) : chip('Sem turma', 'r')) + '</td><td><span class="idi-pill g">' + esc(IMP_SIT[st].split(' (')[0]) + '</span></td><td>' + chip(c[0], c[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       (IMP.rows.length > 40 ? '<button class="idi-mais" onclick="IMP.todas=!IMP.todas;idiImportar()">' + (IMP.todas ? 'Mostrar menos' : 'Mostrar as ' + IMP.rows.length + ' linhas') + '</button>' : '') +
-      '<div class="fl" style="margin-top:14px"><button class="bt bt-c" onclick="IMP={passo:1,acao:IMP.acao,idi:IMP.idi};idiImportar()">‹ Trocar planilha</button><button class="bt" onclick="IMP.passo=3;idiImportar()">Continuar ›</button></div></div>';
+      '<div class="fl" style="margin-top:14px"><button class="bt bt-c" onclick="impNovo()">‹ Trocar planilha</button><button class="bt" onclick="IMP.passo=3;idiImportar()">Continuar ›</button></div></div>';
 }
 function impLinhasFinais() { return IMP.rows.filter(r => !IMP.fora.has(r.linha) && impTurmaDe(r)).map(r => ({ linha: r.linha, nome: impV(r, 'nome'), email: impV(r, 'email'), telefone: impV(r, 'telefone'), turma_id: impTurmaDe(r), situacao: IMP.statusMap[impV(r, 'status')] || 'solicitada' })); }
 function idiImpPasso3() {
   const F = impLinhasFinais(), por = {}; F.forEach(x => { (por[x.turma_id] = por[x.turma_id] || { n: 0, novos: 0, sit: {} }); por[x.turma_id].n++; por[x.turma_id].sit[x.situacao] = (por[x.turma_id].sit[x.situacao] || 0) + 1; if (!IMP.conf[String(x.email).toLowerCase()]) por[x.turma_id].novos++; });
   const sem = IMP.rows.filter(r => !IMP.fora.has(r.linha) && !impTurmaDe(r)).length, semEmail = F.filter(x => !x.email).length;
-  return '<div class="card pl-c"><h2 class="pl-h2">' + ic('check') + 'Resumo antes de importar</h2>' + aeiTabela(['Turma', 'Inscrições', 'Novos cadastros', 'Como entram'], Object.keys(por).map(k => { const t = IDI.turmas.find(x => x.id === k) || {}; return '<tr><td>' + idiFl(t.idioma) + ' <b>' + esc(t.idioma_nome + ' – ' + idiTurmaCurta(t)) + '</b><br><small class="suave">' + esc(idiProf(t)) + '</small></td><td>' + por[k].n + '</td><td>' + por[k].novos + '</td><td>' + Object.keys(por[k].sit).map(s => por[k].sit[s] + ' ' + IMP_SIT[s].split(' (')[0].toLowerCase()).join(', ') + '</td></tr>'; }), 'Nenhuma linha com turma escolhida.') +
+  return '<div class="card pl-c"><h2 class="pl-h2">' + ic('check') + 'Resumo antes de importar</h2>' + aeiTabela(['Turma', 'Inscrições', 'Novos cadastros', 'Como entram'], Object.keys(por).map(k => { const t = impTs().find(x => x.id === k) || {}; return '<tr><td>' + (impIdi() ? idiFl(t.idioma) + ' ' : '') + '<b>' + esc(impTNome(t)) + '</b><br><small class="suave">' + esc(idiProf(t)) + '</small></td><td>' + por[k].n + '</td><td>' + por[k].novos + '</td><td>' + Object.keys(por[k].sit).map(s => por[k].sit[s] + ' ' + IMP_SIT[s].split(' (')[0].toLowerCase()).join(', ') + '</td></tr>'; }), 'Nenhuma linha com turma escolhida.') +
     (sem ? '<p class="idi-aviso a">' + ic('sino') + '<span>' + sem + ' linha(s) sem turma não serão importadas.</span></p>' : '') + (semEmail ? '<p class="idi-aviso a">' + ic('sino') + '<span>' + semEmail + ' linha(s) sem e-mail: só entram se a pessoa já tiver cadastro pelo telefone.</span></p>' : '') +
     '<p class="suave">Ação: <b>' + { novos: 'incluir novos cadastros', atualizar: 'atualizar cadastros existentes', ambos: 'incluir e atualizar' }[IMP.acao] + '</b>. Quem já tem cadastro no MAP não é duplicado: a inscrição é ligada à ficha que já existe.</p><div id="msgImp" class="msg"></div>' +
     '<div class="fl"><button class="bt bt-c" onclick="IMP.passo=2;idiImportar()">‹ Voltar e conferir</button><button class="bt" id="bImp" onclick="idiExecutarImport()"' + (F.length ? '' : ' disabled') + '>' + ic('check') + ' Importar ' + F.length + ' inscrição(ões)</button></div></div>';
@@ -5633,11 +5677,15 @@ async function idiExecutarImport() {
   const F = impLinhasFinais(); $('bImp').disabled = true; msg('msgImp', 'Importando… não feche esta página.', 'ok');
   const tot = { total: 0, cadastros_novos: 0, ja_cadastrados: 0, inscricoes_novas: 0, atualizadas: 0, ignoradas: 0, erros: 0, detalhes: [] };
   for (let i = 0; i < F.length; i += 400) {
-    const { data, error } = await sb.schema('educa').rpc('idi_importar', { p_arquivo: IMP.arquivo + (F.length > 400 ? ' (parte ' + (i / 400 + 1) + ')' : ''), p_acao: IMP.acao, p_linhas: F.slice(i, i + 400) });
+    const arq = IMP.arquivo + (IMP.fonte === 'drive' ? ' (Google Drive)' : '') + (F.length > 400 ? ' (parte ' + (i / 400 + 1) + ')' : '');
+    const { data, error } = impIdi() ? await sb.schema('educa').rpc('idi_importar', { p_arquivo: arq, p_acao: IMP.acao, p_linhas: F.slice(i, i + 400) })
+      : await sb.schema('educa').rpc('imp_importar', { p_unidade: IMP.u.id, p_arquivo: arq, p_acao: IMP.acao, p_linhas: F.slice(i, i + 400) });
     if (error) { $('bImp').disabled = false; return msg('msgImp', 'Não foi possível importar: ' + error.message, 'erro'); }
     Object.keys(tot).forEach(k => { if (k === 'detalhes') tot.detalhes = tot.detalhes.concat(data.detalhes || []); else tot[k] += data[k] || 0; });
   }
-  IMP.res = tot; IMP.passo = 4; IDI.turmas = (await sb.schema('educa').rpc('idi_turmas')).data || IDI.turmas; idiImportar();
+  IMP.res = tot; IMP.passo = 4;
+  if (impIdi()) IDI.turmas = (await sb.schema('educa').rpc('idi_turmas')).data || IDI.turmas; else IMP.turmas = (await sb.schema('educa').rpc('imp_turmas', { p_unidade: IMP.u.id })).data || IMP.turmas;
+  idiImportar();
 }
 const IMP_RES = { inscricao_nova: 'Inscrição nova', inscricao_nova_aceita: 'Matriculado(a)', inscricao_nova_espera: 'Lista de espera (sem vaga)', inscricao_nova_recusada: 'Registrada como recusada', inscricao_nova_cancelada: 'Registrada como cancelada', ja_inscrito: 'Já estava inscrito(a)', ja_matriculado: 'Já estava na turma', ignorada_sem_cadastro: 'Ignorada (sem cadastro)', sem_nome_ou_email: 'Faltou nome ou e-mail', turma_invalida: 'Turma inválida', sem_permissao: 'Sem permissão nesta turma' };
 const impRes = r => IMP_RES[r] || (/^atualizada_/.test(r) ? 'Atualizada: ' + ({ aceita: 'matriculado(a)', espera: 'lista de espera', recusada: 'recusada', cancelada: 'cancelada' }[r.split('_')[1]] || r.split('_')[1]) : r);
@@ -5645,8 +5693,26 @@ function idiImpPasso4() {
   const R = IMP.res || {};
   return '<div class="card pl-c"><h2 class="pl-h2">' + ic('check') + 'Importação concluída</h2>' + plKpis([['docTxt', R.total || 0, 'Linhas processadas'], ['pessoa', R.cadastros_novos || 0, 'Cadastros novos'], ['pessoas', R.ja_cadastrados || 0, 'Já tinham cadastro'], ['capelo', R.inscricoes_novas || 0, 'Inscrições novas'], ['relogio', R.atualizadas || 0, 'Atualizadas']]) +
     ((R.ignoradas || R.erros) ? '<p class="idi-aviso a">' + ic('sino') + '<span>' + (R.ignoradas || 0) + ' linha(s) não mudaram nada e ' + (R.erros || 0) + ' tiveram erro. Veja o detalhe abaixo.</span></p>' : '') +
-    aeiTabela(['Linha', 'Aluno(a)', 'E-mail', 'Turma', 'Resultado'], (R.detalhes || []).map(d => { const t = IDI.turmas.find(x => x.id === d.turma_id) || {}; return '<tr><td>' + esc(String(d.linha || '')) + '</td><td>' + esc(d.nome || '') + '</td><td>' + esc(d.email || '') + '</td><td>' + esc(t.nome || '') + '</td><td>' + chip(esc(impRes(d.resultado || '')), /erro|sem_|invalida|ignorada/.test(d.resultado) ? 'r' : /^ja_/.test(d.resultado) ? 'c' : 'v') + '</td></tr>'; }), '') +
-    '<div class="fl" style="margin-top:14px"><a class="bt" href="#gestao-inscricoes">' + ic('externo') + ' Ver inscrições na Gestão</a><button class="bt bt-c" onclick="IMP={passo:1,acao:IMP.acao,idi:IMP.idi};idiImportar()">Nova importação</button></div></div>';
+    aeiTabela(['Linha', 'Aluno(a)', 'E-mail', 'Turma', 'Resultado'], (R.detalhes || []).map(d => { const t = impTs().find(x => x.id === d.turma_id) || {}; return '<tr><td>' + esc(String(d.linha || '')) + '</td><td>' + esc(d.nome || '') + '</td><td>' + esc(d.email || '') + '</td><td>' + esc(t.nome || '') + '</td><td>' + chip(esc(impRes(d.resultado || '')), /erro|sem_|invalida|ignorada/.test(d.resultado) ? 'r' : /^ja_/.test(d.resultado) ? 'c' : 'v') + '</td></tr>'; }), '') +
+    '<div class="fl" style="margin-top:14px"><a class="bt" href="#gestao-inscricoes">' + ic('externo') + ' Ver inscrições na Gestão</a><button class="bt bt-c" onclick="impNovo()">Nova importação</button></div></div>';
+}
+function impMapa(campo, v) {
+  const ant = IMP.map[campo]; IMP.map[campo] = v === '' ? null : +v;
+  if (['professor', 'turma', 'nivel'].indexOf(campo) >= 0) { IMP.sep = impSep().filter(i => i !== ant); if (IMP.map[campo] != null && IMP.sep.indexOf(IMP.map[campo]) < 0) IMP.sep.push(IMP.map[campo]); }
+  IMP.grupos = {}; idiImportar();
+}
+function impSepTroca(i, on) { IMP.sep = impSep().filter(x => x !== i); if (on) IMP.sep.push(i); IMP.sep.sort((a, b) => a - b); IMP.grupos = {}; idiImportar(); }
+// Tela de importação para todos os projetos do Educa (#importar-planilhas ou #importar-planilhas:<projeto>)
+async function telaImportar(aba) {
+  const slug = String(aba || '').split(':')[1] || '';
+  $('tela').innerHTML = '<p class="carregando vazio">Carregando a importação de planilhas…</p>';
+  const { data: P } = await sb.schema('educa').rpc('imp_projetos'), projs = P || [];
+  if (!projs.length) { $('tela').innerHTML = banner('baixar', 'Importação de <span class="ouro">Planilhas</span>', 'Importe as planilhas de inscrições dos projetos do Educa.') + vazioBox('cadeado', 'Sem permissão para importar', 'A importação de planilhas fica com a coordenação dos projetos. Fale com a coordenação do seu projeto.'); return; }
+  const u = projs.find(p => p.slug === slug) || (IMP.modo === 'geral' && IMP.u && projs.find(p => p.id === IMP.u.id)) || projs[0];
+  if (u.slug === 'educa-idiomas') { location.hash = 'projeto-educa-idiomas:importar'; return; }
+  if (IMP.modo !== 'geral' || !IMP.u || IMP.u.id !== u.id) IMP = { passo: 1, acao: IMP.acao || 'ambos', idi: '', modo: 'geral', u: u };
+  IMP.projs = projs; IMP.turmas = (await sb.schema('educa').rpc('imp_turmas', { p_unidade: u.id })).data || [];
+  idiImportar();
 }
 async function idiVerImport(id) {
   const { data: h } = await sb.schema('educa').from('idi_importacoes').select('*').eq('id', id).single(); if (!h) return;
