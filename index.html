@@ -1636,7 +1636,7 @@ async function telaAluno(aba) {
   $('tela').innerHTML = banner(aba === 'visao' ? 'camadas' : nm[1], aba === 'visao' ? 'Área do <span class="ouro">Aluno</span>' : trilha('Área do Aluno', nm[2]), SUB_ALUNO[aba]) + abas('aluno', ABAS_ALUNO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
   DAL = await dadosAluno();
   if (!ALU.turma || !DAL.ts.find(t => t.id === ALU.turma)) ALU.turma = DAL.ts.length ? DAL.ts[0].id : '';
-  ({ visao: alVisao, turmas: alTurmas, aulas: alAulas, materiais: alMateriais, atividades: alAtividades, avaliacoes: alAvaliacoes, notas: alNotas, pagamentos: alPagamentos, historico: alHistorico, intensivao: alIntensivao, acervo: alAcervo, termos: alTermos }[aba])(DAL);
+  ({ visao: alVisao, turmas: alTurmas, aulas: alAulas, materiais: alMateriais, atividades: alAtividades, avaliacoes: alAvaliacoes, notas: alNotas, pagamentos: alPagamentos, historico: alHistorico, intensivao: alIntensivao, acervo: alAcervo, termos: alTermos, doar: alDoar }[aba])(DAL);
 }
 const semTurmaAluno = () => vazioBox('capelo', 'Você ainda não está em nenhuma turma', 'Quando a sua inscrição for aceita, a turma aparece aqui com as aulas, os materiais, as atividades, as notas e o pagamento.', '<a class="bt" href="#turmas" style="margin-top:6px">Ver turmas com inscrições abertas</a>');
 function selTurmaAluno(D, aba, todas) {
@@ -2737,7 +2737,7 @@ async function telaGestao(aba) {
   $('tela').innerHTML = banner(aba === 'painel' ? 'pessoas' : nm[1], aba === 'painel' ? 'Gestão <span class="ouro">Geral</span>' : trilha('Gestão Geral', nm[2]), SUB_GESTAO[aba], relogioHoje()) +
     abas('gestao', ABAS_GESTAO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
   await carregarGestao();
-  ({ painel: gsPainel, turmas: gsTurmas, professores: gsProfessores, alunos: gsAlunos, inscricoes: gsInscricoes, pagamentos: gsPagamentos, acervo: gsAcervo, equipe: gsEquipe, permissoes: gsPermissoes, avisos: gsAvisos, denuncias: gsDenuncias, acessos: gsAcessos }[aba])();
+  ({ painel: gsPainel, turmas: gsTurmas, professores: gsProfessores, alunos: gsAlunos, inscricoes: gsInscricoes, pagamentos: gsPagamentos, acervo: gsAcervo, doacoes: gsDoacoes, equipe: gsEquipe, permissoes: gsPermissoes, avisos: gsAvisos, denuncias: gsDenuncias, acessos: gsAcessos }[aba])();
 }
 function tabelaInscricoes(l) {
   return l.length ? '<div class="rola"><table class="tb"><thead><tr><th>Pessoa</th><th>Matrícula</th><th>Turma</th><th>Pedido em</th><th>Decisão</th></tr></thead><tbody>' + l.map(i =>
@@ -9043,6 +9043,175 @@ async function gratMandar() {
     insMsg(/indisponivel|não encontrad|not found|desconhecid/i.test(e.message) ? 'O envio de comprovantes está sendo ligado ao MAP OS. Tente de novo mais tarde; a sua vaga fica reservada enquanto isso.' : 'Não foi possível enviar: ' + e.message, 'erro');
   }
 }
+
+</script>
+<script>
+/* ---------- Doações ao MAP: Área do Aluno › Doar, lembrete do mês e campanhas com brinde (23/12/2026) ---------- */
+ABAS_ALUNO.push(['doar', 'coracao', 'Doar']);
+SUB_ALUNO.doar = 'Ajude o MAP a manter o Educa Army. A doação é voluntária e não muda a sua matrícula.';
+ABAS_GESTAO.push(['doacoes', 'coracao', 'Doações']);
+SUBMENU.gestao.push(['gestao-doacoes', 'coracao', 'Doações']);
+SUB_GESTAO.doacoes = 'Doações dos alunos ao MAP: conferência, lembrete do mês para quem não doou e campanhas com brinde.';
+const mesAtualISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-01'; };
+const mesTxt = m => { const d = new Date(m + 'T12:00'); return d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); };
+function pixCard() {
+  return '<div class="card"><h3 class="ch3">' + ic('coracao') + 'PIX para doação</h3><p style="font-size:17px;margin:6px 0"><b id="pixChave">' + DOACAO_PIX.chave + '</b> <button class="bt bt-s bt-c" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + DOACAO_PIX.chave + '\').then(()=>this.textContent=\'Copiado ✓\')">Copiar chave</button></p><p class="suave">Banco: ' + DOACAO_PIX.banco + ' · em nome de ' + DOACAO_PIX.titular + '. Depois de doar, informe abaixo.</p></div>';
+}
+async function alDoar() {
+  const [{ data: md }, { data: hs }] = await Promise.all([sb.schema('educa').rpc('minha_doacao'), sb.schema('educa').from('doacoes').select('*').eq('pessoa_id', eu).order('criado_em', { ascending: false }).limit(24)]);
+  const x = md || {}, c = x.campanha, sit = { informada: ['Aguardando conferência', 'a'], confirmada: ['Confirmada ✓', 'v'], recusada: ['Não confirmada', 'r'] };
+  $('corpo').innerHTML = (c ? '<div class="card" style="border:2px solid var(--vivo,#993bbe)"><h3 class="ch3">' + ic('mega') + esc(c.titulo) + '</h3><p>' + esc(c.mensagem) + '</p>' + (c.brinde ? '<p class="suave">Brinde: <b>' + esc(c.brinde) + '</b>' + (c.valor_minimo ? ' para doações a partir de ' + reais(c.valor_minimo) : '') + '. Até ' + esc(dataBR(c.fim)) + '. O brinde aparece aqui depois que a doação for confirmada.</p>' : '') + '</div>' : '') +
+    (x.doou_mes ? '<div class="card"><p class="destaque">Obrigada! Você já doou em ' + esc(mesTxt(mesAtualISO())) + '. 💜</p></div>' : '') +
+    '<div class="duas"><div class="a">' + pixCard() +
+    '<div class="card"><h3 class="ch3">' + ic('check') + 'Informar uma doação</h3><div class="form"><div><label for="dv-val">Valor doado (R$)</label><input id="dv-val" type="number" min="1" step="0.01"></div><div class="l2"><label for="dv-cp">Link do comprovante (opcional)</label><input id="dv-cp" placeholder="https://"></div><div class="l3"><label for="dv-obs">Observação (opcional)</label><input id="dv-obs"></div></div><div id="msgDv" class="msg"></div><p style="margin-top:12px"><button class="bt" onclick="doarInformar()">Informar doação</button></p></div></div>' +
+    '<div class="b">' + ((x.brindes || []).length ? '<div class="card"><h3 class="ch3">' + ic('estrela') + 'Meus brindes</h3>' + x.brindes.map(b => '<div class="agl"><div style="flex:1"><b>' + esc(b.titulo || 'Brinde') + '</b><small>' + esc(b.campanha) + '</small></div><a class="bt bt-s" target="_blank" rel="noopener" href="' + esc(b.link) + '">Abrir</a></div>').join('') + '</div>' : '') +
+    '<div class="card"><h3 class="ch3">' + ic('lista') + 'Minhas doações</h3>' + ((hs || []).length ? (hs || []).map(d => '<div class="agl"><div style="flex:1"><b>' + reais(d.valor) + '</b><small>' + esc(mesTxt(d.mes)) + '</small></div>' + chip(sit[d.situacao][0], sit[d.situacao][1]) + '</div>').join('') : vazioP('Nenhuma doação informada ainda.')) + '</div></div></div>';
+}
+async function doarInformar() {
+  const v = +$('dv-val').value, cp = $('dv-cp').value.trim();
+  if (!(v > 0)) return msg('msgDv', 'Informe o valor doado.', 'erro');
+  if (cp && !/^https:\/\/\S+$/.test(cp)) return msg('msgDv', 'O link do comprovante precisa começar com https://', 'erro');
+  const { error } = await sb.schema('educa').from('doacoes').insert({ valor: v, comprovante: cp || null, observacao: $('dv-obs').value.trim() || null });
+  if (error) return msg('msgDv', 'Não foi possível informar: ' + error.message, 'erro');
+  telaAluno('doar');
+}
+// Lembrete do mês no topo da Área do Aluno
+const _telaAlunoDoa = telaAluno;
+telaAluno = async function (aba) {
+  await _telaAlunoDoa.apply(this, arguments);
+  if (aba && aba !== 'visao') return;
+  try {
+    const { data: x } = await sb.schema('educa').rpc('minha_doacao');
+    if (!x || x.doou_mes || !x.lembrete || !$('corpo')) return;
+    $('corpo').insertAdjacentHTML('afterbegin', '<div class="card" style="border-left:5px solid var(--vivo,#993bbe)"><div class="fl" style="gap:12px;flex-wrap:wrap;align-items:center"><span style="font-size:26px">💜</span><div style="flex:1 1 300px"><b>Doação de ' + esc(mesTxt(mesAtualISO())) + '</b><p class="suave" style="margin:4px 0 0">' + esc(x.lembrete.mensagem) + (x.campanha ? ' <b>' + esc(x.campanha.titulo) + ':</b> ' + esc(x.campanha.mensagem) : '') + '</p></div><a class="bt bt-s" href="#aluno-doar">Doar agora</a></div></div>');
+  } catch (e) {}
+};
+
+/* Gestão › Doações */
+let GDV = { mes: mesAtualISO(), f: 'nao', l: [] };
+async function gsDoacoes() {
+  const e = sb.schema('educa');
+  const [{ data: pl, error }, { data: inf }, { data: cps }, { data: cfg }] = await Promise.all([e.rpc('doacao_painel', { p_mes: GDV.mes }), e.from('doacoes').select('*').eq('situacao', 'informada').order('criado_em'),
+    e.from('doacao_campanhas').select('*').order('inicio', { ascending: false }), e.from('doacao_config').select('*').eq('id', 1).maybeSingle()]);
+  if (error) { $('corpo').innerHTML = '<div class="card"><p class="msg erro">' + esc(error.message) + '</p></div>'; return; }
+  GDV.l = pl || []; GDV.cfg = cfg || {};
+  const nomeDe = id => { const p = GDV.l.find(x => x.pessoa_id === id); return p ? p.nome : 'Aluno(a)'; };
+  const doou = GDV.l.filter(x => x.doou), nao = GDV.l.filter(x => !x.doou), semLemb = nao.filter(x => !x.lembrete);
+  const L = GDV.l.filter(x => GDV.f === 'nao' ? !x.doou : GDV.f === 'sim' ? x.doou : true);
+  const hoje = new Date().toISOString().slice(0, 10);
+  $('corpo').innerHTML = '<div class="card fl" style="gap:12px;flex-wrap:wrap;align-items:flex-end"><label>Mês<input type="month" value="' + GDV.mes.slice(0, 7) + '" onchange="GDV.mes=this.value+\'-01\';telaGestao(\'doacoes\')"></label><p class="suave" style="flex:1 1 260px;margin:0">PIX: <b>' + DOACAO_PIX.chave + '</b> · ' + DOACAO_PIX.banco + ' · ' + DOACAO_PIX.titular + '</p></div>' +
+    '<div class="pvtopo">' + stat('pessoas', GDV.l.length, 'Alunos ativos', 'l') + stat('coracao', doou.length, 'Doaram no mês', 'v') + stat('relogio', nao.length, 'Ainda não doaram', 'a') + stat('mega', GDV.l.filter(x => x.lembrete).length, 'Lembretes enviados', 'b') + stat('moedas', reais(doou.reduce((s, x) => s + (+x.valor || 0), 0)), 'Total informado', 'v') + '</div>' +
+    '<div class="card">' + cab('check', 'Doações para conferir (' + (inf || []).length + ')') + ((inf || []).length ? inf.map(d => '<div class="turma"><div class="n"><b>' + esc(nomeDe(d.pessoa_id)) + '</b><p class="suave">' + reais(d.valor) + ' · ' + esc(mesTxt(d.mes)) + (d.observacao ? ' · ' + esc(d.observacao) : '') + '</p></div>' + (d.comprovante ? '<a class="bt bt-s bt-c" target="_blank" rel="noopener" href="' + esc(d.comprovante) + '">Ver comprovante</a>' : '<span class="suave">Sem comprovante</span>') + '<button class="bt bt-s" onclick="gdvConferir(\'' + d.id + '\',\'confirmada\')">Confirmar</button><button class="bt bt-s bt-c" onclick="gdvConferir(\'' + d.id + '\',\'recusada\')">Não recebida</button></div>').join('') : vazioP('Nenhuma doação aguardando conferência. Confira no extrato do PicPay antes de confirmar.')) + '</div>' +
+    '<div class="card"><div class="cab"><h3>' + ic('pessoas') + 'Alunos em ' + esc(mesTxt(GDV.mes)) + '</h3><span style="display:flex;gap:8px;flex-wrap:wrap"><select style="width:auto" onchange="GDV.f=this.value;telaGestao(\'doacoes\')"><option value="nao"' + (GDV.f === 'nao' ? ' selected' : '') + '>Não doaram (' + nao.length + ')</option><option value="sim"' + (GDV.f === 'sim' ? ' selected' : '') + '>Doaram (' + doou.length + ')</option><option value="todos"' + (GDV.f === 'todos' ? ' selected' : '') + '>Todos</option></select>' +
+      '<button class="bt bt-s" ' + (semLemb.length ? '' : 'disabled') + ' onclick="gdvLembrar(GDV.l.filter(x=>!x.doou&&!x.lembrete).map(x=>x.pessoa_id))">' + ic('mega') + ' Lembrar todos que não doaram (' + semLemb.length + ')</button></span></div>' +
+      '<p class="suave">O botão de lembrete só fica ativo para quem não doou no mês e ainda não recebeu o lembrete. O aluno vê a mensagem no topo da Área do Aluno.</p>' +
+      (L.length ? '<div class="rola"><table class="tb"><thead><tr><th>Aluno(a)</th><th>Matrícula</th><th>Turmas</th><th>Doação no mês</th><th>Lembrete</th><th></th></tr></thead><tbody>' + L.map(x => '<tr><td><b>' + esc(x.nome) + '</b></td><td>' + esc(x.matricula || '') + '</td><td>' + esc(x.turmas || '') + '</td><td>' + (x.doou ? chip(reais(x.valor) + ' ✓', 'v') : chip('Não doou', 'c')) + '</td><td>' + (x.lembrete ? esc(dataBR(x.lembrete)) : '—') + '</td><td><button class="bt bt-s bt-c" ' + (x.doou || x.lembrete ? 'disabled title="' + (x.doou ? 'Já doou no mês' : 'Lembrete já enviado no mês') + '"' : '') + ' onclick="gdvLembrar([\'' + x.pessoa_id + '\'])">Lembrar</button></td></tr>').join('') + '</tbody></table></div>' : vazioP('Ninguém nesta lista.')) + '</div>' +
+    '<div class="duas"><div class="a"><div class="card"><h3 class="ch3">' + ic('chat') + 'Mensagem padrão do lembrete</h3><textarea id="gdv-msg" rows="4" maxlength="800">' + esc(GDV.cfg.mensagem_padrao || '') + '</textarea><p style="margin-top:8px"><button class="bt bt-s" onclick="gdvSalvarMsg()">Salvar mensagem</button></p><div id="msgGdv" class="msg"></div></div></div>' +
+    '<div class="b"><div class="card"><h3 class="ch3">' + ic('mega') + 'Campanhas com brinde</h3>' + ((cps || []).length ? cps.map(c => '<div class="agl"><div style="flex:1"><b>' + esc(c.titulo) + '</b><small>' + esc(dataBR(c.inicio)) + ' a ' + esc(dataBR(c.fim)) + (c.valor_minimo ? ' · a partir de ' + reais(c.valor_minimo) : '') + (c.brinde_titulo ? ' · brinde: ' + esc(c.brinde_titulo) : '') + '</small></div>' + chip(c.ativa && c.inicio <= hoje && c.fim >= hoje ? 'No ar' : c.ativa ? 'Programada/encerrada' : 'Desligada', c.ativa && c.inicio <= hoje && c.fim >= hoje ? 'v' : 'c') + '<button class="bt bt-s bt-c" onclick="gdvCampanha(\'' + c.id + '\')">Editar</button></div>').join('') : vazioP('Nenhuma campanha.')) +
+      '<p style="margin-top:10px"><button class="bt bt-s" onclick="gdvCampanha()">+ Nova campanha</button></p></div></div></div>';
+}
+async function gdvConferir(id, s) {
+  const { error } = await sb.schema('educa').from('doacoes').update({ situacao: s }).eq('id', id);
+  if (error) return alert('Não foi possível: ' + error.message);
+  telaGestao('doacoes');
+}
+async function gdvLembrar(ids) {
+  if (!ids.length) return;
+  if (ids.length > 1 && !confirm('Enviar o lembrete de doação para ' + ids.length + ' alunos que ainda não doaram neste mês?')) return;
+  const { data, error } = await sb.schema('educa').rpc('doacao_lembrar', { p_pessoas: ids, p_mes: GDV.mes, p_mensagem: null });
+  if (error) return alert('Não foi possível: ' + error.message);
+  alert(data ? 'Lembrete enviado para ' + data + (data === 1 ? ' aluno.' : ' alunos.') : 'Ninguém para lembrar: todos já doaram ou já receberam o lembrete.');
+  telaGestao('doacoes');
+}
+async function gdvSalvarMsg() {
+  const { error } = await sb.schema('educa').from('doacao_config').update({ mensagem_padrao: $('gdv-msg').value.trim() }).eq('id', 1);
+  msg('msgGdv', error ? 'Não foi possível salvar: ' + error.message : 'Mensagem salva.', error ? 'erro' : 'ok');
+}
+const GDV_S = [['titulo', 'Título da campanha', 'text', { max: 80, ph: 'Ex.: Festas de fim de ano' }, true, 'w'], ['mensagem', 'Mensagem para os alunos', 'textarea', { max: 500, ph: 'Ex.: Quem doar a partir de R$ 20 em dezembro ganha o calendário 2027 imprimível, com dicas e molduras.' }, true, 'w'],
+  ['valor_minimo', 'Valor mínimo para o brinde (R$)', 'number', { min: 0 }], ['brinde_titulo', 'Nome do brinde', 'text', { max: 80, ph: 'Ex.: Calendário 2027 imprimível' }], ['brinde_link', 'Link do brinde (arquivo no Drive)', 'url', { ph: 'https://' }, false, 'w'],
+  ['inicio', 'Começa em', 'date', {}, true], ['fim', 'Termina em', 'date', {}, true], ['ativa', 'Ativa', 'check', { txt: 'Campanha ativa' }]];
+async function gdvCampanha(id) {
+  let c = { ativa: true };
+  if (id) { const { data } = await sb.schema('educa').from('doacao_campanhas').select('*').eq('id', id).single(); c = data || c; }
+  GDV.cid = id || null;
+  aeiModal(id ? 'Editar campanha' : 'Nova campanha de doação', '<p class="suave">O brinde aparece para o aluno depois que a doação dele, dentro do período e a partir do valor mínimo, for confirmada aqui.</p>' + ltCampos('gdv', GDV_S, c), 'gdvCampanhaSalvar()');
+}
+async function gdvCampanhaSalvar() {
+  try {
+    const o = await ltLer('gdv', GDV_S);
+    if (o.fim < o.inicio) throw 'A data de fim está antes da data de início.';
+    const t = sb.schema('educa').from('doacao_campanhas'), { error } = GDV.cid ? await t.update(o).eq('id', GDV.cid) : await t.insert(o);
+    if (error) throw 'Não foi possível salvar: ' + error.message;
+    aeiFechar(); telaGestao('doacoes');
+  } catch (e) { msg('msgAei', typeof e === 'string' ? e : 'Não foi possível salvar.', 'erro'); }
+}
+// Ficha do aluno: doação do mês e lembrete
+const _alunoFichaDoa = alunoFicha;
+alunoFicha = async function (vid) {
+  await _alunoFichaDoa.apply(this, arguments);
+  const v = ALS.lst.find(x => x.id === vid); if (!v) return;
+  try {
+    const { data: pl } = await sb.schema('educa').rpc('doacao_painel', { p_mes: mesAtualISO() });
+    const x = (pl || []).find(p => p.pessoa_id === v.pessoa_id); if (!x) return;
+    const box = document.querySelector('#mAei .aei-mb'); if (!box) return;
+    box.insertAdjacentHTML('beforebegin', '<h3 class="ch3" style="margin-top:16px">' + ic('coracao') + 'Doação de ' + esc(mesTxt(mesAtualISO())) + '</h3><div class="fl" style="gap:10px;align-items:center;flex-wrap:wrap">' + (x.doou ? chip('Doou ' + reais(x.valor) + ' ✓', 'v') : chip('Não doou', 'c')) + (x.lembrete ? '<span class="suave">Lembrete enviado em ' + esc(dataBR(x.lembrete)) + '</span>' : '') +
+      '<button class="bt bt-s bt-c" ' + (x.doou || x.lembrete ? 'disabled' : '') + ' onclick="gdvLembrar([\'' + v.pessoa_id + '\']).then(()=>alunoFicha(\'' + vid + '\'))">Lembrar doação</button></div>');
+  } catch (e) {}
+};
+
+/* ---------- Materiais: abrir dentro do portal, sem download, com marca d'água (aluno) ---------- */
+function matEmbed(u) {
+  let m;
+  if ((m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u)) || (m = /drive\.google\.com\/open\?id=([\w-]+)/.exec(u)) || (m = /drive\.google\.com\/uc\?.*id=([\w-]+)/.exec(u))) return 'https://drive.google.com/file/d/' + m[1] + '/preview';
+  if ((m = /docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([\w-]+)/.exec(u))) return 'https://docs.google.com/' + m[1] + '/d/' + m[2] + '/preview';
+  if ((m = /youtube\.com\/watch\?[^#]*v=([\w-]{6,})/.exec(u)) || (m = /youtu\.be\/([\w-]{6,})/.exec(u)) || (m = /youtube\.com\/(?:embed|shorts|live)\/([\w-]{6,})/.exec(u))) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&modestbranding=1';
+  return null;
+}
+function matVer(u, titulo) {
+  const src = matEmbed(u); if (!src) return false;
+  const marca = esc([pessoa && (pessoa.nome_social || pessoa.nome), pessoa && pessoa.codigo_map, new Date().toLocaleDateString('pt-BR')].filter(Boolean).join(' · '));
+  let d = document.getElementById('matDlg'); if (d) d.remove();
+  document.body.insertAdjacentHTML('beforeend', '<div id="matDlg" class="mat-fundo" oncontextmenu="return false"><div class="mat-cx"><div class="mat-top"><b>' + esc(titulo || 'Material do curso') + '</b><span class="suave">Uso pessoal no Portal Educa Army. Proibido baixar, copiar ou compartilhar.</span><button class="ins-x" style="position:static" aria-label="Fechar" onclick="document.getElementById(\'matDlg\').remove()">×</button></div>' +
+    '<div class="mat-vw"><iframe src="' + src + '" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="mat-marca" aria-hidden="true">' + Array.from({ length: 24 }, () => '<span>' + marca + '</span>').join('') + '</div><div class="mat-tampa" title=""></div></div></div></div>');
+  return true;
+}
+document.addEventListener('click', function (ev) {
+  const a = ev.target.closest && ev.target.closest('a[href]'); if (!a) return;
+  if (typeof eu === 'undefined' || !eu || vinculos.some(v => v.funcao !== 'aluno')) return;
+  if (a.closest('#matDlg') || a.closest('.mat-livre')) return;
+  const u = a.getAttribute('href') || '';
+  if (!/^https:\/\//.test(u) || !matEmbed(u)) return;
+  ev.preventDefault(); ev.stopPropagation();
+  matVer(u, (a.closest('.agl,.turma,.card,tr') || a).querySelector('b') ? (a.closest('.agl,.turma,.card,tr') || a).querySelector('b').textContent : a.textContent);
+}, true);
+document.head.insertAdjacentHTML('beforeend', '<style>.mat-fundo{position:fixed;inset:0;z-index:260;background:rgba(20,6,28,.82);display:grid;place-items:center;padding:12px}.mat-cx{background:#fff;border-radius:16px;width:min(1100px,100%);height:min(92vh,900px);display:flex;flex-direction:column;overflow:hidden}.mat-top{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid #eee;flex-wrap:wrap}.mat-top b{flex:1 1 200px}.mat-top .suave{font-size:12px}.mat-vw{position:relative;flex:1}.mat-vw iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.mat-marca{position:absolute;inset:0;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;overflow:hidden;opacity:.16;transform:rotate(-18deg) scale(1.3)}.mat-marca span{font:700 15px sans-serif;color:#3b1450;padding:28px 34px;white-space:nowrap}.mat-tampa{position:absolute;right:0;top:0;width:72px;height:56px}</style>');
+
+/* ---------- Responsável: acompanhamento do aluno ---------- */
+async function respAcompanhar() {
+  insModal('<p class="vazio">Carregando o acompanhamento…</p>');
+  const { data, error } = await sb.schema('educa').rpc('responsavel_painel');
+  if (error) return insModal('<h2>Acompanhamento</h2><p class="msg erro">' + esc(error.message) + '</p>');
+  const L = data || [];
+  insModal('<h2>Acompanhamento do aluno</h2><p class="suave">Turmas com matrícula confirmada e termo assinado por você.</p>' + (L.length ? L.map(x => { const d = x.dados || {};
+    return '<div class="card" style="margin:10px 0"><h3 class="ch3">' + esc(x.aluno) + ' · ' + esc(x.turma) + '</h3><p class="suave">' + esc(x.projeto) + (x.horario ? ' · ' + esc(x.horario) : '') + '</p>' +
+      '<div class="pvtopo">' + stat('check', d.frequencia == null ? '—' : d.frequencia + '%', 'Frequência', d.frequencia != null && d.frequencia < 75 ? 'r' : 'v') + stat('grafico', d.nota_final == null ? '—' : String(d.nota_final).replace('.', ','), 'Média', 'l') + stat('relogio', x.faltas, 'Faltas', x.faltas > 2 ? 'r' : 'a') + stat('doc', x.atividades_pendentes, 'Atividades atrasadas', x.atividades_pendentes ? 'r' : 'v') + '</div>' +
+      '<p style="margin:8px 0 4px"><b>Próximas aulas</b></p>' + ((x.proximas_aulas || []).length ? x.proximas_aulas.map(a => '<div class="agl"><div style="flex:1"><b>' + esc(a.titulo) + '</b><small>' + esc(new Date(a.inicio).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })) + '</small></div></div>').join('') : vazioP('Nenhuma aula prevista.')) +
+      '<p style="margin:8px 0 4px"><b>Avisos recentes da turma</b></p>' + ((x.avisos || []).length ? x.avisos.map(a => '<div class="agl"><div style="flex:1"><b>' + esc(a.titulo) + '</b><small>' + esc(dataBR(a.em)) + '</small></div></div>').join('') : vazioP('Nenhum aviso recente.')) + '</div>'; }).join('')
+    : vazioP('O acompanhamento aparece quando a matrícula for confirmada pela coordenação.')) + '<p class="ins-bts"><button class="bt bt-c" onclick="insFechar()">Fechar</button></p>');
+}
+const _respTela = respTela;
+respTela = async function (L) {
+  await _respTela.apply(this, arguments);
+  const cx = insE('respCx'); if (!cx) return;
+  cx.querySelector('.ins-bts').insertAdjacentHTML('afterbegin', '<button class="bt" onclick="respAcompanhar()">Acompanhar as aulas</button>');
+};
+const _alTermosDoa = alTermos;
+alTermos = async function () {
+  await _alTermosDoa.apply(this, arguments);
+  if (!TRM.dep.length) return;
+  const h = Array.from(document.querySelectorAll('#corpo .card h3')).find(x => /dependentes/i.test(x.textContent));
+  if (h) h.insertAdjacentHTML('beforeend', ' <button class="bt bt-s" style="margin-left:auto" onclick="respAcompanhar()">Acompanhar as aulas</button>');
+};
 
 </script>
 </body>
