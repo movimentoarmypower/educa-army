@@ -2643,7 +2643,7 @@ async function telaAvisos() {
   $('corpo').innerHTML = '<div class="avg"><div class="card"><div class="fl"><input class="busca" style="flex:1" placeholder="Buscar aviso…" value="' + esc(AV.q) + '" onchange="AV.q=this.value;telaAvisos()" aria-label="Buscar aviso"></div>' +
       '<div class="seg" style="margin:12px 0 6px;flex-wrap:wrap">' + [['todos','Todos'],['naolidos','Não lidos'],['importantes','Importantes'],['turmas','Turmas'],['gerais','Gerais']].map(x => '<button class="' + (AV.f === x[0] ? 'on' : '') + '" onclick="AV.f=\'' + x[0] + '\';telaAvisos()">' + x[1] + '</button>').join('') + '</div>' +
       (l.length ? l.map(x => '<a class="avi2 ' + (x.id === AV.sel ? 'on ' : '') + (AV.lidos.has(x.id) ? '' : 'nl') + '" href="#avisos" onclick="AV.sel=\'' + x.id + '\';telaAvisos();return false"><span>' + ic(x.importante ? 'alvo' : x.categoria === 'prazos' ? 'cal' : x.categoria === 'inscricoes' ? 'capelo' : 'mega') + '</span><div><b>' + esc(x.titulo) + '</b><small>' + esc(x.corpo.slice(0, 60)) + '</small></div><i>' + dataCurta(x.publicar_em) + '</i></a>').join('') : vazioP('Nenhum aviso neste filtro.')) + '</div>' +
-    '<div class="card avd">' + (a ? (a.importante ? chip('📌 Aviso importante', 'l') : chip(CATEG[a.categoria], 'l')) + '<h3>' + ic('mega') + esc(a.titulo) + '</h3><small class="suave">' + ic('cal') + 'Publicado em ' + esc(dataHora(a.publicar_em)) + ' · Para: ' + (a.turma_id ? 'a turma' : PUBLICO[a.publico]) + (a.expira_em ? ' · Válido até ' + esc(dataBR(a.expira_em)) : '') + '</small>' +
+    '<div class="card avd">' + (a ? (a.importante ? chip('📌 Aviso importante', 'l') : chip(CATEG[a.categoria], 'l')) + '<h3>' + ic('mega') + esc(a.titulo) + '</h3><small class="suave">' + ic('cal') + 'Publicado em ' + esc(dataHora(a.publicar_em)) + ' · Para: ' + avPubTxt(a) + (a.expira_em ? ' · Válido até ' + esc(dataBR(a.expira_em)) : '') + '</small>' +
         '<div class="avt">' + esc(a.corpo) + '</div>' + (a.link ? '<a class="bt bt-s" href="' + esc(a.link) + '" target="_blank" rel="noopener">Saiba mais ›</a>' : '') + '<p class="suave" style="margin-top:14px">' + (AV.lidos.has(a.id) ? '✓ Você já leu este aviso.' : '') + '</p>'
         : vazioBox('mega', 'Nenhum aviso publicado', 'Os comunicados da coordenação e dos professores aparecem aqui, com destaque para os importantes. O sino do topo mostra quantos avisos novos você tem.')) + '</div>' +
     '<div class="b2">' + (podeAvisar() ? '<button class="bt" style="width:100%" onclick="novoAviso()">' + ic('mega') + '+ Novo aviso</button>' : '') +
@@ -2660,13 +2660,13 @@ async function novoAviso(dest) {
   const ops = (ger ? AV.unid.map(u => '<option value="u:' + u.id + '">' + (u.slug === 'educa' ? 'Todo o Educa Army' : (u.tipo === 'subprojeto' ? '— ' : '') + esc(u.nome)) + '</option>') : []).concat(tur.map(t => '<option value="t:' + t.id + '">Turma: ' + esc(t.nome) + '</option>')).join('');
   const agora = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   alvo.innerHTML = '<div class="card" id="cardAv">' + cab('mega', 'Novo aviso') + '<div class="form">' +
-    '<div class="l2"><label for="na-t">Título *</label><input id="na-t" maxlength="140" placeholder="Ex.: Cronograma de dezembro"></div><div><label for="na-u">Para onde *</label><select id="na-u" onchange="$(\'na-p\').disabled=this.value.indexOf(\'t:\')===0">' + ops + '</select></div>' +
-    '<div><label for="na-p">Público</label><select id="na-p">' + Object.keys(PUBLICO).map(k => '<option value="' + k + '">' + PUBLICO[k] + '</option>').join('') + '</select></div><div><label for="na-c">Categoria</label><select id="na-c">' + Object.keys(CATEG).map(k => '<option value="' + k + '">' + CATEG[k] + '</option>').join('') + '</select></div><div><label for="na-s">Situação</label><select id="na-s"><option value="publicado">Publicar</option><option value="rascunho">Guardar como rascunho</option></select></div>' +
+    '<div class="l2"><label for="na-t">Título *</label><input id="na-t" maxlength="140" placeholder="Ex.: Cronograma de dezembro"></div><div><label for="na-u">Para onde *</label><select id="na-u" onchange="avPubTrava(this.value.indexOf(\'t:\')===0)">' + ops + '</select></div>' +
+    '<div class="l3"><label>Público (marque um ou mais)</label>' + avPubHTML() + '</div><div><label for="na-c">Categoria</label><select id="na-c">' + Object.keys(CATEG).map(k => '<option value="' + k + '">' + CATEG[k] + '</option>').join('') + '</select></div><div><label for="na-s">Situação</label><select id="na-s"><option value="publicado">Publicar</option><option value="rascunho">Guardar como rascunho</option></select></div>' +
     '<div class="l3"><label for="na-x">Texto do aviso *</label><textarea id="na-x" rows="5" maxlength="5000"></textarea></div>' +
     '<div><label for="na-l">Link (opcional)</label><input id="na-l" placeholder="https://"></div><div><label for="na-d">Publicar em</label><input id="na-d" type="datetime-local" value="' + agora + '"></div><div><label for="na-e">Válido até (opcional)</label><input id="na-e" type="date"></div>' +
     '<div class="l3 fl" style="margin-top:12px"><label class="ckl"><input type="checkbox" id="na-i"> Marcar como importante</label>' + (ger ? '<label class="ckl"><input type="checkbox" id="na-h"> Mostrar em "Avisos em destaque" na tela Início</label>' : '') + '</div></div>' +
     '<p style="margin-top:14px;display:flex;gap:10px"><button class="bt" id="bNa" onclick="salvarAviso(\'' + (dest || 'avForm') + '\')">Salvar aviso</button><button class="bt bt-c" onclick="$(\'' + (dest || 'avForm') + '\').innerHTML=\'\'">Cancelar</button></p><div id="msgNa" class="msg"></div></div>';
-  if ($('na-u').value.indexOf('t:') === 0) $('na-p').disabled = true;
+  avPubTrava($('na-u').value.indexOf('t:') === 0);
   $('cardAv').scrollIntoView({ behavior: 'smooth' });
 }
 async function salvarAviso(dest) {
@@ -2675,7 +2675,7 @@ async function salvarAviso(dest) {
   if (l && !urlOk(l)) return msg('msgNa', 'O link precisa começar com https://', 'erro');
   if (!u) return msg('msgNa', 'Escolha para onde vai o aviso.', 'erro');
   const turma = u.indexOf('t:') === 0 ? u.slice(2) : null, raiz = AV.unid.find(z => z.slug === 'educa');
-  const reg = { titulo: t, corpo: x, link: l || null, publico: turma ? 'alunos' : $('na-p').value, categoria: $('na-c').value, situacao: $('na-s').value, importante: $('na-i').checked, destaque: $('na-h') ? $('na-h').checked : false,
+  const reg = { titulo: t, corpo: x, link: l || null, publicos: turma ? ['alunos'] : avPubLer(), categoria: $('na-c').value, situacao: $('na-s').value, importante: $('na-i').checked, destaque: $('na-h') ? $('na-h').checked : false,
     unidade_id: turma ? (PROF.turmas.find(z => z.id === turma) || {}).unidade_id || (raiz && raiz.id) : u.slice(2), turma_id: turma, publicar_em: d ? new Date(d).toISOString() : new Date().toISOString(), expira_em: ex ? new Date(ex + 'T23:59').toISOString() : null };
   $('bNa').disabled = true;
   const { error } = await sb.schema('educa').from('avisos').insert(reg);
@@ -2693,9 +2693,9 @@ async function gsAvisos() {
   const lst = todos.filter(a => !st || sit(a)[0].indexOf(st) >= 0);
   $('corpo').innerHTML = '<div class="pvtopo">' + stat('mega', todos.filter(a => sit(a)[1] === 'v').length, 'Avisos publicados', 'v') + stat('cal', todos.filter(a => sit(a)[0] === 'Programado').length, 'Programados', 'l') + stat('doc', todos.filter(a => a.situacao === 'rascunho').length, 'Rascunhos', 'a') + stat('check', (lid || []).length, 'Leituras', 'b') + '</div>' +
     '<div class="fl"><button class="bt" onclick="novoAviso(\'gsAvForm\')">' + ic('mega') + '+ Novo aviso</button><label class="flt">Status: <select onchange="AV.gst=this.value;telaGestao(\'avisos\')">' + [['','Todos'],['Publicado','Publicados'],['Programado','Programados'],['Rascunho','Rascunhos'],['Arquivado','Arquivados']].map(o => '<option value="' + o[0] + '" ' + (o[0] === st ? 'selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div><div id="gsAvForm"></div>' +
-    '<div class="card">' + cab('doc', 'Avisos recentes') + (lst.length ? '<div class="rola"><table class="tb"><thead><tr><th>Título do aviso</th><th>Público</th><th>Status</th><th>Data / hora</th><th>Leituras</th><th>Ações</th></tr></thead><tbody>' + lst.map(a => '<tr><td><b>' + esc(a.titulo) + '</b>' + (a.importante ? ' ' + chip('Importante', 'l') : '') + (a.destaque ? ' ' + chip('Destaque', 'a') : '') + '</td><td>' + ic('pessoas') + (a.turma_id ? 'Turma' : PUBLICO[a.publico]) + '</td><td>' + chip(sit(a)[0], sit(a)[1]) + '</td><td>' + esc(dataHora(a.publicar_em)) + '</td><td>' + nLid(a.id) + '</td><td class="acs">' +
+    '<div class="card">' + cab('doc', 'Avisos recentes') + (lst.length ? '<div class="rola"><table class="tb"><thead><tr><th>Título do aviso</th><th>Público</th><th>Status</th><th>Data / hora</th><th>Leituras</th><th>Ações</th></tr></thead><tbody>' + lst.map(a => '<tr><td><b>' + esc(a.titulo) + '</b>' + (a.importante ? ' ' + chip('Importante', 'l') : '') + (a.destaque ? ' ' + chip('Destaque', 'a') : '') + '</td><td>' + ic('pessoas') + (a.turma_id ? 'Turma' : avPubTxt(a)) + '</td><td>' + chip(sit(a)[0], sit(a)[1]) + '</td><td>' + esc(dataHora(a.publicar_em)) + '</td><td>' + nLid(a.id) + '</td><td class="acs">' +
         (a.situacao === 'rascunho' ? '<button class="lk" onclick="sitAviso(\'' + a.id + '\',\'publicado\')">Publicar</button> ' : '') + (a.situacao !== 'arquivado' ? '<button class="lk" onclick="sitAviso(\'' + a.id + '\',\'arquivado\')">Arquivar</button>' : '<button class="lk" onclick="sitAviso(\'' + a.id + '\',\'publicado\')">Republicar</button>') + '</td></tr>').join('') + '</tbody></table></div>'
-      : vazioBox('mega', 'Nenhum aviso neste filtro', 'Crie, programe e acompanhe avisos por público (equipe, professores, alunos e voluntários), com destaque na tela Início e no sino do topo.')) + '</div>';
+      : vazioBox('mega', 'Nenhum aviso neste filtro', 'Crie, programe e acompanhe avisos por público (equipe interna, Conselho, Coordenação, professores, alunos, voluntários e outras funções), com destaque na tela Início e no sino do topo.')) + '</div>';
 }
 async function sitAviso(id, s) { const { error } = await sb.schema('educa').from('avisos').update({ situacao: s }).eq('id', id); if (error) return alert(error.message); telaGestao('avisos'); }
 function avisosDestaque() {
@@ -2737,7 +2737,7 @@ async function telaGestao(aba) {
   $('tela').innerHTML = banner(aba === 'painel' ? 'pessoas' : nm[1], aba === 'painel' ? 'Gestão <span class="ouro">Geral</span>' : trilha('Gestão Geral', nm[2]), SUB_GESTAO[aba], relogioHoje()) +
     abas('gestao', ABAS_GESTAO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
   await carregarGestao();
-  ({ painel: gsPainel, turmas: gsTurmas, professores: gsProfessores, alunos: gsAlunos, inscricoes: gsInscricoes, pagamentos: gsPagamentos, acervo: gsAcervo, doacoes: gsDoacoes, equipe: gsEquipe, permissoes: gsPermissoes, avisos: gsAvisos, denuncias: gsDenuncias, acessos: gsAcessos }[aba])();
+  ({ painel: gsPainel, turmas: gsTurmas, professores: gsProfessores, alunos: gsAlunos, inscricoes: gsInscricoes, pagamentos: gsPagamentos, acervo: gsAcervo, doacoes: gsDoacoes, estatisticas: gsEstatisticas, equipe: gsEquipe, permissoes: gsPermissoes, avisos: gsAvisos, denuncias: gsDenuncias, acessos: gsAcessos }[aba])();
 }
 function tabelaInscricoes(l) {
   return l.length ? '<div class="rola"><table class="tb"><thead><tr><th>Pessoa</th><th>Matrícula</th><th>Turma</th><th>Pedido em</th><th>Decisão</th></tr></thead><tbody>' + l.map(i =>
@@ -9212,6 +9212,230 @@ alTermos = async function () {
   const h = Array.from(document.querySelectorAll('#corpo .card h3')).find(x => /dependentes/i.test(x.textContent));
   if (h) h.insertAdjacentHTML('beforeend', ' <button class="bt bt-s" style="margin-left:auto" onclick="respAcompanhar()">Acompanhar as aulas</button>');
 };
+
+</script>
+<script>
+/* ---------- Avisos com vários públicos e filtro por público (23/12/2026) ---------- */
+const AV_PUBS = [['todos', 'Todos'], ['equipe', 'Equipe interna', 'Gestão Geral, Conselho, Coordenação, Apoio administrativo e voluntários (sem professores e alunos)'], ['conselho', 'Conselho'], ['coordenacao', 'Coordenação'], ['apoio_admin', 'Apoio administrativo'],
+  ['professores', 'Professores e monitores'], ['alunos', 'Alunos'], ['voluntarios', 'Voluntários']];
+function avPubLista() {
+  const base = AV_PUBS.slice(), tem = base.map(x => x[0]);
+  (typeof FUNCS !== 'undefined' ? FUNCS : []).filter(f => f.ativa !== false && !f.sistema && f.ambiente !== 'aluno' && tem.indexOf(f.codigo) < 0).forEach(f => base.push([f.codigo, f.nome]));
+  return base;
+}
+function avPubNome(k) { const x = AV_PUBS.find(p => p[0] === k); return x ? x[1] : (NOME_FUNCAO[k] || PUBLICO[k] || k); }
+function avPubTxt(a) { return a.turma_id ? 'a turma' : (a.publicos && a.publicos.length ? a.publicos : [a.publico]).map(k => esc(avPubNome(k))).join(', '); }
+function avPubHTML() {
+  return '<div class="avp" id="na-p">' + avPubLista().map(p => '<label class="avp-i" title="' + esc(p[2] || '') + '"><input type="checkbox" value="' + p[0] + '"' + (p[0] === 'todos' ? ' checked' : '') + ' onchange="avPubMarca(this)"><span>' + esc(p[1]) + (p[2] ? '<small>' + esc(p[2]) + '</small>' : '') + '</span></label>').join('') + '</div>';
+}
+function avPubMarca(el) {
+  const cx = Array.from(document.querySelectorAll('#na-p input'));
+  if (el.value === 'todos' && el.checked) cx.forEach(c => { if (c !== el) c.checked = false; });
+  else if (el.checked) cx.forEach(c => { if (c.value === 'todos') c.checked = false; });
+  if (!cx.some(c => c.checked)) cx.find(c => c.value === 'todos').checked = true;
+}
+function avPubTrava(t) { const d = $('na-p'); if (!d) return; d.classList.toggle('avp-off', t); d.querySelectorAll('input').forEach(c => c.disabled = t); }
+function avPubLer() { const v = Array.from(document.querySelectorAll('#na-p input:checked')).map(c => c.value); return v.length ? v : ['todos']; }
+// Central de Avisos: cada pessoa vê só os avisos do seu público (também no "Ver como")
+const _carregarAvisosPub = carregarAvisos;
+carregarAvisos = async function () {
+  await _carregarAvisosPub.apply(this, arguments);
+  try {
+    const { data, error } = await sb.schema('educa').rpc('avisos_para', { p_pessoa: eu });
+    if (error || !Array.isArray(data)) return;
+    const ok = new Set(data.map(x => typeof x === 'string' ? x : (x.avisos_para || x.id)));
+    AV.lista = AV.lista.filter(a => ok.has(a.id));
+    NAVISOS = AV.lista.filter(x => !AV.lidos.has(x.id)).length;
+  } catch (e) {}
+};
+document.head.insertAdjacentHTML('beforeend', '<style>.avp{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:4px}.avp-i{display:flex;align-items:flex-start;gap:6px;border:1px solid #e3d3ec;border-radius:12px;padding:7px 10px;cursor:pointer;background:#fff;font-weight:600;font-size:14px}.avp-i input{width:auto!important;margin-top:3px}.avp-i small{display:block;font-weight:400;color:var(--txt2);font-size:12px;max-width:260px}.avp-i:has(input:checked){border-color:var(--vivo,#993bbe);background:#f7eefc}.avp-off{opacity:.5}.avp-off::after{content:"Avisos de turma vão para os alunos e professores da turma.";display:block;width:100%;font-size:12px;color:var(--txt2)}</style>');
+
+</script>
+<script>window.MAP_TRK_CFG={portal:"educa",privacidade:"#privacidade"};</script>
+<script>
+/* ---------- MAP – estatística de acessos, páginas e cliques (todos os portais) – 23/12/2026 ----------
+   Registra: abertura do portal, páginas visitadas e textos dos botões/links clicados. Nunca registra o que é digitado. */
+(function () {
+  var CFG = window.MAP_TRK_CFG || {}; var PORTAL = CFG.portal || 'portal';
+  if (window.__mapTrk) return; window.__mapTrk = true;
+  function rnd() { var a = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b % 64]; }).join(''); }
+  function lerS(k, store) { try { return store.getItem(k); } catch (e) { return null; } }
+  function gravar(k, v, store) { try { store.setItem(k, v); } catch (e) {} }
+  var KS = 'map_trk_s_' + PORTAL, sessao = lerS(KS, sessionStorage) || rnd(); gravar(KS, sessao, sessionStorage);
+  var visitante = lerS('map_trk_v', localStorage) || rnd(); gravar('map_trk_v', visitante, localStorage);
+  var ua = navigator.userAgent || '', disp = /iPad|Tablet/i.test(ua) ? 'tablet' : (/Mobi|Android|iPhone/i.test(ua) ? 'celular' : 'computador');
+  var origem = ''; try { var r = document.referrer ? new URL(document.referrer).hostname : ''; origem = r && r !== location.hostname ? r.replace(/^www\.|^l\.|^lm\.|^m\./, '') : ''; } catch (e) {}
+  try { var u = new URLSearchParams(location.search).get('utm_source'); if (u) origem = u; } catch (e) {}
+  var fila = [], atual = '', ultimoEnvio = 0, conf = null, token = null;
+  function nomePagina() {
+    if (CFG.pagina) { try { var x = CFG.pagina(); if (x) return String(x); } catch (e) {} }
+    var h = (location.hash || '').slice(1).split(/[?&=]/)[0];
+    var q = ''; try { q = new URLSearchParams(location.search).get('pagina') || ''; } catch (e) {}
+    return (h || q || 'inicio').slice(0, 80);
+  }
+  function pagina(n) { n = n || nomePagina(); if (n === atual) return; atual = n; fila.push({ t: 'pagina', p: n }); }
+  window.MAPTRK = { pagina: function (n) { pagina(String(n || '').slice(0, 80)); }, enviar: function () { enviar(); } };
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('a,button,[role=button],[role=tab],[onclick],summary,label,[data-v],[data-aba]') : null;
+    if (!el || el.closest('[data-trk-ignorar]')) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'LABEL' && !el.querySelector('input[type=checkbox],input[type=radio]'))) return;
+    var t = el.getAttribute('aria-label') || el.getAttribute('title') || '';
+    if (!t) { var c = el.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('input,textarea,select,svg,small'), function (z) { z.remove(); }); t = c.textContent || ''; }
+    t = t.replace(/\s+/g, ' ').trim().slice(0, 100);
+    if (!t) { var hr = el.getAttribute('href') || ''; t = hr.indexOf('#') === 0 ? hr : (el.getAttribute('data-v') || el.getAttribute('data-aba') || el.tagName.toLowerCase()); }
+    fila.push({ t: 'clique', p: atual || nomePagina(), a: t });
+    setTimeout(function () { pagina(); }, 450);
+  }, true);
+  window.addEventListener('hashchange', function () { pagina(); });
+  // Conexão: usa o Supabase do próprio portal (identifica quem está logado) ou, nas páginas do Apps Script, a configuração pública do MAP OS
+  function obterConf() {
+    if (typeof sb !== 'undefined' && sb && sb.supabaseUrl) return Promise.resolve({ url: sb.supabaseUrl, chave: sb.supabaseKey, sb: sb });
+    if (conf) return Promise.resolve(conf);
+    if (!CFG.api) return Promise.resolve(null);
+    var c = lerS('map_trk_cfg', sessionStorage); if (c) { try { conf = JSON.parse(c); return Promise.resolve(conf); } catch (e) {} }
+    return fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'campConfig', args: [] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { var x = j && j.r; if (x && x.ok && x.url && x.chave) { conf = { url: x.url, chave: x.chave }; gravar('map_trk_cfg', JSON.stringify(conf), sessionStorage); } return conf; })
+      .catch(function () { return null; });
+  }
+  function enviar(saindo) {
+    if (typeof VC !== 'undefined' && VC && VC.real) { fila.length = 0; return; } // "Ver como" da Gestão Geral não conta como acesso da outra pessoa
+    var agora = Date.now(); if (!fila.length && agora - ultimoEnvio < 55000) return;
+    var lote = fila.splice(0, 50); ultimoEnvio = agora;
+    var corpo = { p: { sessao: sessao, visitante: visitante, portal: PORTAL, disp: disp, origem: origem, eventos: lote } };
+    obterConf().then(function (c) {
+      if (!c) { fila = lote.concat(fila); return; }
+      if (c.sb && !saindo) {
+        c.sb.auth.getSession().then(function (s) { token = s && s.data && s.data.session ? s.data.session.access_token : null; }).catch(function () {});
+        return c.sb.schema('nucleo').rpc('acesso_registrar', corpo).then(function (r) { if (r && r.error && lote.length) fila = lote.concat(fila).slice(0, 200); });
+      }
+      return fetch(c.url + '/rest/v1/rpc/acesso_registrar', { method: 'POST', keepalive: !!saindo,
+        headers: { 'Content-Type': 'application/json', 'Content-Profile': 'nucleo', apikey: c.chave, Authorization: 'Bearer ' + (token || c.chave) },
+        body: JSON.stringify(corpo) }).catch(function () {});
+    });
+  }
+  setInterval(function () { if (document.visibilityState !== 'hidden') enviar(); }, 10000);
+  setInterval(function () { if (document.visibilityState !== 'hidden') pagina(); }, 3000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') enviar(true); else enviar(); });
+  window.addEventListener('pagehide', function () { enviar(true); });
+  function iniciar() { pagina(); setTimeout(enviar, 2500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  // Aviso de transparência (uma vez por aparelho)
+  function aviso() {
+    if (lerS('map_trk_aviso', localStorage)) return;
+    var d = document.createElement('div'); d.setAttribute('data-trk-ignorar', '1'); d.setAttribute('role', 'status');
+    d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;max-width:430px;background:#fff;color:#2b1736;border:1px solid #e3d3ec;border-radius:14px;box-shadow:0 8px 28px rgba(64,20,67,.18);padding:12px 14px;font:14px/1.45 Arial,Helvetica,sans-serif';
+    d.innerHTML = 'Para melhorar os projetos do MAP, este portal registra as páginas visitadas e os botões clicados. Não registramos o que você digita.' + (CFG.privacidade ? ' <a href="' + CFG.privacidade + '" style="color:#7b2a92;font-weight:700">Saiba mais</a>.' : '') + ' <button type="button" style="margin-left:6px;background:#7b2a92;color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer">Entendi</button>';
+    d.querySelector('button').onclick = function () { gravar('map_trk_aviso', '1', localStorage); d.remove(); };
+    document.body.appendChild(d);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aviso); else setTimeout(aviso, 800);
+})();
+
+</script>
+<script>
+/* ---------- Online agora (ao lado do relógio) e Gestão › Acessos e cliques (23/12/2026) ---------- */
+const PORTAIS_MAP = { 'educa': 'Portal Educa Army', 'empreende-army': 'Empreende Army', 'banco-de-empregos': 'Banco de Empregos', 'porta-de-entrada': 'Porta de Entrada', 'map-os': 'MAP OS – Portal Central' };
+const PERFIS_TRK = { equipe: 'Equipe', professor: 'Professores', aluno: 'Alunos', membro: 'Membros', visitante: 'Visitantes' };
+let ONL = { todos: false, t: null, d: null };
+const _relogioHojeOnl = relogioHoje;
+relogioHoje = function () {
+  return _relogioHojeOnl().replace(/<\/div>$/, '<i></i><button type="button" class="onl" data-trk-ignorar="1" onclick="ONL.todos=!ONL.todos;onlAtualizar()" title="Pessoas com o portal aberto nos últimos 2 minutos. Toque para alternar entre este portal e todos os portais do MAP.">' + onlHTML() + '</button></div>');
+};
+function onlHTML() {
+  const d = ONL.d; if (!d) return '<span class="onl-p"></span><b>…</b><small>online</small>';
+  const parte = (k, n) => n ? '<span>' + PERFIS_TRK[k] + ' <b>' + n + '</b></span>' : '';
+  return '<span class="onl-p"></span><b>' + d.total + '</b><small>online' + (ONL.todos ? ' · todos os portais' : '') + '</small><em>' +
+    ['equipe', 'aluno', 'professor'].map(k => '<span>' + PERFIS_TRK[k] + ' <b>' + (d[k] || 0) + '</b></span>').join('') + parte('membro', d.membro) + parte('visitante', d.visitante) + '</em>';
+}
+async function onlAtualizar() {
+  if (!sb || !eu || !eGestao()) return;
+  try {
+    const { data } = await sb.schema('nucleo').rpc('online_agora', { p_portal: ONL.todos ? null : 'educa' });
+    if (!data) return;
+    ONL.d = data; document.querySelectorAll('.onl').forEach(b => b.innerHTML = onlHTML());
+  } catch (e) {}
+}
+setInterval(() => { if (document.querySelector('.onl') && document.visibilityState !== 'hidden') onlAtualizar(); }, 30000);
+const _telaGestaoOnl = telaGestao;
+telaGestao = async function () { const r = await _telaGestaoOnl.apply(this, arguments); onlAtualizar(); return r; };
+
+/* Gestão › Acessos e cliques (somente Gestão Geral) */
+ABAS_GESTAO.push(['estatisticas', 'grafico', 'Acessos e cliques']);
+SUBMENU.gestao.push(['gestao-estatisticas', 'grafico', 'Acessos e cliques']);
+SUB_GESTAO.estatisticas = 'Quem entra nos portais do MAP, quais páginas visita e onde clica, inclusive quem ainda não tem cadastro.';
+let EST = { portal: '', dias: 30, de: '', ate: '', q: '', r: null, aba: 'cliques' };
+function estPagina(portal, p) {
+  const nomes = {};
+  if (portal === 'educa') {
+    ABAS_ALUNO.forEach(a => nomes['aluno-' + a[0]] = 'Área do Aluno › ' + a[2]);
+    ABAS_GESTAO.forEach(a => nomes['gestao-' + a[0]] = 'Gestão › ' + a[2]);
+    Object.assign(nomes, { inicio: 'Página inicial', aluno: 'Área do Aluno', professor: 'Área do Professor', gestao: 'Gestão', avisos: 'Central de Avisos', agenda: 'Agenda', turmas: 'Turmas abertas', projetos: 'Projetos', comunidades: 'Comunidades', mensagens: 'Mensagens', suporte: 'Suporte', privacidade: 'Política de Privacidade', termos: 'Termos de Uso' });
+  }
+  return nomes[p] || String(p || '').replace(/-/g, ' › ');
+}
+const estData = s => s ? new Date(s).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+function estPeriodo() {
+  if (EST.dias) { const a = new Date(), d = new Date(Date.now() - (EST.dias - 1) * 864e5); return [d.toISOString().slice(0, 10), a.toISOString().slice(0, 10)]; }
+  return [EST.de || null, EST.ate || null];
+}
+async function gsEstatisticas() {
+  if (!souGG()) { $('corpo').innerHTML = '<div class="card">' + vazioP('Este relatório é exclusivo da Gestão Geral.') + '</div>'; return; }
+  const [de, ate] = estPeriodo();
+  const { data, error } = await sb.schema('nucleo').rpc('acessos_relatorio', { p_portal: EST.portal || null, p_de: de, p_ate: ate });
+  if (error) { $('corpo').innerHTML = '<div class="card"><p class="msg erro">' + esc(error.message) + '</p></div>'; return; }
+  EST.r = data || {}; estDesenhar();
+}
+function estDesenhar() {
+  const r = EST.r, s = r.resumo || {}, nP = n => Number(n || 0).toLocaleString('pt-BR');
+  const dias = r.por_dia || [], mx = Math.max(1, ...dias.map(d => d.acessos));
+  const filtros = '<div class="card fl" style="gap:12px;flex-wrap:wrap;align-items:flex-end">' +
+    '<label>Portal<select onchange="EST.portal=this.value;telaGestao(\'estatisticas\')"><option value="">Todos os portais</option>' + Object.keys(PORTAIS_MAP).map(k => '<option value="' + k + '"' + (EST.portal === k ? ' selected' : '') + '>' + PORTAIS_MAP[k] + '</option>').join('') + '</select></label>' +
+    '<label>Período<select onchange="EST.dias=+this.value;telaGestao(\'estatisticas\')">' + [[1, 'Hoje'], [7, 'Últimos 7 dias'], [30, 'Últimos 30 dias'], [90, 'Últimos 90 dias'], [180, 'Últimos 180 dias'], [0, 'Escolher datas']].map(o => '<option value="' + o[0] + '"' + (EST.dias === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
+    (EST.dias ? '' : '<label>De<input type="date" value="' + (EST.de || '') + '" onchange="EST.de=this.value"></label><label>Até<input type="date" value="' + (EST.ate || '') + '" onchange="EST.ate=this.value"></label><button class="bt bt-s" onclick="telaGestao(\'estatisticas\')">Ver</button>') +
+    '<p class="suave" style="flex:1 1 260px;margin:0">Os registros ficam guardados por 180 dias. O que as pessoas digitam nunca é registrado.</p></div>';
+  const topo = '<div class="pvtopo">' + stat('olho', nP(s.acessos), 'Acessos', 'l') + stat('pessoas', nP(s.pessoas), 'Pessoas identificadas', 'v') + stat('globo', nP(s.visitantes_unicos), 'Visitantes únicos', 'b') + stat('doc', nP(s.paginas), 'Páginas vistas', 'a') + stat('alvo', nP(s.cliques), 'Cliques', 'v') + '</div>' +
+    '<div class="card"><div class="est-chips">' + Object.keys(PERFIS_TRK).map(k => '<span class="chip l">' + PERFIS_TRK[k] + ': <b>' + nP(s[k]) + '</b></span>').join('') + '<span class="chip c">Celular: <b>' + nP(s.celular) + '</b></span><span class="chip c">Computador: <b>' + nP(s.computador) + '</b></span><span class="chip a">Acessos sem cadastro: <b>' + nP(s.sem_cadastro) + '</b></span></div>' +
+    (dias.length ? '<div class="est-barras" aria-label="Acessos por dia">' + dias.map(d => '<div title="' + esc(dataBR(d.dia)) + ': ' + d.acessos + ' acessos, ' + d.pessoas + ' pessoas"><i style="height:' + Math.max(4, Math.round(100 * d.acessos / mx)) + '%"></i><small>' + esc(String(d.dia).slice(8, 10) + '/' + String(d.dia).slice(5, 7)) + '</small></div>').join('') + '</div>' : vazioP('Ainda não há acessos neste período. Os números começam a aparecer a partir de hoje.')) + '</div>';
+  const portais = !EST.portal && (r.portais || []).length ? '<div class="card">' + cab('grade', 'Por portal') + '<div class="rola"><table class="tb"><thead><tr><th>Portal</th><th>Acessos</th><th>Cliques</th></tr></thead><tbody>' + r.portais.map(p => '<tr><td><b>' + esc(PORTAIS_MAP[p.portal] || p.portal) + '</b></td><td>' + nP(p.acessos) + '</td><td>' + nP(p.cliques) + '</td></tr>').join('') + '</tbody></table></div></div>' : '';
+  const ABAS_E = [['cliques', 'Onde mais clicam'], ['paginas', 'Páginas mais vistas'], ['pessoas', 'Quem acessou'], ['visitantes', 'Visitantes sem cadastro']];
+  const q = norm(EST.q || '');
+  let corpo = '';
+  if (EST.aba === 'cliques') corpo = (r.cliques || []).length ? '<table class="tb"><thead><tr><th>Botão ou link</th><th>Página</th>' + (EST.portal ? '' : '<th>Portal</th>') + '<th>Cliques</th><th>Pessoas</th><th>Sem cadastro</th></tr></thead><tbody>' + r.cliques.map(c => '<tr><td><b>' + esc(c.alvo || '—') + '</b></td><td>' + esc(estPagina(c.portal, c.pagina)) + '</td>' + (EST.portal ? '' : '<td>' + esc(PORTAIS_MAP[c.portal] || c.portal) + '</td>') + '<td>' + nP(c.cliques) + '</td><td>' + nP(c.pessoas) + '</td><td>' + nP(c.sem_cadastro) + '</td></tr>').join('') + '</tbody></table>' : vazioP('Nenhum clique no período.');
+  if (EST.aba === 'paginas') corpo = (r.paginas || []).length ? '<table class="tb"><thead><tr><th>Página</th>' + (EST.portal ? '' : '<th>Portal</th>') + '<th>Visitas</th><th>Pessoas</th><th>Sem cadastro</th></tr></thead><tbody>' + r.paginas.map(c => '<tr><td><b>' + esc(estPagina(c.portal, c.pagina)) + '</b></td>' + (EST.portal ? '' : '<td>' + esc(PORTAIS_MAP[c.portal] || c.portal) + '</td>') + '<td>' + nP(c.visitas) + '</td><td>' + nP(c.pessoas) + '</td><td>' + nP(c.sem_cadastro) + '</td></tr>').join('') + '</tbody></table>' : vazioP('Nenhuma página vista no período.');
+  if (EST.aba === 'pessoas') { const L = (r.pessoas || []).filter(p => !q || norm((p.nome || '') + ' ' + (p.matricula || '')).indexOf(q) >= 0);
+    corpo = L.length ? '<table class="tb"><thead><tr><th>Pessoa</th><th>Matrícula</th><th>Perfil</th><th>Acessos</th><th>Páginas</th><th>Cliques</th><th>Portais</th><th>Último acesso</th><th></th></tr></thead><tbody>' + L.map(p => '<tr><td><b>' + esc(p.nome) + '</b></td><td>' + esc(p.matricula || '') + '</td><td>' + chip(PERFIS_TRK[p.perfil] || p.perfil, 'l') + '</td><td>' + nP(p.acessos) + '</td><td>' + nP(p.paginas) + '</td><td>' + nP(p.cliques) + '</td><td>' + esc((p.portais || '').split(', ').map(x => PORTAIS_MAP[x] || x).join(', ')) + '</td><td>' + estData(p.ultimo) + '</td><td><button class="bt bt-s bt-c" onclick="estVer(\'' + p.pessoa_id + '\',null,\'' + esc(p.nome).replace(/'/g, '') + '\')">Ver o que fez</button></td></tr>').join('') + '</tbody></table>' : vazioP('Ninguém identificado no período.'); }
+  if (EST.aba === 'visitantes') corpo = (r.visitantes || []).length ? '<p class="suave">Pessoas que abriram os portais sem entrar com o cadastro. Cada linha é um aparelho.</p><table class="tb"><thead><tr><th>Visitante</th><th>Veio de</th><th>Aparelho</th><th>Acessos</th><th>Páginas</th><th>Cliques</th><th>Portais</th><th>Último acesso</th><th></th></tr></thead><tbody>' + r.visitantes.map((v, i) => '<tr><td><b>Visitante ' + esc(v.visitante.slice(0, 5).toUpperCase()) + '</b></td><td>' + esc(v.origem || 'Direto / não informado') + '</td><td>' + esc(v.dispositivo || '—') + '</td><td>' + nP(v.acessos) + '</td><td>' + nP(v.paginas) + '</td><td>' + nP(v.cliques) + '</td><td>' + esc((v.portais || '').split(', ').map(x => PORTAIS_MAP[x] || x).join(', ')) + '</td><td>' + estData(v.ultimo) + '</td><td><button class="bt bt-s bt-c" onclick="estVer(null,\'' + esc(v.visitante) + '\',\'Visitante ' + esc(v.visitante.slice(0, 5).toUpperCase()) + '\')">Ver o que fez</button></td></tr>').join('') + '</tbody></table>' : vazioP('Nenhum visitante sem cadastro no período.');
+  $('corpo').innerHTML = filtros + topo + portais + '<div class="card"><div class="cab"><nav class="est-abas">' + ABAS_E.map(a => '<button class="' + (EST.aba === a[0] ? 'on' : '') + '" onclick="EST.aba=\'' + a[0] + '\';estDesenhar()">' + a[1] + '</button>').join('') + '</nav>' +
+    (EST.aba === 'pessoas' ? '<input class="busca" placeholder="Buscar nome ou matrícula…" value="' + esc(EST.q || '') + '" oninput="EST.q=this.value;clearTimeout(EST.tq);EST.tq=setTimeout(()=>{estDesenhar();const b=document.querySelector(\'.est-abas+input\');if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}},250)">' : '') + '</div><div class="rola">' + corpo + '</div></div>';
+}
+async function estVer(pessoa, visitante, nome) {
+  const [de, ate] = estPeriodo();
+  aeiModal('O que ' + esc(nome) + ' fez nos portais', '<p class="vazio">Carregando…</p>', 'aeiFechar()'); $('bAei').style.display = 'none'; const bc = document.querySelector('#mAei .aei-mb .bt-c'); if (bc) bc.textContent = 'Fechar';
+  const { data, error } = await sb.schema('nucleo').rpc('acessos_pessoa', { p_pessoa: pessoa, p_visitante: visitante, p_portal: EST.portal || null, p_de: de, p_ate: ate });
+  const box = document.querySelector('#mAei .aei-mh'); if (!box) return;
+  let h;
+  if (error) h = '<p class="msg erro">' + esc(error.message) + '</p>';
+  else { const d = data || {};
+    h = '<h3 class="ch3" style="margin-top:12px">' + ic('alvo') + 'Onde mais clicou</h3>' + ((d.mais_clicados || []).length ? d.mais_clicados.map(c => '<div class="agl"><div style="flex:1"><b>' + esc(c.alvo || '—') + '</b><small>' + esc(estPagina(EST.portal || 'educa', c.pagina)) + '</small></div>' + chip(c.cliques + (c.cliques === 1 ? ' clique' : ' cliques'), 'l') + '</div>').join('') : vazioP('Nenhum clique.')) +
+      '<h3 class="ch3" style="margin-top:14px">' + ic('olho') + 'Acessos (' + (d.acessos || []).length + ')</h3>' + ((d.acessos || []).length ? '<div class="rola"><table class="tb"><thead><tr><th>Quando</th><th>Portal</th><th>Páginas</th><th>Cliques</th><th>Aparelho</th></tr></thead><tbody>' + d.acessos.map(a => '<tr><td>' + estData(a.inicio) + '</td><td>' + esc(PORTAIS_MAP[a.portal] || a.portal) + '</td><td>' + a.paginas + '</td><td>' + a.cliques + '</td><td>' + esc(a.dispositivo || '—') + '</td></tr>').join('') + '</tbody></table></div>' : '') +
+      '<h3 class="ch3" style="margin-top:14px">' + ic('relogio') + 'Linha do tempo</h3><div class="est-tl">' + ((d.eventos || []).length ? d.eventos.map(e => '<div><small>' + estData(e.em) + '</small><span>' + (e.tipo === 'pagina' ? 'Abriu <b>' + esc(estPagina(e.portal, e.pagina)) + '</b>' : 'Clicou em <b>' + esc(e.alvo || '—') + '</b> <span class="suave">(' + esc(estPagina(e.portal, e.pagina)) + ')</span>') + (EST.portal ? '' : ' · ' + esc(PORTAIS_MAP[e.portal] || e.portal)) + '</span></div>').join('') : vazioP('Nada registrado.')) + '</div>'; }
+  box.insertAdjacentHTML('afterend', '<div class="est-det">' + h + '</div>');
+  const v = document.querySelector('#mAei .vazio'); if (v && v.textContent === 'Carregando…') v.remove();
+}
+document.head.insertAdjacentHTML('beforeend', '<style>' +
+  '.hoje .onl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:left}.onl b{font-size:16px;display:inline}.onl em span{white-space:nowrap;display:inline}.onl small{color:var(--txt2);font-size:12px}.onl em{display:flex;gap:8px;font-style:normal;font-size:12px;color:var(--txt2);flex-basis:100%}.onl em b{font-size:12px;color:var(--roxo)}' +
+  '.onl-p{width:9px;height:9px;border-radius:50%;background:#2f9e66;box-shadow:0 0 0 0 rgba(47,158,102,.5);animation:onlp 2s infinite}@keyframes onlp{70%{box-shadow:0 0 0 7px rgba(47,158,102,0)}100%{box-shadow:0 0 0 0 rgba(47,158,102,0)}}' +
+  '.est-chips{display:flex;flex-wrap:wrap;gap:8px}.est-barras{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:16px;overflow-x:auto}.est-barras>div{flex:1 0 18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.est-barras i{display:block;width:100%;max-width:28px;background:linear-gradient(#a64fd0,#61246d);border-radius:6px 6px 2px 2px}.est-barras small{font-size:10px;color:var(--txt2);margin-top:4px}' +
+  '.est-abas{display:flex;gap:6px;flex-wrap:wrap}.est-abas button{border:1px solid #e3d3ec;background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;color:var(--roxo)}.est-abas button.on{background:var(--roxo);color:#fff;border-color:var(--roxo)}' +
+  '.est-det{margin-top:6px}.est-tl>div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #f1e8f5}.est-tl small{flex:0 0 110px;color:var(--txt2)}' +
+  '</style>');
+// Política de Privacidade: deixa claro o registro de páginas e cliques
+try {
+  LEGAL.privacidade[1].forEach(x => {
+    if (x[0] === 'Quais dados usamos') x[1] = x[1].replace('registros de acesso ao portal (data e hora).', 'registros de acesso ao portal (data e hora, páginas visitadas, botões e links clicados, tipo de aparelho e site de origem). Não registramos o que você digita nos campos.');
+    if (x[0] === 'Para que usamos') x[1] = x[1].replace('e produzir indicadores gerais, sem identificar pessoas, para melhorar os projetos do MAP.', 'acompanhar, pela Gestão Geral, como o portal é usado (acessos, páginas e cliques, inclusive de quem ainda não tem cadastro) para decidir onde investir; e produzir indicadores gerais para melhorar os projetos do MAP. Esses registros são apagados após 180 dias.');
+  });
+} catch (e) {}
 
 </script>
 </body>
