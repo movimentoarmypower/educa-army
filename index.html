@@ -8335,6 +8335,7 @@ async function vcAplicar(n) {
     n.from('vinculos').select('id, funcao, situacao, unidade_id, turma_id, unidade:unidades(nome, slug), turma:turmas(id, nome, tipo, situacao)').eq('pessoa_id', eu).eq('situacao', 'ativo'),
     n.from('inscricoes').select('id, turma_id, situacao, criado_em, turma:turmas(nome, unidade:unidades(nome))').eq('pessoa_id', eu).order('criado_em', { ascending: false })]);
   pessoa = p.data || {}; vinculos = v.data || []; MINHAS_INSC = i.data || [];
+  vcCabecalho(a.id);
   vcTravar();
   document.body.insertAdjacentHTML('afterbegin', '<div class="vc-bar" role="status">' + ic('pessoas') + '<span>Você está vendo o portal como <b>' + esc(pessoa.nome_social || pessoa.nome || a.nome) + '</b> (' + (VC_TIPOS[a.tipo] ? VC_TIPOS[a.tipo][0] : '') + '). Nada é salvo neste modo.</span><button class="bt bt-s" onclick="vcSair()">Voltar à minha visão</button></div>');
   document.body.classList.add('vc-on');
@@ -9251,7 +9252,7 @@ carregarAvisos = async function () {
 document.head.insertAdjacentHTML('beforeend', '<style>.avp{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:4px}.avp-i{display:flex;align-items:flex-start;gap:6px;border:1px solid #e3d3ec;border-radius:12px;padding:7px 10px;cursor:pointer;background:#fff;font-weight:600;font-size:14px}.avp-i input{width:auto!important;margin-top:3px}.avp-i small{display:block;font-weight:400;color:var(--txt2);font-size:12px;max-width:260px}.avp-i:has(input:checked){border-color:var(--vivo,#993bbe);background:#f7eefc}.avp-off{opacity:.5}.avp-off::after{content:"Avisos de turma vão para os alunos e professores da turma.";display:block;width:100%;font-size:12px;color:var(--txt2)}</style>');
 
 </script>
-<script>window.MAP_TRK_CFG={portal:"educa",privacidade:"#privacidade"};</script>
+<script>window.MAP_TRK_CFG={portal:"educa"};</script>
 <script>
 /* ---------- MAP – estatística de acessos, páginas e cliques (todos os portais) – 23/12/2026 ----------
    Registra: abertura do portal, páginas visitadas e textos dos botões/links clicados. Nunca registra o que é digitado. */
@@ -9306,29 +9307,29 @@ document.head.insertAdjacentHTML('beforeend', '<style>.avp{display:flex;flex-wra
       if (!c) { fila = lote.concat(fila); return; }
       if (c.sb && !saindo) {
         c.sb.auth.getSession().then(function (s) { token = s && s.data && s.data.session ? s.data.session.access_token : null; }).catch(function () {});
-        return c.sb.schema('nucleo').rpc('acesso_registrar', corpo).then(function (r) { if (r && r.error && lote.length) fila = lote.concat(fila).slice(0, 200); });
+        return c.sb.schema('nucleo').rpc('acesso_registrar', corpo).then(function (r) { if (r && r.error) { if (lote.length) fila = lote.concat(fila).slice(0, 200); } else registrado = true; });
       }
       return fetch(c.url + '/rest/v1/rpc/acesso_registrar', { method: 'POST', keepalive: !!saindo,
         headers: { 'Content-Type': 'application/json', 'Content-Profile': 'nucleo', apikey: c.chave, Authorization: 'Bearer ' + (token || c.chave) },
-        body: JSON.stringify(corpo) }).catch(function () {});
+        body: JSON.stringify(corpo) }).then(function (r) { if (r && r.ok) registrado = true; }).catch(function () {});
     });
   }
-  setInterval(function () { if (document.visibilityState !== 'hidden') enviar(); }, 10000);
+  // Porta de Entrada e MAP OS: o login é pelo Apps Script; o MAP OS confere a sessão e diz ao banco quem é a pessoa
+  var registrado = false, idOk = lerS('map_trk_id_' + PORTAL, sessionStorage) === sessao, idTentou = 0;
+  function identificar() {
+    if (idOk || !registrado || !CFG.quem || !CFG.api || Date.now() - idTentou < 300000) return;
+    var q = null; try { q = CFG.quem(); } catch (e) {}
+    if (!q || !q.email || !q.token) return;
+    idTentou = Date.now();
+    fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'acessoIdentificar', args: [q.email, q.token, sessao, PORTAL] }) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (j && j.r && j.r.ok) { idOk = true; gravar('map_trk_id_' + PORTAL, sessao, sessionStorage); } }).catch(function () {});
+  }
+  setInterval(function () { if (document.visibilityState !== 'hidden') { enviar(); identificar(); } }, 10000);
   setInterval(function () { if (document.visibilityState !== 'hidden') pagina(); }, 3000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') enviar(true); else enviar(); });
   window.addEventListener('pagehide', function () { enviar(true); });
   function iniciar() { pagina(); setTimeout(enviar, 2500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
-  // Aviso de transparência (uma vez por aparelho)
-  function aviso() {
-    if (lerS('map_trk_aviso', localStorage)) return;
-    var d = document.createElement('div'); d.setAttribute('data-trk-ignorar', '1'); d.setAttribute('role', 'status');
-    d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;max-width:430px;background:#fff;color:#2b1736;border:1px solid #e3d3ec;border-radius:14px;box-shadow:0 8px 28px rgba(64,20,67,.18);padding:12px 14px;font:14px/1.45 Arial,Helvetica,sans-serif';
-    d.innerHTML = 'Para melhorar os projetos do MAP, este portal registra as páginas visitadas e os botões clicados. Não registramos o que você digita.' + (CFG.privacidade ? ' <a href="' + CFG.privacidade + '" style="color:#7b2a92;font-weight:700">Saiba mais</a>.' : '') + ' <button type="button" style="margin-left:6px;background:#7b2a92;color:#fff;border:0;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer">Entendi</button>';
-    d.querySelector('button').onclick = function () { gravar('map_trk_aviso', '1', localStorage); d.remove(); };
-    document.body.appendChild(d);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aviso); else setTimeout(aviso, 800);
 })();
 
 </script>
@@ -9392,7 +9393,10 @@ function estDesenhar() {
     '<label>Portal<select onchange="EST.portal=this.value;telaGestao(\'estatisticas\')"><option value="">Todos os portais</option>' + Object.keys(PORTAIS_MAP).map(k => '<option value="' + k + '"' + (EST.portal === k ? ' selected' : '') + '>' + PORTAIS_MAP[k] + '</option>').join('') + '</select></label>' +
     '<label>Período<select onchange="EST.dias=+this.value;telaGestao(\'estatisticas\')">' + [[1, 'Hoje'], [7, 'Últimos 7 dias'], [30, 'Últimos 30 dias'], [90, 'Últimos 90 dias'], [180, 'Últimos 180 dias'], [0, 'Escolher datas']].map(o => '<option value="' + o[0] + '"' + (EST.dias === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>' +
     (EST.dias ? '' : '<label>De<input type="date" value="' + (EST.de || '') + '" onchange="EST.de=this.value"></label><label>Até<input type="date" value="' + (EST.ate || '') + '" onchange="EST.ate=this.value"></label><button class="bt bt-s" onclick="telaGestao(\'estatisticas\')">Ver</button>') +
-    '<p class="suave" style="flex:1 1 260px;margin:0">Os registros ficam guardados por 180 dias. O que as pessoas digitam nunca é registrado.</p></div>';
+    '<p class="suave" style="flex:1 1 260px;margin:0">O detalhe com nomes fica disponível por 180 dias. Os números gerais, sem nomes, ficam guardados para sempre. O que as pessoas digitam nunca é registrado.</p></div>' +
+    '<div class="card"><div class="cab"><h3>' + ic('pasta') + 'Baixar planilha (abre no Excel e no Google Planilhas)</h3></div><div class="est-dl">' +
+    [['eventos', 'Tudo o que aconteceu no período', 'cada página aberta e cada clique, com data, hora e pessoa'], ['pessoas', 'Quem acessou', 'nome, matrícula, acessos, páginas e cliques'], ['visitantes', 'Visitantes sem cadastro', 'origem, aparelho, acessos e cliques'],
+     ['cliques', 'Onde mais clicam', 'botões e links mais clicados'], ['paginas', 'Páginas mais vistas', 'visitas por página'], ['por_dia', 'Histórico por dia, desde o início', 'números gerais, sem nomes, guardados para sempre']].map(x => '<button class="bt bt-s bt-c" onclick="estBaixar(\'' + x[0] + '\')"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>').join('') + '</div><div id="msgEst" class="msg"></div></div>';
   const topo = '<div class="pvtopo">' + stat('olho', nP(s.acessos), 'Acessos', 'l') + stat('pessoas', nP(s.pessoas), 'Pessoas identificadas', 'v') + stat('globo', nP(s.visitantes_unicos), 'Visitantes únicos', 'b') + stat('doc', nP(s.paginas), 'Páginas vistas', 'a') + stat('alvo', nP(s.cliques), 'Cliques', 'v') + '</div>' +
     '<div class="card"><div class="est-chips">' + Object.keys(PERFIS_TRK).map(k => '<span class="chip l">' + PERFIS_TRK[k] + ': <b>' + nP(s[k]) + '</b></span>').join('') + '<span class="chip c">Celular: <b>' + nP(s.celular) + '</b></span><span class="chip c">Computador: <b>' + nP(s.computador) + '</b></span><span class="chip a">Acessos sem cadastro: <b>' + nP(s.sem_cadastro) + '</b></span></div>' +
     (dias.length ? '<div class="est-barras" aria-label="Acessos por dia">' + dias.map(d => '<div title="' + esc(dataBR(d.dia)) + ': ' + d.acessos + ' acessos, ' + d.pessoas + ' pessoas"><i style="height:' + Math.max(4, Math.round(100 * d.acessos / mx)) + '%"></i><small>' + esc(String(d.dia).slice(8, 10) + '/' + String(d.dia).slice(5, 7)) + '</small></div>').join('') + '</div>' : vazioP('Ainda não há acessos neste período. Os números começam a aparecer a partir de hoje.')) + '</div>';
@@ -9427,15 +9431,54 @@ document.head.insertAdjacentHTML('beforeend', '<style>' +
   '.onl-p{width:9px;height:9px;border-radius:50%;background:#2f9e66;box-shadow:0 0 0 0 rgba(47,158,102,.5);animation:onlp 2s infinite}@keyframes onlp{70%{box-shadow:0 0 0 7px rgba(47,158,102,0)}100%{box-shadow:0 0 0 0 rgba(47,158,102,0)}}' +
   '.est-chips{display:flex;flex-wrap:wrap;gap:8px}.est-barras{display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:16px;overflow-x:auto}.est-barras>div{flex:1 0 18px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}.est-barras i{display:block;width:100%;max-width:28px;background:linear-gradient(#a64fd0,#61246d);border-radius:6px 6px 2px 2px}.est-barras small{font-size:10px;color:var(--txt2);margin-top:4px}' +
   '.est-abas{display:flex;gap:6px;flex-wrap:wrap}.est-abas button{border:1px solid #e3d3ec;background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;color:var(--roxo)}.est-abas button.on{background:var(--roxo);color:#fff;border-color:var(--roxo)}' +
+  '.est-dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.est-dl .bt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;height:auto;padding:10px 14px}.est-dl small{font-weight:400;color:var(--txt2);font-size:12px}' +
   '.est-det{margin-top:6px}.est-tl>div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #f1e8f5}.est-tl small{flex:0 0 110px;color:var(--txt2)}' +
   '</style>');
 // Política de Privacidade: deixa claro o registro de páginas e cliques
 try {
   LEGAL.privacidade[1].forEach(x => {
     if (x[0] === 'Quais dados usamos') x[1] = x[1].replace('registros de acesso ao portal (data e hora).', 'registros de acesso ao portal (data e hora, páginas visitadas, botões e links clicados, tipo de aparelho e site de origem). Não registramos o que você digita nos campos.');
-    if (x[0] === 'Para que usamos') x[1] = x[1].replace('e produzir indicadores gerais, sem identificar pessoas, para melhorar os projetos do MAP.', 'acompanhar, pela Gestão Geral, como o portal é usado (acessos, páginas e cliques, inclusive de quem ainda não tem cadastro) para decidir onde investir; e produzir indicadores gerais para melhorar os projetos do MAP. Esses registros são apagados após 180 dias.');
+    if (x[0] === 'Para que usamos') x[1] = x[1].replace('e produzir indicadores gerais, sem identificar pessoas, para melhorar os projetos do MAP.', 'acompanhar, pela Gestão Geral, como o portal é usado (acessos, páginas e cliques, inclusive de quem ainda não tem cadastro) para decidir onde investir; e produzir indicadores gerais para melhorar os projetos do MAP. Os registros que identificam a pessoa ficam disponíveis por até 180 dias; depois, ficam guardados apenas os números gerais, sem identificar ninguém.');
   });
 } catch (e) {}
+
+/* Download das estatísticas (CSV com ponto e vírgula, abre direto no Excel) */
+function estCSV(linhas, cols) {
+  const q = v => { v = v == null ? '' : String(v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return '\ufeff' + [cols.map(c => q(c[1])).join(';')].concat(linhas.map(l => cols.map(c => q(typeof c[0] === 'function' ? c[0](l) : l[c[0]])).join(';'))).join('\r\n');
+}
+function estSalvar(nome, texto) {
+  const a = document.createElement('a'); a.setAttribute('data-trk-ignorar', '1'); a.href = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' })); a.download = nome;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function estBaixar(tipo) {
+  const [de, ate] = estPeriodo(), r = EST.r || {}, P = x => PORTAIS_MAP[x] || x, PF = x => PERFIS_TRK[x] || x;
+  const nome = 'Estatisticas_MAP_' + tipo + '_' + (EST.portal || 'todos') + '_' + (tipo === 'por_dia' ? 'historico' : (de || '') + '_a_' + (ate || '')) + '.csv';
+  let linhas, cols;
+  msg('msgEst', 'Preparando a planilha…');
+  if (tipo === 'eventos' || tipo === 'por_dia') {
+    const { data, error } = await sb.schema('nucleo').rpc('acessos_exportar', { p_tipo: tipo, p_portal: EST.portal || null, p_de: tipo === 'por_dia' ? null : de, p_ate: tipo === 'por_dia' ? null : ate });
+    if (error) return msg('msgEst', 'Não foi possível baixar: ' + error.message, 'erro');
+    linhas = data || [];
+    cols = tipo === 'eventos' ? [['Data e hora', 'Data e hora'], [l => P(l.Portal), 'Portal'], ['Ação', 'Ação'], [l => estPagina(l.Portal, l['Página']), 'Página'], ['Botão ou link', 'Botão ou link'], ['Pessoa', 'Pessoa'], ['Matrícula', 'Matrícula'], [l => PF(l.Perfil), 'Perfil'], ['Aparelho', 'Aparelho'], ['Veio de', 'Veio de']]
+      : [['Dia', 'Dia'], [l => P(l.Portal), 'Portal'], [l => PF(l.Perfil), 'Perfil'], ['Acessos', 'Acessos'], ['Pessoas ou visitantes', 'Pessoas ou visitantes'], ['Páginas vistas', 'Páginas vistas'], ['Cliques', 'Cliques']];
+  } else if (tipo === 'pessoas') { linhas = r.pessoas || []; cols = [['nome', 'Pessoa'], ['matricula', 'Matrícula'], [l => PF(l.perfil), 'Perfil'], ['acessos', 'Acessos'], ['paginas', 'Páginas'], ['cliques', 'Cliques'], [l => (l.portais || '').split(', ').map(P).join(', '), 'Portais'], [l => estData(l.ultimo), 'Último acesso']]; }
+  else if (tipo === 'visitantes') { linhas = r.visitantes || []; cols = [[l => 'Visitante ' + String(l.visitante).slice(0, 5).toUpperCase(), 'Visitante'], ['origem', 'Veio de'], ['dispositivo', 'Aparelho'], ['acessos', 'Acessos'], ['paginas', 'Páginas'], ['cliques', 'Cliques'], [l => (l.portais || '').split(', ').map(P).join(', '), 'Portais'], [l => estData(l.ultimo), 'Último acesso']]; }
+  else if (tipo === 'cliques') { linhas = r.cliques || []; cols = [['alvo', 'Botão ou link'], [l => estPagina(l.portal, l.pagina), 'Página'], [l => P(l.portal), 'Portal'], ['cliques', 'Cliques'], ['pessoas', 'Pessoas'], ['sem_cadastro', 'Sem cadastro']]; }
+  else { linhas = r.paginas || []; cols = [[l => estPagina(l.portal, l.pagina), 'Página'], [l => P(l.portal), 'Portal'], ['visitas', 'Visitas'], ['pessoas', 'Pessoas'], ['sem_cadastro', 'Sem cadastro']]; }
+  if (!linhas.length) return msg('msgEst', 'Não há dados para baixar neste período.', 'erro');
+  estSalvar(nome, estCSV(linhas, cols));
+  msg('msgEst', 'Planilha baixada: ' + linhas.length + (linhas.length === 1 ? ' linha.' : ' linhas.'), 'ok');
+}
+
+/* "Ver como" de verdade: o banco passa a responder como a pessoa escolhida (só leitura) */
+function vcCabecalho(id) {
+  try {
+    const h = sb && sb.rest && sb.rest.headers; if (!h) return;
+    if (typeof Headers !== 'undefined' && h instanceof Headers) { if (id) h.set('x-map-ver-como', id); else h.delete('x-map-ver-como'); }
+    else { if (id) h['x-map-ver-como'] = id; else delete h['x-map-ver-como']; }
+  } catch (e) {}
+}
 
 </script>
 </body>
