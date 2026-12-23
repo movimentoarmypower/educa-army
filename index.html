@@ -1636,7 +1636,7 @@ async function telaAluno(aba) {
   $('tela').innerHTML = banner(aba === 'visao' ? 'camadas' : nm[1], aba === 'visao' ? 'Área do <span class="ouro">Aluno</span>' : trilha('Área do Aluno', nm[2]), SUB_ALUNO[aba]) + abas('aluno', ABAS_ALUNO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
   DAL = await dadosAluno();
   if (!ALU.turma || !DAL.ts.find(t => t.id === ALU.turma)) ALU.turma = DAL.ts.length ? DAL.ts[0].id : '';
-  ({ visao: alVisao, turmas: alTurmas, aulas: alAulas, materiais: alMateriais, atividades: alAtividades, avaliacoes: alAvaliacoes, notas: alNotas, pagamentos: alPagamentos, historico: alHistorico, intensivao: alIntensivao }[aba])(DAL);
+  ({ visao: alVisao, turmas: alTurmas, aulas: alAulas, materiais: alMateriais, atividades: alAtividades, avaliacoes: alAvaliacoes, notas: alNotas, pagamentos: alPagamentos, historico: alHistorico, intensivao: alIntensivao, acervo: alAcervo }[aba])(DAL);
 }
 const semTurmaAluno = () => vazioBox('capelo', 'Você ainda não está em nenhuma turma', 'Quando a sua inscrição for aceita, a turma aparece aqui com as aulas, os materiais, as atividades, as notas e o pagamento.', '<a class="bt" href="#turmas" style="margin-top:6px">Ver turmas com inscrições abertas</a>');
 function selTurmaAluno(D, aba, todas) {
@@ -2737,7 +2737,7 @@ async function telaGestao(aba) {
   $('tela').innerHTML = banner(aba === 'painel' ? 'pessoas' : nm[1], aba === 'painel' ? 'Gestão <span class="ouro">Geral</span>' : trilha('Gestão Geral', nm[2]), SUB_GESTAO[aba], relogioHoje()) +
     abas('gestao', ABAS_GESTAO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
   await carregarGestao();
-  ({ painel: gsPainel, turmas: gsTurmas, professores: gsProfessores, alunos: gsAlunos, inscricoes: gsInscricoes, pagamentos: gsPagamentos, equipe: gsEquipe, permissoes: gsPermissoes, avisos: gsAvisos, denuncias: gsDenuncias, acessos: gsAcessos }[aba])();
+  ({ painel: gsPainel, turmas: gsTurmas, professores: gsProfessores, alunos: gsAlunos, inscricoes: gsInscricoes, pagamentos: gsPagamentos, acervo: gsAcervo, equipe: gsEquipe, permissoes: gsPermissoes, avisos: gsAvisos, denuncias: gsDenuncias, acessos: gsAcessos }[aba])();
 }
 function tabelaInscricoes(l) {
   return l.length ? '<div class="rola"><table class="tb"><thead><tr><th>Pessoa</th><th>Matrícula</th><th>Turma</th><th>Pedido em</th><th>Decisão</th></tr></thead><tbody>' + l.map(i =>
@@ -8352,6 +8352,116 @@ document.head.insertAdjacentHTML('beforeend', '<style>.vc-bar{position:sticky;to
 function profsTurma(vs, tid) {
   const L = vs.filter(v => v.turma_id === tid && DOCENTE.indexOf(v.funcao) >= 0 && v.pessoa).map(v => (v.pessoa.nome_social || v.pessoa.nome).split(' ').slice(0, 2).join(' '));
   return L.length ? esc(L.join(', ')) : chip('Sem professor', 'r');
+}
+
+/* ---------- Acervo pago depois do fim da turma (23/12/2026) ----------
+   O aluno que fez a turma paga o professor direto (link do professor) e faz a doação ao MAP direto (link do MAP).
+   Gestão Geral, Conselho e Coordenação configuram e conferem os comprovantes. */
+ABAS_GESTAO.push(['acervo', 'pasta', 'Acervo pago']);
+SUBMENU.gestao.push(['gestao-acervo', 'pasta', 'Acervo pago']);
+SUB_GESTAO.acervo = 'Gravações e materiais das turmas encerradas, abertos para ex-alunos por uma mensalidade combinada com o professor.';
+ABAS_ALUNO.push(['acervo', 'pasta', 'Acervo']);
+SUB_ALUNO.acervo = 'Reveja as gravações, os materiais e as atividades das turmas que você já fez.';
+let ACV = { cfg: [], ass: [], nomes: {}, tid: '' };
+const reaisAcv = v => 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+async function gsAcervo() {
+  const e = sb.schema('educa');
+  const [{ data: cfg }, { data: ass }] = await Promise.all([e.from('acervo_turma').select('*'), e.from('acervo_assinaturas').select('*').order('criado_em', { ascending: false })]);
+  ACV.cfg = cfg || []; ACV.ass = ass || [];
+  const pids = Array.from(new Set(ACV.ass.map(a => a.pessoa_id)));
+  const { data: ps } = pids.length ? await sb.schema('nucleo').from('pessoas').select('id, nome, nome_social, codigo_map').in('id', pids) : { data: [] };
+  ACV.nomes = {}; (ps || []).forEach(p => { ACV.nomes[p.id] = p; });
+  const hoje = new Date().toISOString().slice(0, 10), nomeT = id => { const t = EQ.turmas.find(x => x.id === id); return t ? t.nome : 'Turma'; };
+  const emDia = tid => new Set(ACV.ass.filter(a => a.turma_id === tid && a.situacao === 'liberado' && a.valido_ate >= hoje).map(a => a.pessoa_id)).size;
+  const pend = ACV.ass.filter(a => a.situacao === 'informado'), abertos = ACV.cfg.filter(c => c.ativo);
+  const nomeP = id => { const p = ACV.nomes[id]; return p ? (p.nome_social || p.nome) : 'Aluno(a)'; };
+  const ord = EQ.turmas.slice().sort((a, b) => (b.situacao === 'encerrada') - (a.situacao === 'encerrada') || a.nome.localeCompare(b.nome));
+  $('corpo').innerHTML = '<div class="pvtopo">' + stat('pasta', abertos.length, 'Turmas com acervo aberto', 'l') + stat('check', abertos.reduce((s, c) => s + emDia(c.turma_id), 0), 'Assinaturas em dia', 'v') + stat('relogio', pend.length, 'Comprovantes para conferir', 'a') + '</div>' +
+    '<div class="card fl" style="gap:14px"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:var(--lil2);display:grid;place-items:center;color:var(--vivo)">' + ic('escudo') + '</span><p class="suave" style="flex:1 1 360px">Como funciona: a coordenação combina com o professor e abre o acervo da turma. Quem foi aluno da turma paga <b>dois links</b>: a parte do professor vai direto para ele e a doação vai direto para o MAP. Ninguém repassa dinheiro. Depois de conferir os dois comprovantes, toque em <b>Liberar 1 mês</b>.</p></div>' +
+    '<div class="card">' + cab('relogio', 'Comprovantes para conferir (' + pend.length + ')') + (pend.length ? pend.map(a => '<div class="turma"><div class="n"><b>' + esc(nomeP(a.pessoa_id)) + '</b><p class="suave">' + esc(nomeT(a.turma_id)) + ' · enviado em ' + esc(dataBR(a.criado_em)) + (a.observacao ? ' · ' + esc(a.observacao) : '') + '</p></div>' +
+      (a.comprovante_professor ? '<a class="bt bt-s bt-c" href="' + esc(a.comprovante_professor) + '" target="_blank" rel="noopener">Comprovante do professor</a>' : '<span class="suave">Sem comprovante do professor</span>') +
+      (a.comprovante_map ? '<a class="bt bt-s bt-c" href="' + esc(a.comprovante_map) + '" target="_blank" rel="noopener">Comprovante da doação</a>' : '<span class="suave">Sem comprovante da doação</span>') +
+      '<button class="bt bt-s" onclick="acvDecidir(\'' + a.id + '\',\'liberado\')">Liberar 1 mês</button><button class="bt bt-s bt-c" onclick="acvDecidir(\'' + a.id + '\',\'recusado\')">Recusar</button></div>').join('') : vazioP('Nenhum comprovante aguardando.')) + '</div>' +
+    '<div class="card">' + cab('capelo', 'Turmas') + '<div class="rola"><table class="tb"><thead><tr><th>Turma</th><th>Projeto</th><th>Situação da turma</th><th>Acervo</th><th>Valor por mês</th><th>Assinaturas em dia</th><th></th></tr></thead><tbody>' +
+      ord.map(t => { const c = ACV.cfg.find(x => x.turma_id === t.id); return '<tr><td><b>' + esc(t.nome) + '</b></td><td>' + esc(nomeProjeto(t)) + '</td><td>' + esc(SIT_TURMA[t.situacao] || t.situacao) + '</td><td>' + (c && c.ativo ? chip('Aberto', 'v') : c ? chip('Fechado', 'c') : '—') + '</td><td>' + (c ? reaisAcv(+c.valor_professor + +c.valor_map) + '<br><span class="suave">' + reaisAcv(c.valor_professor) + ' prof. + ' + reaisAcv(c.valor_map) + ' MAP</span>' : '—') + '</td><td>' + (c ? emDia(t.id) : '—') + '</td><td><button class="bt bt-s ' + (c ? 'bt-c' : '') + '" onclick="acvConfig(\'' + t.id + '\')">' + (c ? 'Configurar' : 'Abrir acervo') + '</button></td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+}
+async function acvDecidir(id, sit) {
+  let obs = null;
+  if (sit === 'recusado') { obs = prompt('Motivo (o aluno vai ver):', 'Comprovante não confere.'); if (obs === null) return; }
+  const o = { situacao: sit }; if (obs) o.observacao = obs;
+  const { error } = await sb.schema('educa').from('acervo_assinaturas').update(o).eq('id', id);
+  if (error) return alert(/policy|permission/i.test(error.message) ? 'Só a Gestão Geral, o Conselho e a coordenação podem conferir.' : 'Não foi possível: ' + error.message);
+  telaGestao('acervo');
+}
+const ACV_S = [['ativo', 'Acervo aberto para quem foi aluno desta turma', 'check', { txt: 'Acervo aberto para quem foi aluno desta turma' }, false, 'w'], ['professor_de_acordo', 'O professor concordou', 'check', { txt: 'O professor concordou com o acervo e com o valor' }, false, 'w'],
+  ['valor_professor', 'Valor para o professor (R$ por mês)', 'number', { min: 0 }, true], ['valor_map', 'Doação ao MAP (R$ por mês)', 'number', { min: 0 }, true],
+  ['link_professor', 'Link de pagamento do professor (assinatura mensal)', 'url', { ph: 'https://' }, false, 'w'], ['link_map', 'Link de doação do MAP', 'url', { ph: 'https://' }, false, 'w'],
+  ['abre_gravacoes', 'Gravações', 'check', { txt: 'Abrir as gravações das aulas' }], ['abre_materiais', 'Materiais', 'check', { txt: 'Abrir os materiais e apostilas' }], ['abre_atividades', 'Atividades', 'check', { txt: 'Abrir atividades e avaliações (só para rever)' }],
+  ['observacao', 'Combinado com o professor (anotação interna)', 'textarea', { max: 500 }, false, 'w']];
+async function acvConfig(tid) {
+  if (!ACV.cfg.length) { const { data } = await sb.schema('educa').from('acervo_turma').select('*'); ACV.cfg = data || []; }
+  const t = EQ.turmas.find(x => x.id === tid), c = ACV.cfg.find(x => x.turma_id === tid);
+  const ult = ACV.cfg.filter(x => x.link_map).sort((a, b) => String(b.atualizado_em).localeCompare(String(a.atualizado_em)))[0];
+  ACV.tid = tid;
+  const o = c || { ativo: false, professor_de_acordo: false, valor_professor: 10, valor_map: 5, link_map: ult ? ult.link_map : '', abre_gravacoes: true, abre_materiais: true, abre_atividades: true };
+  aeiModal('Acervo pago – ' + esc(t ? t.nome : ''), '<p class="suave" style="margin-bottom:10px">Combine com o professor antes de abrir. O professor cria no aplicativo dele uma <b>assinatura mensal</b> com a parte dele e passa o link para a coordenação. A doação usa o link do MAP. O aluno vê os dois links e o total.</p>' + ltCampos('acv', ACV_S, o) + '<p class="destaque" id="acvTot" style="margin-top:10px"></p>', 'acvSalvar()');
+  const tot = () => { $('acvTot').textContent = 'Total para o aluno: ' + reaisAcv((+$('acv_valor_professor').value || 0) + (+$('acv_valor_map').value || 0)) + ' por mês.'; };
+  ['acv_valor_professor', 'acv_valor_map'].forEach(k => $(k).addEventListener('input', tot)); tot();
+}
+async function acvSalvar() {
+  const b = $('bAei'); b.disabled = true;
+  try {
+    const o = await ltLer('acv', ACV_S);
+    if (o.ativo && (!o.link_professor || !o.link_map)) throw 'Para abrir o acervo, cole os dois links: o do professor e o da doação ao MAP.';
+    if (o.ativo && !o.professor_de_acordo) throw 'Marque que o professor concordou antes de abrir o acervo.';
+    o.turma_id = ACV.tid;
+    const { error } = await sb.schema('educa').from('acervo_turma').upsert(o, { onConflict: 'turma_id' });
+    if (error) throw /policy|permission/i.test(error.message) ? 'Só a Gestão Geral, o Conselho e a coordenação do projeto podem configurar o acervo.' : (error.message.length < 200 ? error.message : 'Não foi possível salvar agora.');
+    aeiFechar(); telaGestao('acervo');
+  } catch (e) { msg('msgAei', typeof e === 'string' ? e : 'Não foi possível salvar agora.', 'erro'); }
+  b.disabled = false;
+}
+async function alAcervo() {
+  const { data, error } = await sb.schema('educa').rpc('acervo_disponiveis');
+  const L = error ? [] : (data || []), hoje = new Date().toISOString().slice(0, 10);
+  if (!L.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('pasta', 'Nenhum acervo disponível', 'Quando uma turma que você fez terminar e a coordenação abrir o acervo, você pode assinar por um mês para rever as gravações, os materiais e as atividades.') + '</div>'; return; }
+  if (!ACV.tid || !L.find(x => x.turma_id === ACV.tid)) ACV.tid = L[0].turma_id;
+  const x = L.find(y => y.turma_id === ACV.tid), lib = x.liberado_ate && x.liberado_ate >= hoje;
+  const abre = [x.abre_gravacoes && 'gravações', x.abre_materiais && 'materiais', x.abre_atividades && 'atividades e avaliações'].filter(Boolean).join(', ');
+  $('corpo').innerHTML = (L.length > 1 ? '<label class="flt">Turma: <select onchange="ACV.tid=this.value;telaAluno(\'acervo\')">' + L.map(y => '<option value="' + y.turma_id + '"' + (y.turma_id === ACV.tid ? ' selected' : '') + '>' + esc(y.turma) + '</option>').join('') + '</select></label>' : '') +
+    '<div class="card"><div class="cab"><h3>' + ic('pasta') + esc(x.turma) + '</h3>' + (lib ? chip('Acesso liberado até ' + dataBR(x.liberado_ate), 'v') : x.aguardando ? chip('Comprovantes em conferência', 'a') : chip('Acesso fechado', 'c')) + '</div><p class="suave">' + esc(x.projeto) + ' · Inclui: ' + esc(abre) + '.</p></div>' +
+    (lib ? '<div id="acvCont"><p class="vazio">Carregando o acervo…</p></div>' :
+      '<div class="card"><h3 class="ch3">' + ic('cartao') + 'Como liberar o acesso por 1 mês (' + reaisAcv(+x.valor_professor + +x.valor_map) + ')</h3>' +
+      (x.ultima && x.ultima.situacao === 'recusado' ? '<p class="destaque">Seu último envio não foi aceito' + (x.ultima.obs ? ': ' + esc(x.ultima.obs) : '') + '. Envie de novo.</p>' : '') +
+      '<ol class="passos"><li><b>Pague a parte do professor (' + reaisAcv(x.valor_professor) + ').</b> O valor vai direto para o professor.<br><a class="bt bt-s" href="' + esc(x.link_professor) + '" target="_blank" rel="noopener">Pagar o professor ↗</a></li>' +
+      '<li><b>Faça a doação ao MAP (' + reaisAcv(x.valor_map) + ').</b> A doação vai direto para o MAP.<br><a class="bt bt-s" href="' + esc(x.link_map) + '" target="_blank" rel="noopener">Doar ao MAP ↗</a></li>' +
+      '<li><b>Envie os dois comprovantes aqui.</b> Cole o link de cada comprovante (ou do print salvo no Google Drive).</li></ol>' +
+      (x.aguardando ? '<p class="suave">Você já enviou os comprovantes. A coordenação confere e libera o acesso.</p>' :
+        '<div class="form"><div class="l2"><label for="acvCp">Link do comprovante do professor</label><input id="acvCp" placeholder="https://"></div><div class="l2"><label for="acvCm">Link do comprovante da doação</label><input id="acvCm" placeholder="https://"></div><div class="l3"><label for="acvOb">Observação (opcional)</label><input id="acvOb"></div></div><p style="margin-top:12px"><button class="bt" id="bAcv" onclick="acvEnviar()">Enviar comprovantes</button></p><div id="msgAcv" class="msg"></div>') + '</div>');
+  if (lib) acvMostrar(x.turma_id);
+}
+async function acvEnviar() {
+  const cp = $('acvCp').value.trim(), cm = $('acvCm').value.trim();
+  if (!cp || !cm) return msg('msgAcv', 'Cole os dois comprovantes: o do professor e o da doação.', 'erro');
+  if (!urlOk(cp) || !urlOk(cm)) return msg('msgAcv', 'Os links precisam começar com https://', 'erro');
+  $('bAcv').disabled = true;
+  const { error } = await sb.schema('educa').from('acervo_assinaturas').insert({ turma_id: ACV.tid, comprovante_professor: cp, comprovante_map: cm, observacao: $('acvOb').value.trim() || null });
+  $('bAcv').disabled = false;
+  if (error) return msg('msgAcv', 'Não foi possível enviar: ' + error.message, 'erro');
+  telaAluno('acervo');
+}
+async function acvMostrar(tid) {
+  const { data: r } = await sb.schema('educa').rpc('acervo_conteudo', { p_turma: tid });
+  if (!r || !r.ok) { $('acvCont').innerHTML = '<div class="card">' + vazioP(r && r.motivo || 'Não foi possível abrir o acervo agora.') + '</div>'; return; }
+  const lnk = (u, t) => u ? '<a class="bt bt-s bt-c" href="' + esc(u) + '" target="_blank" rel="noopener">' + t + ' ↗</a>' : '';
+  const nota = n => n == null ? '' : chip('Sua nota: ' + String(n).replace('.', ','), 'l');
+  const bloco = (icone, tit, L, f) => L.length ? '<div class="card">' + cab(icone, tit + ' (' + L.length + ')') + L.map(f).join('') + '</div>' : '';
+  $('acvCont').innerHTML = bloco('video', 'Gravações', r.gravacoes, g => '<div class="agl"><div style="flex:1;min-width:0"><b>' + esc(g.titulo) + '</b><small>' + (g.inicio ? esc(dataBR(g.inicio)) : '') + (g.duracao ? ' · ' + g.duracao + ' min' : '') + '</small></div>' + lnk(g.link, 'Assistir') + '</div>') +
+    bloco('pasta', 'Materiais', r.materiais, m => '<div class="agl"><div style="flex:1;min-width:0"><b>' + esc(m.titulo) + '</b><small>' + esc(m.descricao || m.tipo || '') + '</small></div>' + lnk(m.link, 'Abrir') + '</div>') +
+    bloco('doc', 'Atividades', r.atividades, a => '<div class="agl"><div style="flex:1;min-width:0"><b>' + esc(a.titulo) + '</b><small>' + esc((a.enunciado || '').slice(0, 160)) + '</small></div>' + nota(a.minha_nota) + lnk(a.link, 'Abrir') + '</div>') +
+    bloco('check', 'Avaliações', r.avaliacoes, v => '<div class="agl"><div style="flex:1;min-width:0"><b>' + esc(v.titulo) + '</b><small>' + esc(v.instrucoes || '') + '</small></div>' + nota(v.minha_nota) + '</div>') ||
+    '<div class="card">' + vazioP('O acervo desta turma ainda não tem conteúdo publicado.') + '</div>';
 }
 </script>
 </body>
