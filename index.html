@@ -1353,7 +1353,7 @@ async function entrarNoPortal() {
   await vcAplicar(n);
   if (!vinculos.some(x => x.funcao !== 'aluno')) {
     const m = await conferirMembroMAP();
-    if (!m.membro) { const u = (await sb.auth.getUser()).data.user; telaSemMatricula('Educa Army', u && u.email); return; }
+    if (!m.membro) { const rp = await respPendentes(); if (rp.length) { fecharLogin(); respTela(rp); return; } const u = (await sb.auth.getUser()).data.user; telaSemMatricula('Educa Army', u && u.email); return; }
   }
   const nome = pessoa.nome_social || pessoa.nome || '';
   $('ola').textContent = nome; if (typeof MAPC !== 'undefined') MAPC.nome(nome);
@@ -1636,7 +1636,7 @@ async function telaAluno(aba) {
   $('tela').innerHTML = banner(aba === 'visao' ? 'camadas' : nm[1], aba === 'visao' ? 'Área do <span class="ouro">Aluno</span>' : trilha('Área do Aluno', nm[2]), SUB_ALUNO[aba]) + abas('aluno', ABAS_ALUNO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
   DAL = await dadosAluno();
   if (!ALU.turma || !DAL.ts.find(t => t.id === ALU.turma)) ALU.turma = DAL.ts.length ? DAL.ts[0].id : '';
-  ({ visao: alVisao, turmas: alTurmas, aulas: alAulas, materiais: alMateriais, atividades: alAtividades, avaliacoes: alAvaliacoes, notas: alNotas, pagamentos: alPagamentos, historico: alHistorico, intensivao: alIntensivao, acervo: alAcervo }[aba])(DAL);
+  ({ visao: alVisao, turmas: alTurmas, aulas: alAulas, materiais: alMateriais, atividades: alAtividades, avaliacoes: alAvaliacoes, notas: alNotas, pagamentos: alPagamentos, historico: alHistorico, intensivao: alIntensivao, acervo: alAcervo, termos: alTermos }[aba])(DAL);
 }
 const semTurmaAluno = () => vazioBox('capelo', 'Você ainda não está em nenhuma turma', 'Quando a sua inscrição for aceita, a turma aparece aqui com as aulas, os materiais, as atividades, as notas e o pagamento.', '<a class="bt" href="#turmas" style="margin-top:6px">Ver turmas com inscrições abertas</a>');
 function selTurmaAluno(D, aba, todas) {
@@ -2741,7 +2741,7 @@ async function telaGestao(aba) {
 }
 function tabelaInscricoes(l) {
   return l.length ? '<div class="rola"><table class="tb"><thead><tr><th>Pessoa</th><th>Matrícula</th><th>Turma</th><th>Pedido em</th><th>Decisão</th></tr></thead><tbody>' + l.map(i =>
-    '<tr><td><b>' + esc(i.pessoa ? i.pessoa.nome : '') + '</b>' + (i.situacao === 'espera' ? '<br>' + chip('Lista de espera', 'a') : '') + '</td><td>' + esc(i.pessoa ? i.pessoa.codigo_map : '') + '</td><td>' + esc(i.turma.nome) + '<br><span class="suave">' + esc(i.turma.unidade.nome) + '</span></td><td>' + esc(dataBR(i.criado_em)) + '</td>' +
+    '<tr><td><b>' + esc(i.pessoa ? i.pessoa.nome : '') + '</b>' + termoChip(i) + (i.situacao === 'espera' ? '<br>' + chip('Lista de espera', 'a') : '') + '</td><td>' + esc(i.pessoa ? i.pessoa.codigo_map : '') + '</td><td>' + esc(i.turma.nome) + '<br><span class="suave">' + esc(i.turma.unidade.nome) + '</span></td><td>' + esc(dataBR(i.criado_em)) + '</td>' +
     '<td><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt bt-s" onclick="decidir(\'' + i.id + '\',\'aceita\',this)">Aprovar</button>' + (i.situacao === 'solicitada' ? '<button class="bt bt-s bt-c" onclick="decidir(\'' + i.id + '\',\'espera\',this)">Espera</button>' : '') + '<button class="bt bt-s bt-c" onclick="decidir(\'' + i.id + '\',\'recusada\',this)">Recusar</button></span></td></tr>').join('') + '</tbody></table></div>'
     : vazioBox('lista', 'Nenhuma inscrição aguardando decisão', 'Os pedidos de vaga das turmas aparecem aqui para aprovar, colocar na lista de espera ou recusar.');
 }
@@ -8642,6 +8642,407 @@ async function acvMostrar(tid) {
   };
   document.head.insertAdjacentHTML('beforeend', '<style>.pub-fundo{position:fixed;inset:0;z-index:300;background:rgba(30,10,40,.55);display:grid;place-items:center;padding:16px}.pub-caixa{background:#fff;color:#2a1633;border-radius:18px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:92vh;overflow:auto}.pub-caixa h3{margin:0 0 4px;font-size:19px}.pub-sub{margin:0 0 12px;color:#6b5a73;font-size:13px}.pub-op{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e6d9ec;border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}.pub-op:has(input:checked){border-color:#7b2a92;background:#f7effa}.pub-op input{margin-top:4px;accent-color:#7b2a92;width:auto!important;flex:none;height:auto}.pub-op span{display:flex;flex-direction:column}.pub-op small{color:#6b5a73;font-size:12.5px}.pub-q{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px 30px}.pub-q label{display:flex;flex-direction:column;font-size:12.5px;font-weight:600;gap:4px}.pub-q input{padding:8px 10px;border:1.5px solid #e6d9ec;border-radius:10px;font:inherit}.pub-q small{flex-basis:100%;color:#6b5a73;font-size:12px}.pub-msg{color:#b3261e;font-size:13px;min-height:1em;margin:6px 0}.pub-bts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0}.pub-bts .bt{flex:1}.pub-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:310;background:#2a1633;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.25)}</style>');
 })();
+
+</script>
+<script>
+/* ---------- Termo de Compromisso do Aluno – modelo 2027 (TC-2027-v1) ----------
+   Texto do modelo do Educa Army, atualizado para 2027: pagamento pelos links do portal, uso obrigatório do
+   Portal Educa Army, proteção dos materiais, nova chave PIX de doação e aceite eletrônico. */
+const DOACAO_PIX = { chave: 'movimentoarmypower@gmail.com', banco: 'PicPay', titular: 'Mary Nunes (Fundadora do MAP)' };
+function termoHTML(d) {
+  const a = d.aluno || {}, t = d.turma || {}, r = d.responsavel || null, dv = d.doacao || {};
+  const v = x => (x == null || String(x).trim() === '') ? '<span class="tc-nd">não informado</span>' : '<b>' + esc(x) + '</b>';
+  const end = [a.logradouro, a.numero && 'nº ' + a.numero, a.complemento, a.bairro, (a.cidade || '') + (a.uf ? '/' + a.uf : ''), a.cep && 'CEP ' + a.cep].filter(Boolean).join(', ');
+  const idade = a.nascimento ? Math.floor((Date.now() - new Date(a.nascimento + 'T12:00').getTime()) / 31557600000) : '';
+  const grat = d.modalidade === 'gratuita', mx = (c) => c ? '(X)' : '( )';
+  const valor = t.valor ? reais(t.valor) : 'conforme o plano da turma informado no Portal Educa Army';
+  const hoje = d.data_termo ? new Date(d.data_termo) : new Date();
+  return '<div class="tc">' +
+    '<h2>TERMO DE COMPROMISSO DO ALUNO – EDUCA ARMY</h2>' +
+    '<p>Eu, ' + v(a.nome) + ', portador(a) do RG ' + v(a.rg) + ', CPF ' + v(a.cpf) + ', idade ' + v(idade) + ', residente e domiciliado(a) à ' + v(end) + ', telefone ' + v(a.telefone) + ', e-mail ' + v(a.email) + ', efetuo minha matrícula no Educa Army, projeto educacional do Movimento Army Power – MAP.</p>' +
+    '<table class="tc-tab">' + [['Curso', t.curso], ['Módulo', t.modulo], ['Duração do curso', t.duracao], ['Início das aulas', t.inicio], ['Turma', t.turma], ['Professor(a)', t.professor], ['Dia(s) da semana e horário', t.dia_horario]].map(x => '<tr><th>' + x[0] + '</th><td>' + v(x[1]) + '</td></tr>').join('') + '</table>' +
+    '<p><b>Modalidade:</b> ' + mx(!grat) + ' Pagante &nbsp; ' + mx(grat) + ' Gratuito (Troca por Divulgação)</p>' +
+    '<h3>IMPORTANTE</h3><ol type="a">' +
+    '<li>A vaga gratuita é exclusiva para quem comprova a necessidade (Folha Resumo do CadÚnico, número do NIS ou comprovante de benefício social, como Bolsa Família ou BPC) e só é confirmada depois da análise e da liberação da coordenação.</li>' +
+    '<li>Alunos bolsistas 100% que não cumprirem a frequência mínima de 75% ou não entregarem as atividades perdem a gratuidade, podendo ser convertidos para a modalidade paga (Bolsa Social) para manter a vaga.</li>' +
+    '<li>O MAP reserva-se o direito de solicitar nova comprovação de renda a qualquer momento durante o curso.</li></ol>' +
+    (grat ? '' : '<h3>VALOR</h3><ol>' +
+      '<li>O valor mensal será de ' + v(valor) + '.</li>' +
+      '<li>O pagamento é feito diretamente ao(à) professor(a) do curso, pelo link de pagamento disponível na Área do Aluno do Portal Educa Army (Pagamentos). A mensalidade vence no dia 10 de cada mês. Nenhum valor é repassado ao Movimento Army Power – MAP (ONG): o montante é integralmente destinado ao(à) professor(a) parceiro(a) como ajuda de custo.</li>' +
+      '<li>Após 5 (cinco) dias do vencimento sem pagamento, o acesso às aulas ao vivo é suspenso automaticamente e volta assim que o pagamento é confirmado. Se o pagamento não for automático, o(a) aluno(a) informa o comprovante na Área do Aluno.</li>' +
+      '<li>A permanência no curso está condicionada à participação ativa, à frequência e ao cumprimento das atividades.</li></ol>') +
+    '<h3>PORTAL EDUCA ARMY E MATERIAIS</h3><ol>' +
+    '<li>O uso do Portal Educa Army (movimentoarmypower.github.io/educa-army) e da Área do Aluno é obrigatório. É nela que o(a) aluno(a) acessa as aulas, as gravações, os materiais, as atividades, as avaliações, as notas, a frequência, os pagamentos e os avisos da turma.</li>' +
+    '<li>Os materiais do curso (apostilas, vídeos, gravações, áudios, exercícios e demais conteúdos) são de uso pessoal e exclusivo dentro da Área do Aluno. É proibido baixar, gravar, copiar, fotografar a tela para distribuição, compartilhar, revender ou publicar qualquer material, total ou parcialmente.</li>' +
+    '<li>O acesso aos materiais vale durante o curso e continua para quem concluir o módulo com a frequência mínima. Os materiais podem trazer identificação do(a) aluno(a), para proteger o trabalho dos professores.</li>' +
+    '<li>O descumprimento deste item resulta em desligamento do curso, inclusão na Lista de Restrição e, quando cabível, nas medidas civis e penais previstas na legislação de direitos autorais.</li></ol>' +
+    '<h3>COMPROMISSOS DO ALUNO</h3><ol>' +
+    '<li>Aceitar este termo eletronicamente no Portal Educa Army, no momento da inscrição.</li>' +
+    '<li>Ajudar na divulgação dos projetos Educa Army em todas as plataformas do MAP, marcando sempre o projeto em suas postagens, como meio de comprovação.</li>' +
+    '<li>Comunicar à coordenação pelo e-mail educaarmyoficial@gmail.com em caso de desistência do curso.</li>' +
+    '<li>Frequentar as aulas nos dias e horários previstos.</li>' +
+    '<li>Em caso de faltas, informar a coordenação do curso, justificando o motivo. São permitidas até duas faltas justificadas, ou 1 falta sem justificativa a cada 2 meses. Caso esse limite seja ultrapassado, a coordenação analisará a situação e poderá aplicar as medidas cabíveis.</li>' +
+    '<li>Alunos cuja frequência de faltas justificadas se torne recorrente serão transferidos para turmas de videoaulas (aulas gravadas). Nessa modalidade, o aluno terá um dia por semana reservado para esclarecimento de dúvidas e entrega de lições para correção. Essa medida aplica-se igualmente aos alunos que realizam o pagamento regular das mensalidades, a fim de garantir o bom andamento das aulas ao vivo e a qualidade do aprendizado para todos os participantes.</li>' +
+    '<li>Em caso de várias faltas, o aluno será contatado por e-mail, telefone e WhatsApp em até 3 tentativas. Se não houver resposta, será considerada desistência tácita, e o aluno será retirado do curso e colocado em lista de restrição para futuras inscrições.</li></ol>' +
+    '<h3>AVISO IMPORTANTE</h3><p>O descumprimento das obrigações assumidas neste termo, seja por faltas não justificadas, abandono do curso ou desistência sem justificativa de força maior ou caso fortuito, resultará em sanções que incluem:</p><ol>' +
+    '<li><b>Perda de Benefício da Bolsa (gratuidade):</b> alunos bolsistas que não cumprirem com suas obrigações determinadas neste termo sem justificativa adequada perderão permanentemente o benefício da bolsa para futuros cursos.</li>' +
+    '<li><b>Restrição de Matrícula:</b> o aluno, seja bolsista ou pagante, será inserido em uma lista de restrição, ficando impedido de se matricular em qualquer curso do MAP por um período de UM ANO. Se, após o término dessa restrição, o comportamento se repetir, o aluno será permanentemente impedido de participar de qualquer curso ou projeto do MAP.</li></ol>' +
+    '<p>Todos os casos serão avaliados individualmente, com o respeito ao direito ao contraditório. O aluno terá a chance de apresentar suas justificativas e qualquer documentação relevante para que a coordenação possa tomar uma decisão justa e informada.</p>' +
+    '<h3>LIMITES DE INSCRIÇÕES E MUDANÇA DE MATRÍCULA NOS CURSOS</h3><ol type="a">' +
+    '<li>O aluno pagante poderá se inscrever em até 3 cursos por semestre.</li>' +
+    '<li>O aluno bolsista poderá se inscrever em até 2 cursos por semestre, desde que não tenha faltas e tenha um bom histórico de participação em aulas e entregas de lições.</li></ol>' +
+    '<p><b>Troca de curso:</b> se o aluno estiver matriculado em três cursos e optar por mudar para outro antes do início das aulas, deverá solicitar o desligamento de um deles junto à coordenação antes de se inscrever no outro. Após o desligamento, só será possível realizar nova matrícula no curso anterior no semestre seguinte, caso não consiga vaga no novo curso desejado.</p>' +
+    '<h3>CLÁUSULA DE CONVIVÊNCIA</h3>' +
+    '<p><b>1. Respeito e Comportamento:</b> todos os alunos, coordenadores e professores devem ser tratados com respeito durante as aulas, nas interações no grupo de WhatsApp, no Portal Educa Army e em qualquer outro ambiente direcionado ao curso. Comportamentos desrespeitosos, como brincadeiras pesadas, ofensas, agressões verbais, bullying, ou qualquer atitude que possa causar desconforto, constrangimento ou mal-estar a outros, não serão tolerados.</p>' +
+    '<p><b>2. Resolução de Conflitos:</b> não são permitidas discussões ou brigas no grupo de WhatsApp, no portal ou na sala de aula. Caso haja qualquer problema, reclamação ou situação de conflito, o aluno deve solicitar uma reunião com a coordenação e a outra parte envolvida para resolver a situação de forma adequada e respeitosa.</p>' +
+    '<p><b>3. Respeito nas Interações:</b> os alunos devem evitar qualquer forma de difamação, injúria ou calúnia contra colegas, coordenadores ou professores. Qualquer ato de difamação ou calúnia poderá resultar em sanções mais severas, conforme a gravidade da situação. Se houver alguma situação considerada fora das regras do curso, entrem em contato com a coordenação do curso ou, em casos mais sérios, com a diretoria do Movimento Army Power pelo e-mail movimentoarmypower@gmail.com.</p>' +
+    '<p><b>4. Sanções e Penalidades:</b> em caso de descumprimento das normas de convivência, as seguintes sanções poderão ser aplicadas, de acordo com a gravidade da ação: advertência formal; perda da bolsa (para alunos bolsistas) e desligamento do curso para pagantes, com a consequente inclusão na Lista de Restrição; expulsão do projeto Movimento Army Power, como membro e aluno; aplicação de sanções civis e penais, caso a ação cometida se enquadre em condutas passíveis de sanções civis ou penais, conforme a legislação vigente.</p>' +
+    '<p><b>5. Fundamentação Legal:</b> esta cláusula está embasada na Lei Antibullying, na Constituição Federal, no Estatuto da Criança e do Adolescente (ECA), no Estatuto do Idoso, no Código Civil e no Código Penal. O objetivo é promover um ambiente educacional seguro e respeitoso para todos os participantes.</p>' +
+    '<h3>CLÁUSULA DE DOAÇÃO OPCIONAL</h3>' +
+    '<p>O MAP, como entidade sem fins lucrativos, depende de doações para manter suas atividades e garantir a continuidade de seus serviços, como o Educa Army. Reconhecendo a importância da educação e o impacto positivo do trabalho do MAP, convidamos o(a) aluno(a) a considerar a realização de uma doação mensal ao projeto a partir de R$ 5,00 até o final do curso. A doação é um ato voluntário e não há nenhuma obrigação em contribuir. No entanto, sua colaboração, por menor que seja, fará uma grande diferença na vida de muitas pessoas que dependem do MAP para ter acesso à educação e à oportunidade de um futuro melhor.</p>' +
+    '<p>' + mx(dv.quer === true) + ' Sim, eu gostaria de doar. &nbsp; ' + mx(dv.quer === false) + ' Não, no momento não posso.</p>' +
+    (dv.quer ? '<p>A doação mensal será de ' + v(dv.valor ? reais(dv.valor) : '') + '.</p>' : '') +
+    '<ul><li>A doação deve ser realizada até o dia 12 de cada mês durante todo o curso e informada na Área do Aluno do Portal Educa Army (Doar), para controle interno.</li>' +
+    '<li>A chave PIX para doação é: <b>' + DOACAO_PIX.chave + '</b> – Banco: ' + DOACAO_PIX.banco + ' – em nome de ' + DOACAO_PIX.titular + '.</li>' +
+    '<li>Caso precise parar de doar, pedimos que informe a coordenação para que possamos dar baixa nas doações.</li>' +
+    '<li>Não doar ou interromper a doação não afetará sua matrícula no curso. A doação é sigilosa e segura. Você pode doar qualquer valor a partir de R$ 1,00, se desejar.</li></ul>' +
+    '<p>Agradecemos desde já a sua generosidade e o seu compromisso com a causa da educação!</p>' +
+    '<h3>CLÁUSULA ADICIONAL: TRATAMENTO DE DADOS PESSOAIS</h3>' +
+    '<p>Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), informamos que os dados pessoais fornecidos serão utilizados exclusivamente para os fins de cadastro, matrícula e acompanhamento do desempenho no curso. Os documentos enviados para comprovar a necessidade da vaga gratuita são usados apenas para essa análise, ficam em ambiente restrito do MAP e são apagados depois da decisão, ficando registrada somente a decisão. Os dados serão armazenados de forma segura e não serão compartilhados com terceiros sem o consentimento prévio do titular. O aluno tem o direito de acessar, corrigir e solicitar a exclusão de seus dados pessoais a qualquer momento.</p>' +
+    '<p><b>Cláusula de Veracidade:</b> o aluno declara que todas as informações prestadas são verdadeiras. A omissão ou fraude resultará na exclusão imediata, bloqueio permanente e ação judicial por fraude.</p>' +
+    '<p><b>Aceite eletrônico:</b> este termo é aceito eletronicamente no Portal Educa Army, com confirmação por código enviado ao e-mail cadastrado. O registro do aceite (data, hora e e-mail) e o código de verificação do documento valem como assinatura do(a) aluno(a) e, quando for o caso, do(a) responsável.</p>' +
+    '<p>Assim, declaro estar ciente e de acordo com os termos e condições do curso mencionado, comprometendo-me a cumprir todas as disposições estabelecidas.</p>' +
+    '<p>' + v(a.cidade) + ', ' + hoje.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) + '.</p>' +
+    (r ? '<h3>EM CASO DE ALUNO MENOR DE IDADE – AUTORIZAÇÃO E ACEITE DO RESPONSÁVEL</h3>' +
+      '<p>Eu, ' + v(r.nome) + ', portador(a) do CPF nº ' + v(r.cpf) + ', na qualidade de responsável legal (' + v(r.parentesco) + ') pelo(a) aluno(a) menor de idade ' + v(a.nome) + ', autorizo sua participação no curso ' + v(t.curso) + ' oferecido pelo projeto Educa Army, conforme as regras e compromissos estabelecidos no presente termo de compromisso.</p>' +
+      '<p>Declaro estar ciente das obrigações assumidas pelo(a) aluno(a), bem como das possíveis sanções decorrentes do descumprimento dessas obrigações. Autorizo o projeto a tomar as medidas necessárias em caso de faltas, desistência ou abandono do curso, conforme descrito no termo.</p>' +
+      '<p>Compreendo que a participação no curso requer a entrega de atividades e o cumprimento da carga horária mínima, e estou de acordo com as disposições sobre pagamentos (quando aplicável), além da divulgação das atividades relacionadas ao projeto.</p>' +
+      '<p>Assumo a responsabilidade por acompanhar o cumprimento das obrigações por parte do(a) aluno(a), inclusive pelo Portal Educa Army, e me comprometo a manter contato com a coordenação em caso de qualquer imprevisto que envolva a continuidade do curso.</p>' +
+      '<p>Contato do responsável: e-mail ' + v(r.email) + ', telefone ' + v(r.telefone) + '.</p>' : '') +
+    '</div>';
+}
+function termoAssinaturas(t) {
+  const f = x => x ? new Date(x.em).toLocaleString('pt-BR') + ' · ' + esc(x.email) : '<i>pendente</i>';
+  return '<div class="tc-ass"><p><b>Aceite do(a) aluno(a):</b> ' + f(t.aceite_aluno) + '</p>' + (t.menor ? '<p><b>Aceite do(a) responsável:</b> ' + f(t.aceite_resp) + '</p>' : '') +
+    (t.codigo ? '<p><b>Código de verificação:</b> ' + esc(t.codigo) + '</p>' : '') + '<p class="tc-rod">Desenvolvimento e tecnologia: Mary Nunes | CNPJ: 63.107.883/0001-53 / © 2026. Todos os direitos reservados. @movimentoarmypower</p></div>';
+}
+function termoImprimir(t) {
+  const w = window.open('', '_blank'); if (!w) return alert('Permita a abertura de janelas para imprimir ou salvar em PDF.');
+  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Termo de Compromisso – Educa Army</title><style>body{font-family:Georgia,serif;max-width:780px;margin:30px auto;padding:0 20px;color:#222;line-height:1.5;font-size:14px}h2{text-align:center;font-size:18px}h3{font-size:14px;margin:18px 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:5px 8px;text-align:left;font-size:13px}th{width:38%;background:#f5f0f7}.tc-nd{color:#999}.tc-ass{border-top:2px solid #61246d;margin-top:20px;padding-top:10px}.tc-rod{font-size:11px;color:#777;margin-top:16px}@media print{button{display:none}}</style></head><body>' +
+    (t.texto_html || '') + termoAssinaturas(t) + '<p><button onclick="print()">Imprimir ou salvar em PDF</button></p></body></html>');
+  w.document.close();
+}
+
+/* ---------- Inscrições 2027 com Termo de Compromisso (23/12/2026) ---------- */
+let INS = { turma: null, sit: null, dados: null, termo: null, passo: 1, email: '' };
+const insE = id => document.getElementById(id);
+const somenteNum = s => String(s || '').replace(/\D/g, '');
+function insModal(html) {
+  let d = insE('insDlg');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<div id="insDlg" class="ins-fundo" role="dialog" aria-modal="true"><div class="ins-caixa" id="insCx"></div></div>'); d = insE('insDlg'); }
+  insE('insCx').innerHTML = '<button class="ins-x" aria-label="Fechar" onclick="insFechar()">×</button>' + html;
+  d.classList.remove('oculto'); insE('insCx').scrollTop = 0;
+}
+function insFechar() { const d = insE('insDlg'); if (d) d.classList.add('oculto'); }
+const insMsg = (t, tipo) => { const m = insE('insMsg'); if (m) { m.className = 'msg ' + (tipo || ''); m.textContent = t || ''; } };
+async function inscrever(turma, b) {
+  if (!eu) { abrirLogin(); return msg('msgEntrada', 'Entre com seu e-mail para se inscrever.', 'erro'); }
+  if (minhaInscricao(turma)) return ir('aluno-termos');
+  insModal('<p class="vazio">Conferindo a sua inscrição…</p>');
+  const n = sb.schema('nucleo');
+  const [{ data: sit, error }, { data: t }, sess] = await Promise.all([
+    sb.schema('educa').rpc('inscricao_situacao', { p_turma: turma }),
+    n.from('turmas').select('id, nome, nivel, inicio, fim, horarios, situacao, unidade:unidades(nome, slug)').eq('id', turma).single(),
+    sb.auth.getSession()]);
+  if (error || !sit) return insModal('<h2>Inscrição</h2><p class="msg erro">Não foi possível abrir a inscrição agora. Tente de novo em instantes.</p>');
+  if (!sit.ok) return insModal('<h2>Inscrição</h2><p class="destaque">' + esc(sit.motivo) + '</p>' + (sit.inscricao ? '<p><button class="bt" onclick="insFechar();ir(\'aluno-termos\')">Ver minha inscrição</button></p>' : ''));
+  INS = { turma: t, sit, dados: null, termo: null, passo: 1, email: (sess.data.session && sess.data.session.user && sess.data.session.user.email) || '' };
+  insPasso1();
+}
+function insTurmaDados() {
+  const t = INS.turma || {}, meses = t.inicio && t.fim ? Math.max(1, Math.round((new Date(t.fim) - new Date(t.inicio)) / (30.44 * 864e5))) : null;
+  return { curso: nomeProjeto(t), modulo: t.nivel || '', duracao: meses ? meses + (meses === 1 ? ' mês' : ' meses') : '', inicio: t.inicio ? dataBR(t.inicio) : 'a definir', turma: t.nome, professor: INS.sit.professores || '', dia_horario: horarioTxt(t), valor: INS.sit.valor_mensal || null };
+}
+function insPasso1() {
+  const s = INS.sit, a = (INS.dados && INS.dados.aluno) || { nome: pessoa.nome || '', email: INS.email }, r = (INS.dados && INS.dados.responsavel) || {}, dv = (INS.dados && INS.dados.doacao) || {}, mod = INS.dados ? INS.dados.modalidade : (s.pagante ? 'pagante' : 'gratuita');
+  const f = (id, rot, val, extra, cls) => '<div class="' + (cls || '') + '"><label for="' + id + '">' + rot + '</label><input id="' + id + '" value="' + esc(val || '') + '"' + (extra || '') + '></div>';
+  const op = (v, tit, sub, ok) => '<label class="ins-op' + (ok ? '' : ' off') + '"><input type="radio" name="insMod" value="' + v + '"' + (mod === v && ok ? ' checked' : '') + (ok ? '' : ' disabled') + ' onchange="insMenor()"><span><b>' + tit + '</b><small>' + sub + '</small></span></label>';
+  const td = insTurmaDados();
+  insModal('<p class="ins-passo">Passo 1 de 2 · Seus dados</p><h2>Inscrição: ' + esc(INS.turma.nome) + '</h2><p class="suave">' + esc(td.curso) + (td.modulo ? ' · ' + esc(td.modulo) : '') + (td.dia_horario ? ' · ' + esc(td.dia_horario) : '') + ' · início ' + esc(td.inicio) + '</p>' +
+    '<h3 class="ch3">Modalidade</h3>' +
+    op('pagante', 'Pagante' + (s.valor_mensal ? ' – ' + reais(s.valor_mensal) + ' por mês' : ''), s.limite_pagante ? 'Você já tem 3 cursos neste semestre (limite).' : 'Pagamento direto ao professor, pela Área do Aluno.', s.pagante) +
+    op('gratuita', 'Vaga gratuita', s.gratuitas_esgotadas ? 'As vagas gratuitas desta turma acabaram.' : s.limite_gratuita ? 'Você já tem 2 cursos com vaga gratuita neste semestre (limite).' : 'Para quem comprova a necessidade: Folha Resumo do CadÚnico, número do NIS ou comprovante de Bolsa Família ou BPC. A vaga só é confirmada depois da análise da coordenação.', s.gratuita) +
+    '<h3 class="ch3">Seus dados para o Termo de Compromisso</h3><div class="form">' +
+    f('in-nome', 'Nome completo *', a.nome, ' autocomplete="name"', 'l2') + f('in-nasc', 'Data de nascimento *', a.nascimento, ' type="date" onchange="insMenor()"') +
+    f('in-cpf', 'CPF *', a.cpf, ' inputmode="numeric" maxlength="14"') + f('in-rg', 'RG', a.rg) + f('in-tel', 'Telefone (WhatsApp) *', a.telefone, ' inputmode="tel"') +
+    f('in-email', 'E-mail', INS.email, ' disabled', 'l2') + f('in-cep', 'CEP *', a.cep, ' inputmode="numeric" maxlength="9" onblur="insCep()"') +
+    f('in-log', 'Rua / Avenida *', a.logradouro, '', 'l2') + f('in-num', 'Número *', a.numero) + f('in-comp', 'Complemento', a.complemento) + f('in-bai', 'Bairro *', a.bairro) + f('in-cid', 'Cidade *', a.cidade) + f('in-uf', 'Estado (UF) *', a.uf, ' maxlength="2"') + '</div>' +
+    '<div id="insResp" class="' + (r.nome ? '' : 'oculto') + '"><h3 class="ch3">Responsável (aluno menor de 18 anos)</h3><p class="suave">O responsável também precisa aceitar o termo, entrando no portal com o e-mail informado aqui.</p><div class="form">' +
+    f('in-rnome', 'Nome completo do responsável *', r.nome, '', 'l2') + f('in-rpar', 'Parentesco *', r.parentesco, ' placeholder="Ex.: mãe, pai, avó"') + f('in-rcpf', 'CPF do responsável *', r.cpf, ' inputmode="numeric" maxlength="14"') +
+    f('in-remail', 'E-mail do responsável *', r.email, ' type="email"') + f('in-rtel', 'Telefone do responsável *', r.telefone, ' inputmode="tel"') + '</div></div>' +
+    '<h3 class="ch3">Doação opcional ao MAP</h3><p class="suave">O MAP é uma ONG e se mantém com doações. Doar é voluntário e não muda nada na sua matrícula.</p>' +
+    '<div class="fl" style="gap:14px;flex-wrap:wrap"><label class="lt-chk"><input type="radio" name="insDoa" value="sim"' + (dv.quer === true ? ' checked' : '') + '> Sim, eu gostaria de doar por mês:</label><input id="in-dval" type="number" min="1" step="1" style="width:110px" placeholder="R$" value="' + esc(dv.valor || '') + '">' +
+    '<label class="lt-chk"><input type="radio" name="insDoa" value="nao"' + (dv.quer === false ? ' checked' : '') + '> Não, no momento não posso.</label></div>' +
+    '<div id="insMsg" class="msg"></div><p class="ins-bts"><button class="bt" onclick="insPasso2()">Ver o Termo de Compromisso →</button><button class="bt bt-c" onclick="insFechar()">Cancelar</button></p>');
+  insMenor();
+}
+function insMenor() {
+  const n = insE('in-nasc') && insE('in-nasc').value;
+  const menor = n && (Date.now() - new Date(n + 'T12:00').getTime()) / 31557600000 < 18;
+  if (insE('insResp')) insE('insResp').classList.toggle('oculto', !menor);
+}
+async function insCep() {
+  const c = somenteNum(insE('in-cep').value); if (c.length !== 8) return;
+  try {
+    const j = await (await fetch('https://viacep.com.br/ws/' + c + '/json/')).json();
+    if (j.erro) return insMsg('CEP não encontrado. Confira o número.', 'erro');
+    if (!insE('in-log').value) insE('in-log').value = j.logradouro || '';
+    if (!insE('in-bai').value) insE('in-bai').value = j.bairro || '';
+    insE('in-cid').value = j.localidade || insE('in-cid').value; insE('in-uf').value = j.uf || insE('in-uf').value;
+    insMsg('');
+  } catch (e) {}
+}
+function cpfOk(c) {
+  c = somenteNum(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+  for (let k = 9; k < 11; k++) { let s = 0; for (let i = 0; i < k; i++) s += +c[i] * (k + 1 - i); if (((s * 10) % 11) % 10 !== +c[k]) return false; }
+  return true;
+}
+function insPasso2() {
+  const g = id => (insE(id).value || '').trim(), mod = (document.querySelector('input[name=insMod]:checked') || {}).value, doa = (document.querySelector('input[name=insDoa]:checked') || {}).value;
+  const a = { nome: g('in-nome'), nascimento: g('in-nasc'), cpf: g('in-cpf'), rg: g('in-rg'), telefone: g('in-tel'), email: INS.email, cep: g('in-cep'), logradouro: g('in-log'), numero: g('in-num'), complemento: g('in-comp'), bairro: g('in-bai'), cidade: g('in-cid'), uf: g('in-uf').toUpperCase() };
+  if (!mod) return insMsg('Escolha a modalidade: pagante ou vaga gratuita.', 'erro');
+  if (!a.nome || a.nome.split(' ').length < 2) return insMsg('Escreva o nome completo.', 'erro');
+  if (!a.nascimento) return insMsg('Informe a data de nascimento.', 'erro');
+  if (!cpfOk(a.cpf)) return insMsg('Confira o CPF: o número não é válido.', 'erro');
+  if (!a.telefone || !a.cep || !a.logradouro || !a.numero || !a.bairro || !a.cidade || !a.uf) return insMsg('Preencha telefone e endereço completo (os campos com *).', 'erro');
+  const menor = (Date.now() - new Date(a.nascimento + 'T12:00').getTime()) / 31557600000 < 18;
+  let r = null;
+  if (menor) {
+    r = { nome: g('in-rnome'), parentesco: g('in-rpar'), cpf: g('in-rcpf'), email: g('in-remail').toLowerCase(), telefone: g('in-rtel') };
+    if (!r.nome || !r.parentesco || !r.telefone) return insMsg('Preencha os dados do responsável.', 'erro');
+    if (!cpfOk(r.cpf)) return insMsg('Confira o CPF do responsável.', 'erro');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) return insMsg('Informe um e-mail válido do responsável.', 'erro');
+    if (r.email === String(INS.email).toLowerCase()) return insMsg('O e-mail do responsável precisa ser diferente do seu.', 'erro');
+  }
+  if (!doa) return insMsg('Responda sobre a doação opcional (sim ou não).', 'erro');
+  const dv = { quer: doa === 'sim', valor: doa === 'sim' ? (+insE('in-dval').value || null) : null };
+  INS.dados = { aluno: a, turma: insTurmaDados(), modalidade: mod, doacao: dv, responsavel: r, data_termo: new Date().toISOString() };
+  const grat = mod === 'gratuita';
+  insModal('<p class="ins-passo">Passo 2 de 2 · Termo de Compromisso</p><h2>Leia o seu Termo de Compromisso</h2>' +
+    (grat ? '<p class="destaque">Vaga gratuita: você envia o pedido agora. Depois, na Área do Aluno, envia o comprovante (Folha Resumo do CadÚnico, número do NIS ou comprovante de Bolsa Família ou BPC). Este termo só é aceito depois que a coordenação aprovar a vaga.</p>' : '') +
+    '<div class="ins-termo">' + termoHTML(INS.dados) + '</div>' +
+    (grat ? '<div id="insMsg" class="msg"></div><p class="ins-bts"><button class="bt" id="bIns" onclick="insEnviar()">Enviar pedido de vaga gratuita</button><button class="bt bt-c" onclick="insPasso1()">← Corrigir meus dados</button></p>'
+      : '<label class="lt-chk ins-aceito"><input type="checkbox" id="insLi"> Li o Termo de Compromisso e aceito todas as condições.</label>' +
+        '<p class="suave">Para confirmar, enviamos um código para <b>' + esc(INS.email) + '</b>. ' + (menor ? 'Depois, o responsável aceita o termo entrando no portal com o e-mail ' + esc(r.email) + '.' : '') + '</p>' +
+        '<div id="insCod" class="oculto form"><div><label for="in-cod">Código recebido no e-mail</label><input id="in-cod" inputmode="numeric" maxlength="8"></div></div>' +
+        '<div id="insMsg" class="msg"></div><p class="ins-bts"><button class="bt" id="bIns" onclick="insCodigo()">Enviar código e aceitar</button><button class="bt bt-c" onclick="insPasso1()">← Corrigir meus dados</button></p>'));
+}
+async function insEnviar() {
+  const b = insE('bIns'); b.disabled = true; insMsg('Enviando…');
+  const html = termoHTML(INS.dados);
+  const { data, error } = await sb.schema('educa').rpc('inscricao_iniciar', { p_turma: INS.turma.id, p_modalidade: INS.dados.modalidade, p_dados: INS.dados, p_html: html });
+  b.disabled = false;
+  if (error) return insMsg(error.message, 'erro');
+  INS.termo = data.termo; insAtualizarInsc();
+  if (INS.dados.modalidade === 'gratuita') {
+    return insModal('<h2>Pedido de vaga gratuita enviado ✓</h2><p>Próximo passo: envie o comprovante para a coordenação analisar.</p><p class="suave">Vale a Folha Resumo do CadÚnico, o número do NIS ou o comprovante de Bolsa Família ou BPC. O envio fica em <b>Área do Aluno › Termos e inscrições</b>.</p><p class="ins-bts"><button class="bt" onclick="insFechar();ir(\'aluno-termos\')">Enviar o comprovante agora</button><button class="bt bt-c" onclick="insFechar()">Depois</button></p>');
+  }
+  return data;
+}
+async function insCodigo() {
+  if (!insE('insLi').checked) return insMsg('Marque que leu e aceita o termo.', 'erro');
+  const b = insE('bIns');
+  if (insE('insCod').classList.contains('oculto')) {
+    b.disabled = true; insMsg('Enviando o código…');
+    const { error } = await sb.auth.signInWithOtp({ email: INS.email, options: { shouldCreateUser: false } });
+    b.disabled = false;
+    if (error) return insMsg('Não foi possível enviar o código. Aguarde um minuto e tente de novo.', 'erro');
+    insE('insCod').classList.remove('oculto'); b.textContent = 'Confirmar e aceitar o termo'; insE('in-cod').focus();
+    return insMsg('Enviamos um código para ' + INS.email + '. Confira também o spam.', 'ok');
+  }
+  const cod = somenteNum(insE('in-cod').value); if (cod.length < 6) return insMsg('Digite o código recebido.', 'erro');
+  b.disabled = true; insMsg('Confirmando…');
+  const { error: e1 } = await sb.auth.verifyOtp({ email: INS.email, token: cod, type: 'email' });
+  if (e1) { b.disabled = false; return insMsg('Código inválido ou vencido. Confira ou peça outro.', 'erro'); }
+  if (!INS.termo) { const r = await insEnviar(); if (!r) { b.disabled = false; return; } }
+  const { data, error } = await sb.schema('educa').rpc('termo_aceitar', { p_termo: INS.termo, p_papel: 'aluno' });
+  b.disabled = false;
+  if (error) return insMsg(error.message, 'erro');
+  insAtualizarInsc();
+  const r = INS.dados.responsavel;
+  insModal('<h2>Termo aceito ✓</h2>' + (data.situacao === 'aguardando_responsavel'
+    ? '<p>Falta o aceite do responsável. Peça para <b>' + esc(r.nome) + '</b> entrar no Portal Educa Army com o e-mail <b>' + esc(r.email) + '</b> e aceitar o termo. Depois disso, a coordenação confirma a sua matrícula.</p><p><a class="bt" target="_blank" rel="noopener" href="https://wa.me/' + somenteNum(r.telefone).replace(/^(?!55)/, '55') + '?text=' + encodeURIComponent('Olá! Fiz minha inscrição no curso ' + INS.dados.turma.curso + ' (' + INS.dados.turma.turma + ') do Educa Army. Como sou menor de idade, você precisa aceitar o Termo de Compromisso. Entre em https://movimentoarmypower.github.io/educa-army/ com o e-mail ' + r.email + ' e aceite o termo. Obrigada(o)!') + '">Avisar o responsável pelo WhatsApp</a></p>'
+    : '<p>Código do termo: <b>' + esc(data.codigo || '') + '</b>. A coordenação vai confirmar a sua matrícula. Você acompanha em <b>Área do Aluno › Termos e inscrições</b>.</p>') +
+    '<p class="ins-bts"><button class="bt bt-c" onclick="insFechar();ir(\'aluno-termos\')">Ver meus termos</button></p>');
+}
+async function insAtualizarInsc() {
+  const { data } = await sb.schema('nucleo').from('inscricoes').select('id, turma_id, situacao, criado_em, turma:turmas(nome, unidade:unidades(nome))').eq('pessoa_id', eu).order('criado_em', { ascending: false });
+  MINHAS_INSC = data || []; try { desenharAbertas(); } catch (e) {}
+}
+
+/* Área do Aluno › Termos e inscrições */
+ABAS_ALUNO.push(['termos', 'doc', 'Termos e inscrições']);
+SUB_ALUNO.termos = 'Seus termos de compromisso, a situação das inscrições e o envio de comprovantes da vaga gratuita.';
+const SIT_TERMO = { aguardando_documentos: ['Envie o comprovante', 'a'], em_analise: ['Vaga gratuita em análise', 'a'], aguardando_aluno: ['Aguardando o seu aceite', 'a'], aguardando_responsavel: ['Aguardando o responsável', 'a'], assinado: ['Termo assinado', 'v'], recusado: ['Vaga gratuita não aprovada', 'r'], cancelado: ['Cancelado', 'c'] };
+let TRM = { meus: [], dep: [] };
+async function alTermos() {
+  const [{ data: m }, { data: dep }] = await Promise.all([
+    sb.schema('educa').from('termos').select('*, turma:turmas(nome, unidade:unidades(nome))').eq('pessoa_id', eu).order('criado_em', { ascending: false }),
+    sb.schema('educa').rpc('termos_responsavel')]);
+  TRM.meus = m || []; TRM.dep = dep || [];
+  const linha = (t, i) => { const s = SIT_TERMO[t.situacao] || [t.situacao, 'c'];
+    return '<div class="turma"><div class="n"><b>' + esc(t.turma ? t.turma.nome : '') + '</b><p class="suave">' + esc(t.turma && t.turma.unidade ? t.turma.unidade.nome : '') + ' · ' + (t.modalidade === 'gratuita' ? 'Vaga gratuita' : 'Pagante') + ' · ' + esc(dataBR(t.criado_em)) + (t.gratuidade_obs ? '<br>' + esc(t.gratuidade_obs) : '') + '</p></div>' + chip(s[0], s[1]) +
+      '<button class="bt bt-s bt-c" onclick="termoVer(' + i + ')">Ver termo</button>' +
+      (t.situacao === 'aguardando_aluno' ? '<button class="bt bt-s" onclick="termoAceitarDepois(' + i + ')">Aceitar o termo</button>' : '') +
+      (t.situacao === 'aguardando_documentos' ? '<button class="bt bt-s" onclick="gratEnviar(' + i + ')">Enviar comprovante</button>' : '') + '</div>'; };
+  $('corpo').innerHTML = '<div class="card">' + cab('doc', 'Meus termos e inscrições') + (TRM.meus.length ? TRM.meus.map(linha).join('') : vazioBox('doc', 'Nenhuma inscrição com termo ainda', 'Quando você se inscrever numa turma, o seu Termo de Compromisso aparece aqui.', '<a class="bt" href="#turmas" style="margin-top:6px">Ver turmas abertas</a>')) + '</div>' +
+    (TRM.dep.length ? '<div class="card">' + cab('pessoas', 'Termos dos meus dependentes') + TRM.dep.map((t, i) => '<div class="turma"><div class="n"><b>' + esc(t.aluno) + '</b><p class="suave">' + esc(t.projeto) + ' · ' + esc(t.turma) + '</p></div>' + chip((SIT_TERMO[t.situacao] || [t.situacao])[0], (SIT_TERMO[t.situacao] || ['', 'c'])[1]) +
+      (t.situacao === 'aguardando_responsavel' ? '<button class="bt bt-s" onclick="respAceitar(' + i + ')">Ler e aceitar</button>' : '<button class="bt bt-s bt-c" onclick="respVer(' + i + ')">Ver termo</button>') + '</div>').join('') + '</div>' : '') +
+    '<div class="card">' + cab('coracao', 'Doação ao MAP') + '<p class="suave">PIX: <b>' + DOACAO_PIX.chave + '</b> · ' + DOACAO_PIX.banco + ' · ' + DOACAO_PIX.titular + '. A doação é voluntária e não muda a sua matrícula.</p></div>';
+}
+async function termoVer(i) {
+  const t = TRM.meus[i]; termoImprimir(t);
+}
+async function termoAceitarDepois(i) {
+  const t = TRM.meus[i], s = await sb.auth.getSession();
+  INS = { turma: null, sit: null, dados: t.dados, termo: t.id, passo: 2, email: s.data.session.user.email };
+  insModal('<h2>Aceitar o Termo de Compromisso</h2><div class="ins-termo">' + (t.texto_html || '') + '</div><label class="lt-chk ins-aceito"><input type="checkbox" id="insLi"> Li o Termo de Compromisso e aceito todas as condições.</label>' +
+    '<div id="insCod" class="oculto form"><div><label for="in-cod">Código recebido no e-mail</label><input id="in-cod" inputmode="numeric" maxlength="8"></div></div><div id="insMsg" class="msg"></div><p class="ins-bts"><button class="bt" id="bIns" onclick="insCodigo()">Enviar código e aceitar</button></p>');
+}
+// Responsável: aceitar o termo do dependente
+async function respAceitar(i, lista) {
+  const t = (lista || TRM.dep)[i], s = await sb.auth.getSession();
+  INS.email = s.data.session.user.email; INS.termo = t.id;
+  insModal('<h2>Termo de Compromisso de ' + esc(t.aluno) + '</h2><p class="suave">Como responsável, leia o termo e aceite no fim. Enviamos um código para ' + esc(INS.email) + ' para confirmar.</p><div class="ins-termo">' + (t.texto_html || '') + '</div>' +
+    '<label class="lt-chk ins-aceito"><input type="checkbox" id="insLi"> Li o termo e, como responsável legal, autorizo a participação e aceito todas as condições.</label>' +
+    '<div id="insCod" class="oculto form"><div><label for="in-cod">Código recebido no e-mail</label><input id="in-cod" inputmode="numeric" maxlength="8"></div></div><div id="insMsg" class="msg"></div><p class="ins-bts"><button class="bt" id="bIns" onclick="respCodigo()">Enviar código e aceitar</button></p>');
+}
+async function respCodigo() {
+  if (!insE('insLi').checked) return insMsg('Marque que leu e aceita o termo.', 'erro');
+  const b = insE('bIns');
+  if (insE('insCod').classList.contains('oculto')) {
+    b.disabled = true; const { error } = await sb.auth.signInWithOtp({ email: INS.email, options: { shouldCreateUser: false } }); b.disabled = false;
+    if (error) return insMsg('Não foi possível enviar o código. Aguarde um minuto e tente de novo.', 'erro');
+    insE('insCod').classList.remove('oculto'); b.textContent = 'Confirmar e aceitar'; return insMsg('Enviamos um código para ' + INS.email + '.', 'ok');
+  }
+  b.disabled = true;
+  const { error: e1 } = await sb.auth.verifyOtp({ email: INS.email, token: somenteNum(insE('in-cod').value), type: 'email' });
+  if (e1) { b.disabled = false; return insMsg('Código inválido ou vencido.', 'erro'); }
+  const { data, error } = await sb.schema('educa').rpc('termo_aceitar', { p_termo: INS.termo, p_papel: 'responsavel' });
+  b.disabled = false;
+  if (error) return insMsg(error.message, 'erro');
+  insModal('<h2>Termo aceito ✓</h2><p>Código do termo: <b>' + esc(data.codigo || '') + '</b>. A coordenação vai confirmar a matrícula.</p><p class="ins-bts"><button class="bt bt-c" onclick="insFechar();respRecarregar()">Fechar</button></p>');
+}
+function respRecarregar() { if (insE('respTela')) respTela(); else if (typeof telaAluno === 'function' && location.hash.indexOf('aluno') >= 0) telaAluno('termos'); }
+function respVer(i, lista) { const t = (lista || TRM.dep)[i]; termoImprimir(Object.assign({}, t, { menor: true })); }
+// Tela do responsável que não é membro do MAP (entra só para aceitar e acompanhar o termo)
+async function respTela(L) {
+  if (!L) { const { data } = await sb.schema('educa').rpc('termos_responsavel'); L = data || []; }
+  TRM.dep = L;
+  let d = insE('respTela');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<div id="respTela" class="ins-fundo"><div class="ins-caixa" id="respCx"></div></div>'); d = insE('respTela'); }
+  insE('respCx').innerHTML = '<h2>Área do Responsável – Educa Army</h2><p class="suave">Termos de compromisso dos alunos que indicaram você como responsável.</p>' +
+    (L.length ? L.map((t, i) => '<div class="turma"><div class="n"><b>' + esc(t.aluno) + '</b><p class="suave">' + esc(t.projeto) + ' · ' + esc(t.turma) + '</p></div>' + chip((SIT_TERMO[t.situacao] || [t.situacao])[0], (SIT_TERMO[t.situacao] || ['', 'c'])[1]) +
+      (t.situacao === 'aguardando_responsavel' ? '<button class="bt bt-s" onclick="respAceitar(' + i + ')">Ler e aceitar</button>' : '<button class="bt bt-s bt-c" onclick="respVer(' + i + ')">Ver termo</button>') + '</div>').join('') : vazioP('Nenhum termo para você no momento.')) +
+    '<p class="ins-bts"><button class="bt bt-c" onclick="sair()">Sair</button></p>';
+}
+async function respPendentes() { try { const { data } = await sb.schema('educa').rpc('termos_responsavel'); return data || []; } catch (e) { return []; } }
+
+/* Gestão › Inscrições: situação do termo em cada pedido */
+const _carregarInscricoes = carregarInscricoes;
+carregarInscricoes = async function () {
+  const l = await _carregarInscricoes.apply(this, arguments);
+  if (l && l.length) {
+    const { data } = await sb.schema('educa').from('termos').select('id, inscricao_id, situacao, modalidade, menor, gratuidade, texto_html, aceite_aluno, aceite_resp, codigo').in('inscricao_id', l.map(i => i.id));
+    (data || []).forEach(t => { const i = l.find(x => x.id === t.inscricao_id); if (i) i.termo = t; });
+  }
+  return l;
+};
+let TRM_G = {};
+function termoChip(i) {
+  if (!i.termo) return '';
+  TRM_G[i.termo.id] = i.termo; const s = SIT_TERMO[i.termo.situacao] || [i.termo.situacao, 'c'];
+  return '<br><span class="suave">' + (i.termo.modalidade === 'gratuita' ? 'Vaga gratuita' : 'Pagante') + (i.termo.menor ? ' · menor de idade' : '') + '</span><br>' + chip(s[0], s[1]) + ' <a href="#" onclick="termoImprimir(TRM_G[\'' + i.termo.id + '\']);return false">Ver termo</a>';
+}
+
+/* Gestão › Turmas › Editar turma: regras de inscrição */
+const _turmaEditar = turmaEditar;
+turmaEditar = async function (id) {
+  await _turmaEditar.apply(this, arguments);
+  const { data: c } = await sb.schema('educa').from('turma_config').select('*').eq('turma_id', id).maybeSingle();
+  const x = c || { aceita_pagante: true, aceita_gratuita: true };
+  const prof = insE('tedProfs'); if (!prof) return;
+  prof.previousElementSibling.insertAdjacentHTML('beforebegin', '<h3 class="ch3" style="margin-top:14px">' + ic('lista') + 'Inscrições 2027</h3><div class="form">' +
+    '<div><label class="lt-chk"><input type="checkbox" id="tc-pag"' + (x.aceita_pagante ? ' checked' : '') + '> Aceita alunos pagantes</label></div>' +
+    '<div><label class="lt-chk"><input type="checkbox" id="tc-grat"' + (x.aceita_gratuita ? ' checked' : '') + '> Aceita vagas gratuitas</label></div>' +
+    '<div><label for="tc-vg">Quantas vagas gratuitas (vazio = sem limite)</label><input id="tc-vg" type="number" min="0" value="' + esc(x.vagas_gratuitas == null ? '' : x.vagas_gratuitas) + '"></div>' +
+    '<div><label for="tc-val">Valor mensal no termo (R$)</label><input id="tc-val" type="number" min="0" step="0.01" value="' + esc(x.valor_mensal == null ? '' : x.valor_mensal) + '" placeholder="usa o valor do link"></div></div>');
+};
+const _tedSalvar = tedSalvar;
+tedSalvar = async function () {
+  if (insE('tc-pag')) {
+    const vg = insE('tc-vg').value, val = insE('tc-val').value;
+    const { error } = await sb.schema('educa').from('turma_config').upsert({ turma_id: TED.t.id, aceita_pagante: insE('tc-pag').checked, aceita_gratuita: insE('tc-grat').checked, vagas_gratuitas: vg === '' ? null : +vg, valor_mensal: val === '' ? null : +val }, { onConflict: 'turma_id' });
+    if (error) return msg('msgAei', 'Não foi possível salvar as regras de inscrição: ' + error.message, 'erro');
+  }
+  return _tedSalvar.apply(this, arguments);
+};
+
+/* Ficha do aluno: Lista de restrição */
+const _alunoFicha = alunoFicha;
+alunoFicha = async function (vid) {
+  await _alunoFicha.apply(this, arguments);
+  const v = ALS.lst.find(x => x.id === vid); if (!v) return;
+  const { data: r } = await sb.schema('educa').from('lista_restricao').select('*').eq('pessoa_id', v.pessoa_id).eq('situacao', 'ativa');
+  const at = (r || []).find(x => !x.fim || x.fim >= new Date().toISOString().slice(0, 10));
+  const box = document.querySelector('#mAei .aei-mb'); if (!box) return;
+  box.insertAdjacentHTML('beforebegin', '<h3 class="ch3" style="margin-top:16px">' + ic('escudo') + 'Lista de restrição de matrícula</h3>' +
+    (at ? '<p class="destaque">Na lista de restrição ' + (at.fim ? 'até ' + esc(dataBR(at.fim)) : 'permanente') + '. Motivo: ' + esc(at.motivo) + '</p><p><button class="bt bt-s bt-c" onclick="restricaoEncerrar(\'' + at.id + '\')">Tirar da lista</button></p>'
+      : '<div class="form"><div class="l2"><label for="rs-mot">Motivo</label><input id="rs-mot" placeholder="Ex.: desistência sem aviso, 3 tentativas de contato sem resposta"></div><div><label for="rs-per">Período</label><select id="rs-per"><option value="1">1 ano</option><option value="0">Permanente</option></select></div></div><p><button class="bt bt-s bt-c" onclick="restricaoIncluir(\'' + v.pessoa_id + '\')">Incluir na lista de restrição</button></p>'));
+};
+async function restricaoIncluir(pid) {
+  const m = insE('rs-mot').value.trim(); if (!m) return msg('msgAei', 'Escreva o motivo.', 'erro');
+  const fim = insE('rs-per').value === '1' ? new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10) : null;
+  const { error } = await sb.schema('educa').from('lista_restricao').insert({ pessoa_id: pid, motivo: m, fim });
+  if (error) return msg('msgAei', /policy|permission/i.test(error.message) ? 'Só a Gestão Geral, o Conselho e a coordenação podem usar a lista de restrição.' : error.message, 'erro');
+  msg('msgAei', 'Incluído na lista de restrição.', 'ok');
+}
+async function restricaoEncerrar(id) {
+  const { error } = await sb.schema('educa').from('lista_restricao').update({ situacao: 'encerrada' }).eq('id', id);
+  if (error) return msg('msgAei', error.message, 'erro');
+  msg('msgAei', 'Retirado da lista de restrição.', 'ok');
+}
+document.head.insertAdjacentHTML('beforeend', '<style>.ins-fundo{position:fixed;inset:0;z-index:250;background:rgba(30,10,40,.6);display:grid;place-items:center;padding:14px}.ins-fundo.oculto{display:none}.ins-caixa{position:relative;background:#fff;color:#2a1633;border-radius:18px;max-width:760px;width:100%;padding:24px;max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.ins-x{position:absolute;right:14px;top:12px;border:0;background:#f3e9f6;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}.ins-passo{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#c2185b;margin:0}.ins-caixa h2{margin:6px 0 4px;font-size:20px}.ins-op{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e6d9ec;border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}.ins-op:has(input:checked){border-color:#7b2a92;background:#f7effa}.ins-op.off{opacity:.55;cursor:not-allowed}.ins-op input{width:auto!important;flex:none;margin-top:4px;accent-color:#7b2a92}.ins-op span{display:flex;flex-direction:column}.ins-op small{color:#6b5a73}.ins-bts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ins-termo{border:1px solid #e6d9ec;border-radius:12px;padding:14px 18px;max-height:46vh;overflow:auto;background:#fcfaFD;margin:10px 0;font-size:13.5px;line-height:1.55}.ins-aceito{display:flex;gap:8px;align-items:flex-start;font-weight:700;margin:8px 0}.ins-aceito input{width:auto!important;margin-top:3px}.tc h2{font-size:16px;text-align:center}.tc h3{font-size:13.5px;margin:14px 0 4px}.tc-tab{border-collapse:collapse;width:100%;margin:8px 0}.tc-tab th,.tc-tab td{border:1px solid #e6d9ec;padding:5px 8px;text-align:left;font-size:13px}.tc-tab th{width:38%;background:#f7effa}.tc-nd{color:#a08aa8;font-style:italic}</style>');
+
+/* Vaga gratuita: envio do comprovante para o MAP OS (área restrita) */
+async function gratEnviar(i) {
+  const t = TRM.meus[i]; TRM.gi = i;
+  insModal('<h2>Comprovante da vaga gratuita</h2><p class="suave">Turma: <b>' + esc(t.turma ? t.turma.nome : '') + '</b>. O comprovante vai para a área restrita da coordenação do MAP, é usado só para esta análise e é apagado depois da decisão.</p>' +
+    '<div class="form"><div class="l2"><label for="gr-tipo">O que você vai enviar</label><select id="gr-tipo"><option value="cadunico">Folha Resumo do CadÚnico</option><option value="bolsa_familia">Comprovante do Bolsa Família</option><option value="bpc">Comprovante do BPC</option><option value="outro_beneficio">Outro benefício social do governo</option></select></div>' +
+    '<div><label for="gr-nis">Número do NIS (se tiver)</label><input id="gr-nis" inputmode="numeric" maxlength="14"></div>' +
+    '<div class="l3"><label for="gr-arq">Arquivo(s) – PDF ou foto, até 3 arquivos de 5 MB</label><input id="gr-arq" type="file" accept="application/pdf,image/jpeg,image/png" multiple></div>' +
+    '<div class="l3"><label class="lt-chk"><input type="checkbox" id="gr-dec"> Declaro que as informações e os documentos são verdadeiros e autorizo o MAP a usá-los somente para analisar a vaga gratuita.</label></div></div>' +
+    '<div id="insMsg" class="msg"></div><p class="ins-bts"><button class="bt" id="bGr" onclick="gratMandar()">Enviar para análise</button><button class="bt bt-c" onclick="insFechar()">Cancelar</button></p>');
+}
+async function gratMandar() {
+  const t = TRM.meus[TRM.gi], fs = Array.from(insE('gr-arq').files || []), nis = somenteNum(insE('gr-nis').value);
+  if (!fs.length && !nis) return insMsg('Envie o arquivo do comprovante ou informe o número do NIS.', 'erro');
+  if (fs.length > 3) return insMsg('Envie no máximo 3 arquivos.', 'erro');
+  if (fs.some(f => f.size > 5 * 1024 * 1024)) return insMsg('Cada arquivo pode ter no máximo 5 MB.', 'erro');
+  if (!insE('gr-dec').checked) return insMsg('Marque a declaração de veracidade.', 'erro');
+  const b = insE('bGr'); b.disabled = true; insMsg('Enviando… não feche esta janela.');
+  try {
+    const arquivos = await Promise.all(fs.map(f => new Promise((ok, er) => { const r = new FileReader(); r.onload = () => ok({ nome: f.name, mime: f.type, b64: String(r.result).split(',')[1] }); r.onerror = er; r.readAsDataURL(f); })));
+    const { data: s } = await sb.auth.getSession();
+    const resp = await fetch(MAPOS, { method: 'POST', body: JSON.stringify({ fn: 'educaGratuidadeEnviar', args: [s.session.access_token, t.id, { tipo: insE('gr-tipo').value, nis, arquivos }] }) });
+    const j = await resp.json(), x = j && j.r;
+    if (!x || !x.ok) throw new Error((x && x.erro) || (j && j.__erro) || 'indisponivel');
+    insModal('<h2>Comprovante enviado ✓</h2><p>Protocolo: <b>' + esc(x.protocolo) + '</b>. A coordenação vai analisar. Quando a vaga for aprovada, você aceita o Termo de Compromisso em <b>Área do Aluno › Termos e inscrições</b>.</p><p class="ins-bts"><button class="bt bt-c" onclick="insFechar();telaAluno(\'termos\')">Fechar</button></p>');
+  } catch (e) {
+    b.disabled = false;
+    insMsg(/indisponivel|não encontrad|not found|desconhecid/i.test(e.message) ? 'O envio de comprovantes está sendo ligado ao MAP OS. Tente de novo mais tarde; a sua vaga fica reservada enquanto isso.' : 'Não foi possível enviar: ' + e.message, 'erro');
+  }
+}
 
 </script>
 </body>
