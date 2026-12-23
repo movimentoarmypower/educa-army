@@ -1350,6 +1350,7 @@ async function entrarNoPortal() {
     n.from('vinculos').select('id, funcao, situacao, unidade_id, turma_id, unidade:unidades(nome, slug), turma:turmas(id, nome, tipo, situacao)').eq('pessoa_id', eu).eq('situacao', 'ativo'),
     n.from('inscricoes').select('id, turma_id, situacao, criado_em, turma:turmas(nome, unidade:unidades(nome))').eq('pessoa_id', eu).order('criado_em', { ascending: false })]);
   pessoa = p.data || {}; vinculos = v.data || []; MINHAS_INSC = i.data || [];
+  await vcAplicar(n);
   if (!vinculos.some(x => x.funcao !== 'aluno')) {
     const m = await conferirMembroMAP();
     if (!m.membro) { const u = (await sb.auth.getUser()).data.user; telaSemMatricula('Educa Army', u && u.email); return; }
@@ -1404,7 +1405,7 @@ function telaTurmas() {
       '<select style="width:auto" onchange="FILTRO=this.value;telaTurmas()" aria-label="Idioma"><option value="">Todos os idiomas</option>' + IDIOMAS.map(d => '<option value="' + d[0] + '" ' + (FILTRO === d[0] ? 'selected' : '') + '>' + esc(d[1]) + '</option>').join('') + '</select></div>' +
     '<div class="duas"><div class="a">' + (lst.length ? '<div class="g2">' + lst.map(t => '<div class="card tab2">' + thumb(t, 1) + '<div style="flex:1;min-width:0"><div class="lin"><h4>' + esc(t.nome) + '</h4>' + chip('Aberta', 'l') + '</div><small>' + esc(nomeProjeto(t)) + (t.nivel ? ' · ' + esc(t.nivel) : '') + '</small>' +
         (t.vagas ? '<small>' + ic('pessoas') + t.vagas + ' vagas</small>' : '') + '<small>' + ic('cal') + (t.inicio ? 'Início: ' + esc(dataBR(t.inicio)) : 'Início a definir') + '</small>' +
-        '<button class="bt bt-s" style="align-self:flex-end;margin-top:6px" onclick="inscrever(\'' + t.id + '\', this)">' + (minhaInscricao(t.id) || 'Inscrever-se →') + '</button></div></div>').join('') + '</div>'
+        '<button class="bt bt-s" style="align-self:flex-end;margin-top:6px" onclick="inscrever(\'' + t.id + '\', this)">' + (minhaInscricao(t.id) || 'Inscrever-se →') + '</button>' + (eGestao() ? '<button class="bt bt-s bt-c" style="align-self:flex-end;margin-top:6px" onclick="turmaEditar(\'' + t.id + '\')">' + ic('editar') + ' Editar turma</button>' : '') + '</div></div>').join('') + '</div>'
         : '<div class="card">' + vazioBox('capelo', 'Nenhuma turma com inscrições abertas neste filtro', 'Quando uma turma abrir inscrições, ela aparece aqui. Fique de olho nos avisos.') + '</div>') +
       (MINHAS_INSC.length ? '<div class="card">' + cab('lista', 'Meus pedidos de inscrição') + MINHAS_INSC.map(i => '<div class="lst">' + ic('capelo') + '<div style="flex:1"><b>' + esc(i.turma ? i.turma.nome : '') + '</b><small>' + esc(i.turma && i.turma.unidade ? i.turma.unidade.nome : '') + ' · pedido em ' + esc(dataBR(i.criado_em)) + '</small></div>' + chip(SIT_INSC[i.situacao][0], SIT_INSC[i.situacao][1]) + '</div>').join('') + '</div>' : '') + '</div>' +
     '<div class="b"><div class="card">' + cab('chat', 'Como se inscrever?') + '<ol class="passos"><li>Escolha a turma de seu interesse.</li><li>Clique em "Inscrever-se".</li><li>Acompanhe o pedido aqui e na Área do aluno.</li></ol></div><div class="promo"><b>Aprender também é fazer parte do MAP!</b><span class="lgB" style="width:120px" aria-hidden="true"></span></div></div></div>' +
@@ -1436,7 +1437,7 @@ const MESES = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV'
 const temAmb = k => vinculos.some(v => AMB[k].funcoes.indexOf(v.funcao) >= 0);
 const eGestao = () => temAmb('gestao');
 const podeProfessor = () => temAmb('docente') || eGestao();
-const MENU = [['inicio','casa','Início'],['ambientes','camadas','Meus ambientes'],['aluno','capelo','Área do aluno'],['professor','pessoas','Área do professor','p'],['gestao','escudo','Gestão','g'],['modo','engrenagem','Modo Gestão','p'],
+const MENU = [['inicio','casa','Início'],['ambientes','camadas','Meus ambientes'],['aluno','capelo','Área do aluno'],['professor','pessoas','Área do professor','p'],['gestao','escudo','Gestão','g'],['modo','engrenagem','Modo Gestão','p'],['vercomo','pessoas','Ver como…','G'],
   ['turmas','globo','Turmas abertas'],['projetos','livro','Projetos'],['agenda','cal','Agenda'],['avisos','mega','Avisos'],['comunidades','pessoas','Comunidades'],['mensagens','chat','Mensagens'],
   ['suporte','ajuda','Suporte'],['tela-inicial','tela','Tela inicial'],['sair','sairI','Sair']];
 let NAVISOS = 0;
@@ -1445,7 +1446,7 @@ function desenharMenu(h) {
   const base = h.split('-')[0];
   const item = (m, sub) => '<a href="#' + m[0] + '" class="' + (sub ? 'sm ' : '') + (m[0] === h || (!sub && m[0] === base && !SUBMENU[base]) || (!sub && m[0] === base && h === base) ? 'on' : '') + '">' + ic(m[1]) + '<span style="flex:1">' + m[2] + '</span>' + (m[0] === 'avisos' && NAVISOS ? '<i class="bdg">' + NAVISOS + '</i>' : '') + (m[0] === 'mensagens' && NMSG ? '<i class="bdg">' + NMSG + '</i>' : '') + '</a>';
   const sn = document.querySelector('.barra .sino i'); if (sn) sn.style.display = NAVISOS ? '' : 'none';
-  $('menu').innerHTML = MENU.filter(m => !m[3] || (m[3] === 'p' ? podeProfessor() : eGestao()))
+  $('menu').innerHTML = MENU.filter(m => !m[3] || (m[3] === 'p' ? podeProfessor() : m[3] === 'G' ? souGG() : eGestao()))
     .map(m => item(m) + (m[0] === base && SUBMENU[base] ? SUBMENU[base].map(x => item(x, 1)).join('') : '')).join('');
 }
 function ir(h) { if (location.hash === '#' + h) rota(); else location.hash = h; }
@@ -1454,6 +1455,7 @@ function rota() {
   let h = (location.hash || '#inicio').slice(1) || 'inicio';
   if (h === 'sair') return sair();
   if (h === 'trocar') return MAPC.trocar();
+  if (h === 'vercomo') { history.replaceState(null, '', location.pathname + location.search + '#professor'); rota(); return vcAbrir(); }
   if (LEGAL[h]) return;
   const ini = h === 'tela-inicial';
   $('publico').classList.toggle('oculto', !ini); $('app').classList.toggle('oculto', ini);
@@ -2787,8 +2789,8 @@ async function gsTurmas() {
     '<div class="l2"><label for="tu-h">Dias e horários</label><input id="tu-h" placeholder="Ex.: terças, 19h às 20h30"></div><div><label for="tu-s">Situação</label><select id="tu-s">' + ['planejada','inscricoes','andamento'].map(s => '<option value="' + s + '">' + SIT_TURMA[s] + '</option>').join('') + '</select></div></div>' +
     '<p style="margin-top:14px"><button class="bt" id="bTu" onclick="criarTurma()">Criar turma</button></p><div id="msgTu" class="msg"></div></details>' +
     '<details class="card dform"><summary>' + ic('globo') + '+ Novo idioma</summary><p class="suave" style="margin:8px 0">Cria o idioma dentro de Idiomas do MAP. Depois é só criar as turmas dele em "+ Nova turma".</p><div class="form"><div><label for="id-n">Idioma *</label><input id="id-n" placeholder="Ex.: Árabe"></div><div class="l2"><label for="id-p">Nome do projeto *</label><input id="id-p" placeholder="Ex.: Marhaba MAP"></div></div><p style="margin-top:14px"><button class="bt" onclick="criarIdioma()">Criar idioma</button></p><div id="msgId" class="msg"></div></details>' +
-    '<div class="card">' + cab('lista', 'Turmas do Educa (' + EQ.turmas.length + ')') + (EQ.turmas.length ? '<div class="rola"><table class="tb"><thead><tr><th>Turma</th><th>Projeto</th><th>Alunos</th><th>Vagas</th><th>Início</th><th>Situação</th></tr></thead><tbody>' +
-      EQ.turmas.map(x => '<tr><td><span class="tdt">' + thumb(x) + '<span><b>' + esc(x.nome) + '</b>' + (x.nivel ? '<br><span class="suave">' + esc(x.nivel) + '</span>' : '') + '</span></span></td><td>' + esc(nomeProjeto(x)) + '</td><td>' + alu.filter(v => v.turma_id === x.id).length + '</td><td>' + esc(x.vagas == null ? '—' : x.vagas) + '</td><td>' + esc(dataBR(x.inicio) || '—') + '</td><td><select aria-label="Situação de ' + esc(x.nome) + '" onchange="sitTurma(\'' + x.id + '\',this.value)">' +
+    '<div class="card">' + cab('lista', 'Turmas do Educa (' + EQ.turmas.length + ')') + (EQ.turmas.length ? '<div class="rola"><table class="tb"><thead><tr><th>Turma</th><th>Projeto</th><th>Professor(a)</th><th>Alunos</th><th>Vagas</th><th>Início</th><th>Situação</th></tr></thead><tbody>' +
+      EQ.turmas.map(x => '<tr><td><span class="tdt">' + thumb(x) + '<span><b>' + esc(x.nome) + '</b>' + (x.nivel ? '<br><span class="suave">' + esc(x.nivel) + '</span>' : '') + '</span></span></td><td>' + esc(nomeProjeto(x)) + '</td><td>' + profsTurma(vs, x.id) + '<br><button class="bt bt-s bt-c" style="margin-top:6px;white-space:nowrap" onclick="turmaEditar(\'' + x.id + '\')">' + ic('editar') + ' Editar turma</button></td><td>' + alu.filter(v => v.turma_id === x.id).length + '</td><td>' + esc(x.vagas == null ? '—' : x.vagas) + '</td><td>' + esc(dataBR(x.inicio) || '—') + '</td><td><select aria-label="Situação de ' + esc(x.nome) + '" onchange="sitTurma(\'' + x.id + '\',this.value)">' +
         Object.keys(SIT_TURMA).map(s => '<option value="' + s + '" ' + (s === x.situacao ? 'selected' : '') + '>' + SIT_TURMA[s] + '</option>').join('') + '</select></td></tr>').join('') + '</tbody></table></div>'
       : vazioBox('capelo', 'Nenhuma turma criada', 'Use "+ Nova turma". Com a situação "Inscrições abertas", ela aparece na tela inicial para os membros pedirem vaga.')) + '</div></div>' +
     '<div class="b"><div class="card"><div class="cab"><h3>' + ic('cal') + 'Turmas de hoje</h3>' + chip(new Set(hoje.map(a => a.turma_id)).size + ' turmas', 'v') + '</div>' + (hoje.length ? hoje.map(a => { const t = EQ.turmas.find(x => x.id === a.turma_id); return '<div class="agl"><div style="flex:1"><b>' + esc(t ? t.nome : '') + '</b><small>' + ic('relogio') + hhmm(new Date(a.inicio)) + ' · ' + esc(a.titulo) + '</small></div></div>'; }).join('') : vazioP('Nenhuma aula hoje.')) + '</div>' +
@@ -2818,14 +2820,6 @@ async function gsProfessores() {
       lin.map(p => '<tr><td><span class="tdt"><span class="avi">' + esc((nm(p)[0] || '?').toUpperCase()) + '</span><b>' + esc(nm(p)) + '</b></span></td><td>' + esc(Array.from(p.proj).join(', ')) + '</td><td>' + p.turmas.length + '</td><td>' + p.sem + '</td><td>' + p.mt + '</td><td>' + chip(p.sem ? '● Com aula na semana' : 'Sem aula na semana', p.sem ? 'v' : 'c') + '</td></tr>').join('') + '</tbody></table></div>' : vazioP('Nenhum professor cadastrado. Inclua em Gestão › Equipe.')) + '</div></div>' +
     '<div class="a" style="flex:1 1 420px"><div class="card">' + cab('pessoas', 'Equipe de voluntários', '#gestao-equipe', 'Gerenciar') + (Object.keys(eqP).length ? '<div class="rola"><table class="tb"><thead><tr><th>Pessoa</th><th>Função</th><th>Frente / Projeto</th><th>Desde</th></tr></thead><tbody>' +
       Object.values(eqP).map(v => '<tr><td><span class="tdt"><span class="avi">' + esc(((v.pessoa && v.pessoa.nome) || '?')[0].toUpperCase()) + '</span><b>' + esc(v.pessoa ? v.pessoa.nome : '') + '</b></span></td><td>' + chip(NOME_FUNCAO[v.funcao] || v.funcao, v.funcao === 'coordenacao' ? 'l' : 'b') + '</td><td>' + esc(v.turma ? v.turma.nome : v.unidade.nome) + '</td><td>' + esc(dataBR(v.inicio)) + '</td></tr>').join('') + '</tbody></table></div>' : vazioP('Nenhum voluntário cadastrado.')) + '</div></div></div>';
-}
-async function gsAlunos() {
-  const vs = await carregarVinculosEduca(), alu = vs.filter(v => v.funcao === 'aluno'), q = norm(EQ.qa || '');
-  const lst = alu.filter(v => !q || norm((v.pessoa ? v.pessoa.nome + ' ' + v.pessoa.codigo_map : '') + ' ' + (v.turma ? v.turma.nome : '')).indexOf(q) >= 0);
-  $('corpo').innerHTML = '<div class="pvtopo">' + stat('pessoas', new Set(alu.map(v => v.pessoa_id)).size, 'Alunos', 'l') + stat('capelo', alu.length, 'Matrículas ativas', 'v') + stat('camadas', new Set(alu.map(v => v.turma_id)).size, 'Turmas com alunos', 'b') + '</div>' +
-    '<div class="card"><div class="cab"><h3>' + ic('livro') + 'Alunos ativos</h3><input class="busca" placeholder="Buscar por nome, matrícula ou turma…" value="' + esc(EQ.qa || '') + '" onchange="EQ.qa=this.value;telaGestao(\'alunos\')" aria-label="Buscar aluno"></div>' +
-    (lst.length ? '<div class="rola"><table class="tb"><thead><tr><th>Aluno(a)</th><th>Matrícula</th><th>Turma</th><th>Projeto</th><th>Desde</th></tr></thead><tbody>' + lst.map(v => '<tr><td><span class="tdt"><span class="avi">' + esc(((v.pessoa && v.pessoa.nome) || '?')[0].toUpperCase()) + '</span><b>' + esc(v.pessoa ? (v.pessoa.nome_social || v.pessoa.nome) : '') + '</b></span></td><td>' + esc(v.pessoa ? v.pessoa.codigo_map : '') + '</td><td>' + esc(v.turma ? v.turma.nome : '—') + '</td><td>' + esc(v.unidade.nome) + '</td><td>' + esc(dataBR(v.inicio)) + '</td></tr>').join('') + '</tbody></table></div>'
-      : vazioBox('livro', 'Nenhum aluno por aqui', 'Os alunos aparecem quando as inscrições são aprovadas.')) + '</div>';
 }
 function selFuncoes() {
   const L = FUNCS.filter(f => f.ativa && f.escopo !== 'outro' && ['gestao_geral', 'aluno'].indexOf(f.codigo) < 0);
@@ -8185,6 +8179,179 @@ function mgFabAbrir() {
   const h2 = document.querySelector('#tela .bnr h2');
   MG.fabTela = (location.hash || '#inicio') + (h2 ? ' · ' + h2.textContent.trim() : '');
   $('mgFabTela').textContent = MG.fabTela; $('mgFabMsg').textContent = ''; $('mgFabM').classList.remove('oculto');
+}
+</script>
+<script>
+/* ---------- Pedidos da Gestão Geral (23/12/2026): ficha do aluno, edição de turmas e "Ver como" ---------- */
+const SIT_COR = { v: 'Verde', a: 'Amarelo', r: 'Vermelho', l: 'Lilás', b: 'Azul', c: 'Cinza' };
+let SITS = [], ALS = { f: '', lst: [], sit: {} };
+async function carregarSits() {
+  const { data } = await sb.schema('educa').from('situacao_tipos').select('*').order('ordem').order('nome');
+  SITS = data || [];
+  return SITS;
+}
+const sitNome = c => { const s = SITS.find(x => x.codigo === c); return s ? s.nome : 'Ativo'; };
+const sitChip = c => { const s = SITS.find(x => x.codigo === (c || 'ativo')) || { nome: 'Ativo', cor: 'v' }; return chip(esc(s.nome), s.cor); };
+const souGG = () => (VC.real ? VC.realGG : vinculos.some(v => v.funcao === 'gestao_geral'));
+
+async function gsAlunos() {
+  const [vs] = await Promise.all([carregarVinculosEduca(), carregarSits()]);
+  const alu = vs.filter(v => v.funcao === 'aluno' && v.turma_id), q = norm(EQ.qa || '');
+  const { data: st } = alu.length ? await sb.schema('educa').from('aluno_situacao').select('vinculo_id, situacao, observacao, atualizado_em') : { data: [] };
+  ALS.sit = {}; (st || []).forEach(s => { ALS.sit[s.vinculo_id] = s; });
+  ALS.lst = alu;
+  const sitDe = v => (ALS.sit[v.id] && ALS.sit[v.id].situacao) || 'ativo';
+  const lst = alu.filter(v => (!q || norm((v.pessoa ? v.pessoa.nome + ' ' + v.pessoa.codigo_map : '') + ' ' + (v.turma ? v.turma.nome : '')).indexOf(q) >= 0) && (!ALS.f || sitDe(v) === ALS.f));
+  const conta = c => alu.filter(v => sitDe(v) === c).length;
+  $('corpo').innerHTML = '<div class="pvtopo">' + stat('pessoas', new Set(alu.map(v => v.pessoa_id)).size, 'Alunos', 'l') + stat('capelo', alu.length, 'Matrículas ativas', 'v') +
+    SITS.filter(s => s.ativa && s.codigo !== 'ativo').slice(0, 4).map(s => stat(s.restringe_aulas ? 'escudo' : 'check', conta(s.codigo), s.nome, s.cor)).join('') + '</div>' +
+    '<div class="card"><div class="cab"><h3>' + ic('livro') + 'Alunos e situação nas turmas</h3><span style="display:flex;gap:8px;flex-wrap:wrap">' +
+    '<select style="width:auto" aria-label="Filtrar por situação" onchange="ALS.f=this.value;telaGestao(\'alunos\')"><option value="">Todas as situações</option>' + SITS.filter(s => s.ativa).map(s => '<option value="' + s.codigo + '"' + (ALS.f === s.codigo ? ' selected' : '') + '>' + esc(s.nome) + ' (' + conta(s.codigo) + ')</option>').join('') + '</select>' +
+    '<input class="busca" placeholder="Buscar por nome, matrícula ou turma…" value="' + esc(EQ.qa || '') + '" onchange="EQ.qa=this.value;telaGestao(\'alunos\')" aria-label="Buscar aluno"></span></div>' +
+    '<p class="suave" style="margin:-4px 0 10px">Toque em <b>Abrir ficha</b> para ver o aluno e mudar a situação dele na turma. A situação <b>Restrição às aulas</b> fecha o acesso à aula ao vivo e às gravações daquela turma.</p>' +
+    (lst.length ? '<div class="rola"><table class="tb"><thead><tr><th>Aluno(a)</th><th>Matrícula</th><th>Turma</th><th>Projeto</th><th>Situação</th><th>Desde</th><th></th></tr></thead><tbody>' + lst.map(v => '<tr><td><span class="tdt"><span class="avi">' + esc(((v.pessoa && v.pessoa.nome) || '?')[0].toUpperCase()) + '</span><b>' + esc(v.pessoa ? (v.pessoa.nome_social || v.pessoa.nome) : '') + '</b></span></td><td>' + esc(v.pessoa ? v.pessoa.codigo_map : '') + '</td><td>' + esc(v.turma ? v.turma.nome : '—') + '</td><td>' + esc(v.unidade.nome) + '</td><td>' + sitChip(sitDe(v)) + '</td><td>' + esc(dataBR(v.inicio)) + '</td><td><button class="bt bt-s" onclick="alunoFicha(\'' + v.id + '\')">Abrir ficha</button></td></tr>').join('') + '</tbody></table></div>'
+      : vazioBox('livro', 'Nenhum aluno por aqui', ALS.f ? 'Nenhum aluno com essa situação.' : 'Os alunos aparecem quando as inscrições são aprovadas.')) + '</div>';
+}
+let FICHA = { v: null, sel: 'ativo' };
+async function alunoFicha(vid) {
+  if (!SITS.length) await carregarSits();
+  const v = ALS.lst.find(x => x.id === vid); if (!v) return;
+  const cur = ALS.sit[vid] || {};
+  FICHA = { v, sel: cur.situacao || 'ativo' };
+  const outras = ALS.lst.filter(x => x.pessoa_id === v.pessoa_id && x.id !== vid);
+  const { data: hs } = await sb.schema('educa').from('aluno_situacao_hist').select('situacao, observacao, por, em').eq('vinculo_id', vid).order('em', { ascending: false }).limit(20);
+  const pids = Array.from(new Set((hs || []).map(h => h.por).filter(Boolean)));
+  const { data: ps } = pids.length ? await sb.schema('nucleo').from('pessoas').select('id, nome, nome_social').in('id', pids) : { data: [] };
+  const quem = id => { const p = (ps || []).find(x => x.id === id); return p ? (p.nome_social || p.nome).split(' ').slice(0, 2).join(' ') : '—'; };
+  const nome = v.pessoa ? (v.pessoa.nome_social || v.pessoa.nome) : 'Aluno(a)';
+  aeiModal('Ficha do aluno', '<div class="fic-top"><span class="avi" style="width:52px;height:52px;font-size:22px">' + esc((nome[0] || '?').toUpperCase()) + '</span><div><b style="font-size:17px">' + esc(nome) + '</b><br><span class="suave">Matrícula ' + esc(v.pessoa ? v.pessoa.codigo_map || '—' : '—') + '</span></div></div>' +
+    '<div class="g3" style="margin:12px 0"><div class="kv"><small>Turma</small><b>' + esc(v.turma ? v.turma.nome : '—') + '</b></div><div class="kv"><small>Projeto</small><b>' + esc(v.unidade.nome) + '</b></div><div class="kv"><small>Na turma desde</small><b>' + esc(dataBR(v.inicio) || '—') + '</b></div></div>' +
+    '<h3 class="ch3">' + ic('check') + 'Situação nesta turma</h3><div class="fic-sits" id="ficSits">' + ficBotoes() + '</div>' +
+    '<label for="ficObs" style="margin-top:10px">Observação (motivo, combinado, data do certificado…)</label><textarea id="ficObs" rows="2" maxlength="500">' + esc(cur.observacao || '') + '</textarea>' +
+    (souGG() ? '<details class="inf" style="margin-top:10px"><summary>+ Criar nova situação</summary><div class="g3" style="margin-top:8px"><div><label for="ficNN">Nome</label><input id="ficNN" maxlength="40" placeholder="Ex.: Trancado"></div><div><label for="ficNC">Cor</label><select id="ficNC">' + Object.keys(SIT_COR).map(k => '<option value="' + k + '">' + SIT_COR[k] + '</option>').join('') + '</select></div><div><label class="lt-chk" style="margin-top:26px"><input type="checkbox" id="ficNR"> Fecha o acesso às aulas</label></div></div><p style="margin-top:8px"><button class="bt bt-s" onclick="ficNovaSit()">Criar situação</button></p></details>' : '') +
+    (outras.length ? '<h3 class="ch3" style="margin-top:16px">' + ic('capelo') + 'Outras turmas deste aluno</h3>' + outras.map(o => '<div class="agl"><div style="flex:1"><b>' + esc(o.turma ? o.turma.nome : '') + '</b><small>' + esc(o.unidade.nome) + '</small></div>' + sitChip((ALS.sit[o.id] || {}).situacao) + '<button class="bt bt-s bt-c" onclick="alunoFicha(\'' + o.id + '\')">Abrir</button></div>').join('') : '') +
+    '<h3 class="ch3" style="margin-top:16px">' + ic('relogio') + 'Histórico</h3>' + ((hs || []).length ? (hs || []).map(h => '<div class="agl"><div style="flex:1">' + sitChip(h.situacao) + (h.observacao ? ' <span class="suave">' + esc(h.observacao) + '</span>' : '') + '<small>' + esc(dataBR(h.em)) + ' · por ' + esc(quem(h.por)) + '</small></div></div>').join('') : vazioP('Nenhuma mudança registrada. Sem marcação, o aluno conta como Ativo.')),
+    'ficSalvar()');
+}
+function ficBotoes() {
+  return SITS.filter(s => s.ativa).map(s => '<button type="button" class="chip ' + s.cor + (FICHA.sel === s.codigo ? ' fic-on' : '') + '" aria-pressed="' + (FICHA.sel === s.codigo) + '" onclick="FICHA.sel=\'' + s.codigo + '\';$(\'ficSits\').innerHTML=ficBotoes()">' + (FICHA.sel === s.codigo ? '✓ ' : '') + esc(s.nome) + (s.restringe_aulas ? ' 🔒' : '') + '</button>').join('');
+}
+async function ficSalvar() {
+  const b = $('bAei'); b.disabled = true;
+  const o = { vinculo_id: FICHA.v.id, pessoa_id: FICHA.v.pessoa_id, turma_id: FICHA.v.turma_id, situacao: FICHA.sel, observacao: $('ficObs').value.trim() || null };
+  const { error } = await sb.schema('educa').from('aluno_situacao').upsert(o, { onConflict: 'vinculo_id' });
+  b.disabled = false;
+  if (error) return msg('msgAei', /policy|permission/i.test(error.message) ? 'Só a Gestão Geral e a coordenação do projeto podem mudar a situação do aluno.' : 'Não foi possível salvar: ' + error.message, 'erro');
+  aeiFechar(); telaGestao('alunos');
+}
+async function ficNovaSit() {
+  const nome = $('ficNN').value.trim(); if (!nome) return msg('msgAei', 'Dê um nome à nova situação.', 'erro');
+  const codigo = norm(nome).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || ('sit_' + Date.now());
+  const { error } = await sb.schema('educa').from('situacao_tipos').insert({ codigo, nome, cor: $('ficNC').value, restringe_aulas: $('ficNR').checked, ordem: 60 + SITS.length });
+  if (error) return msg('msgAei', /duplicate/i.test(error.message) ? 'Já existe uma situação com esse nome.' : 'Não foi possível criar: ' + error.message, 'erro');
+  await carregarSits(); FICHA.sel = codigo; $('ficSits').innerHTML = ficBotoes(); $('ficNN').value = '';
+  msg('msgAei', 'Situação criada. Ela já pode ser usada em todas as fichas.', 'ok');
+}
+
+/* Editar turma (Gestão › Turmas e Turmas abertas) */
+let TED = { t: null, S: null, profs: [] };
+const TIPO_TURMA = { regular: 'Turma regular', sessao: 'Encontro avulso (Intensivão)', clube: 'Clube (LiterArmy)', grupo: 'Grupo regional' };
+async function turmaEditar(id) {
+  const n = sb.schema('nucleo');
+  if (!EQ.unidades) await carregarGestao();
+  const [{ data: t }, { data: pv }, vs] = await Promise.all([
+    n.from('turmas').select('*, unidade:unidades(nome, slug)').eq('id', id).single(),
+    n.from('vinculos').select('id, funcao, pessoa_id, pessoa:pessoas(nome, nome_social)').eq('turma_id', id).eq('situacao', 'ativo').neq('funcao', 'aluno'),
+    carregarVinculosEduca()]);
+  if (!t) return alert('Não foi possível abrir esta turma.');
+  const docs = {}; vs.filter(v => DOCENTE.indexOf(v.funcao) >= 0 || v.funcao === 'coordenacao').forEach(v => { if (v.pessoa) docs[v.pessoa_id] = v.pessoa.nome_social || v.pessoa.nome; });
+  const uni = {}; EQ.unidades.forEach(u => { uni[u.id] = (u.tipo === 'subprojeto' ? '— ' : '') + u.nome; }); if (!uni[t.unidade_id]) uni[t.unidade_id] = t.unidade ? t.unidade.nome : 'Projeto atual';
+  TED = { t, profs: pv || [], S: [['unidade_id', 'Projeto', 'select', uni, true, 'w'], ['nome', 'Nome da turma', 'text', { max: 120 }, true, 'w'], ['nivel', 'Nível / módulo', 'text', { max: 80, ph: 'Ex.: Básico 1, Módulo 2' }], ['tipo', 'Tipo', 'select', TIPO_TURMA], ['modalidade', 'Formato', 'select', { ops: HC_MODAL, vazio: 'A definir' }], ['vagas', 'Vagas', 'number', { min: 1 }], ['inicio', 'Data de início', 'date'], ['fim', 'Data de fim', 'date'], ['horario', 'Dias e horários', 'text', { max: 120, ph: 'Ex.: terças e quintas, 19h às 20h30' }, false, 'w'], ['situacao', 'Situação', 'select', SIT_TURMA]] };
+  const fn = p => p.pessoa ? (p.pessoa.nome_social || p.pessoa.nome) : '—';
+  aeiModal('Editar turma', ltCampos('te', TED.S, Object.assign({}, t, { horario: horarioTxt(t) })) +
+    '<h3 class="ch3" style="margin-top:14px">' + ic('capelo') + 'Professores e equipe desta turma</h3><div id="tedProfs">' + (TED.profs.length ? TED.profs.map(p => '<div class="agl"><div style="flex:1"><b>' + esc(fn(p)) + '</b><small>' + esc(NOME_FUNCAO[p.funcao] || p.funcao) + '</small></div><button class="bt bt-s bt-c" onclick="tedTirar(\'' + p.id + '\')">Tirar da turma</button></div>').join('') : '<p class="vazio">Esta turma ainda não tem professor.</p>') + '</div>' +
+    '<div class="g3" style="margin-top:8px"><div style="grid-column:span 2"><label for="tedP">Colocar professor(a)</label><select id="tedP"><option value="">Escolha uma pessoa da equipe do Educa…</option>' + Object.keys(docs).sort((a, b) => docs[a].localeCompare(docs[b])).map(k => '<option value="' + k + '">' + esc(docs[k]) + '</option>').join('') + '</select></div><div><label for="tedF">Função</label><select id="tedF"><option value="professor">Professor(a)</option><option value="monitor">Monitor(a)</option><option value="mediador">Mediador(a)</option></select></div></div>' +
+    '<p style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="bt bt-s" onclick="tedPor()">+ Colocar na turma</button><a class="bt bt-s bt-c" href="#gestao-equipe" onclick="aeiFechar()">Pessoa nova? Incluir em Gestão › Equipe</a></p>', 'tedSalvar()');
+}
+async function tedSalvar() {
+  const b = $('bAei'); b.disabled = true;
+  try {
+    const o = await ltLer('te', TED.S), h = o.horario; delete o.horario;
+    o.horarios = h === horarioTxt(TED.t) ? (TED.t.horarios || []) : (h ? [{ texto: h }] : []);
+    o.modalidade = o.modalidade || null;
+    if (o.inicio && o.fim && o.fim < o.inicio) throw 'A data de fim está antes da data de início.';
+    const { error } = await sb.schema('nucleo').from('turmas').update(o).eq('id', TED.t.id);
+    if (error) throw /policy|permission/i.test(error.message) ? 'Você não tem permissão para editar esta turma.' : 'Não foi possível salvar: ' + error.message;
+    aeiFechar(); PROF.turmas = null; carregarAbertas(); rota();
+  } catch (e) { msg('msgAei', typeof e === 'string' ? e : 'Não foi possível salvar agora.', 'erro'); }
+  b.disabled = false;
+}
+async function tedPor() {
+  const pid = $('tedP').value; if (!pid) return msg('msgAei', 'Escolha a pessoa.', 'erro');
+  const { error } = await sb.schema('nucleo').from('vinculos').insert({ pessoa_id: pid, unidade_id: TED.t.unidade_id, turma_id: TED.t.id, funcao: $('tedF').value });
+  if (error) return msg('msgAei', /duplicate|unique/i.test(error.message) ? 'Essa pessoa já está nesta turma.' : /policy|permission/i.test(error.message) ? 'Você não tem permissão para colocar pessoas nesta turma.' : 'Não foi possível: ' + error.message, 'erro');
+  PROF.turmas = null; turmaEditar(TED.t.id);
+}
+async function tedTirar(vid) {
+  if (!confirm('Tirar esta pessoa da turma? O histórico fica guardado.')) return;
+  const { error } = await sb.schema('nucleo').from('vinculos').update({ situacao: 'encerrado', fim: new Date().toISOString().slice(0, 10), motivo_saida: 'Retirado(a) da turma na edição da turma' }).eq('id', vid);
+  if (error) return msg('msgAei', 'Não foi possível: ' + error.message, 'erro');
+  PROF.turmas = null; turmaEditar(TED.t.id);
+}
+
+/* Ver como (somente Gestão Geral): professor, coordenação ou aluno, sem salvar nada */
+const VC = { real: null, realGG: false, alvo: null };
+const VC_TIPOS = { professor: ['Professor(a)', 'pessoas'], coordenacao: ['Coordenação', 'escudo'], aluno: ['Aluno(a)', 'capelo'] };
+const VC_BLOQ = /(^|_)(decidir|salvar|ativar|emitir|cancelar|liberar|denunciar|vincular|trocar|importar|definir|programar|adicionar|publicar|concluir|registrar|enviar|criar|atualizar|inscrever|confirmar|aceitar|marcar|remover|excluir|apagar|gerar|restaurar|arquivar|pedir)(_|$)|^(entrar_aula|encontrar_ou_criar_pessoa|int_brinde_link|int_link_encontro|mg_pedido_situacao)$/;
+let VCL = { tipo: 'professor', q: '', vs: [] };
+async function vcAbrir() {
+  if (!souGG()) return;
+  VCL.vs = await carregarVinculosEduca();
+  aeiModal('Ver o portal como outra pessoa', '<p class="suave">Escolha quem você quer ajudar. O portal abre com o menu e as telas que essa pessoa vê. <b>Nada é salvo</b> enquanto você estiver nesse modo. Para voltar, use o botão no alto da tela.</p>' +
+    '<div class="fic-sits" style="margin:12px 0" id="vcTipos"></div><input class="busca" style="width:100%" placeholder="Buscar pelo nome…" oninput="VCL.q=this.value;vcLista()" aria-label="Buscar pessoa"><div id="vcLista" style="margin-top:10px;max-height:46vh;overflow:auto"></div>', 'aeiFechar()');
+  $('bAei').style.display = 'none';
+  vcLista();
+}
+function vcGrupo(f) { return f === 'aluno' ? 'aluno' : DOCENTE.indexOf(f) >= 0 ? 'professor' : ['coordenacao', 'conselho', 'apoio_admin'].indexOf(f) >= 0 ? 'coordenacao' : ''; }
+function vcLista() {
+  $('vcTipos').innerHTML = Object.keys(VC_TIPOS).map(k => '<button type="button" class="chip ' + (VCL.tipo === k ? 'l fic-on' : 'c') + '" onclick="VCL.tipo=\'' + k + '\';vcLista()">' + ic(VC_TIPOS[k][1]) + VC_TIPOS[k][0] + '</button>').join('');
+  const p = {}; VCL.vs.filter(v => vcGrupo(v.funcao) === VCL.tipo && v.pessoa).forEach(v => { const k = v.pessoa_id; p[k] = p[k] || { id: k, nome: v.pessoa.nome_social || v.pessoa.nome, onde: new Set() }; p[k].onde.add(v.turma ? v.turma.nome : v.unidade.nome); });
+  const L = Object.values(p).filter(x => !VCL.q || norm(x.nome).indexOf(norm(VCL.q)) >= 0).sort((a, b) => a.nome.localeCompare(b.nome)).slice(0, 80);
+  $('vcLista').innerHTML = L.length ? L.map(x => '<div class="agl"><div style="flex:1;min-width:0"><b>' + esc(x.nome) + '</b><small>' + esc(Array.from(x.onde).slice(0, 3).join(' · ')) + '</small></div><button class="bt bt-s" onclick="vcEntrar(\'' + x.id + '\',\'' + VCL.tipo + '\')">Ver como</button></div>').join('') : vazioP('Ninguém encontrado.');
+}
+function vcEntrar(id, tipo) {
+  const v = VCL.vs.find(x => x.pessoa_id === id), nome = v && v.pessoa ? (v.pessoa.nome_social || v.pessoa.nome) : '';
+  try { sessionStorage.setItem('educa_vc', JSON.stringify({ id, tipo, nome })); } catch (e) { return alert('Seu navegador não permitiu abrir este modo.'); }
+  location.hash = tipo === 'aluno' ? 'aluno' : tipo === 'coordenacao' ? 'gestao' : 'professor'; location.reload();
+}
+function vcSair() { try { sessionStorage.removeItem('educa_vc'); } catch (e) {} location.hash = 'professor'; location.reload(); }
+function vcLer() { try { return JSON.parse(sessionStorage.getItem('educa_vc') || 'null'); } catch (e) { return null; } }
+async function vcAplicar(n) {
+  const a = vcLer(); if (!a) return;
+  if (!vinculos.some(x => x.funcao === 'gestao_geral') || a.id === eu) { try { sessionStorage.removeItem('educa_vc'); } catch (e) {} return; }
+  VC.real = eu; VC.realGG = true; VC.alvo = a; eu = a.id;
+  const [p, v, i] = await Promise.all([
+    n.from('pessoas').select('nome, nome_social, codigo_map').eq('id', eu).single(),
+    n.from('vinculos').select('id, funcao, situacao, unidade_id, turma_id, unidade:unidades(nome, slug), turma:turmas(id, nome, tipo, situacao)').eq('pessoa_id', eu).eq('situacao', 'ativo'),
+    n.from('inscricoes').select('id, turma_id, situacao, criado_em, turma:turmas(nome, unidade:unidades(nome))').eq('pessoa_id', eu).order('criado_em', { ascending: false })]);
+  pessoa = p.data || {}; vinculos = v.data || []; MINHAS_INSC = i.data || [];
+  vcTravar();
+  document.body.insertAdjacentHTML('afterbegin', '<div class="vc-bar" role="status">' + ic('pessoas') + '<span>Você está vendo o portal como <b>' + esc(pessoa.nome_social || pessoa.nome || a.nome) + '</b> (' + (VC_TIPOS[a.tipo] ? VC_TIPOS[a.tipo][0] : '') + '). Nada é salvo neste modo.</span><button class="bt bt-s" onclick="vcSair()">Voltar à minha visão</button></div>');
+  document.body.classList.add('vc-on');
+}
+function vcTravar() {
+  const R = { data: null, error: { message: 'Modo "Ver como": nada é salvo enquanto você vê o portal como outra pessoa. Volte à sua visão para fazer alterações.' } };
+  const falso = new Proxy(function () {}, { get: (t, k) => k === 'then' ? (ok, er) => Promise.resolve(R).then(ok, er) : () => falso, apply: () => falso });
+  const qb = Object.getPrototypeOf(sb.schema('nucleo').from('pessoas'));
+  if (qb && qb !== Object.prototype) ['insert', 'update', 'upsert', 'delete'].forEach(m => { qb[m] = () => falso; });
+  const pc = Object.getPrototypeOf(sb.schema('nucleo')), rpc0 = pc && pc.rpc;
+  if (pc && pc !== Object.prototype && rpc0) pc.rpc = function (fn) { return VC_BLOQ.test(String(fn)) ? falso : rpc0.apply(this, arguments); };
+  try { const st = Object.getPrototypeOf(sb.storage.from('x')); ['upload', 'update', 'remove', 'move'].forEach(m => { st[m] = async () => R; }); } catch (e) {}
+}
+document.head.insertAdjacentHTML('beforeend', '<style>.vc-bar{position:sticky;top:0;z-index:80;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#3b1450;color:#fff;font-size:14px}.vc-bar .ic{flex:none}.vc-bar span{flex:1 1 260px}.vc-bar .bt{background:#fff;color:#3b1450}.fic-top{display:flex;gap:12px;align-items:center}.fic-sits{display:flex;gap:8px;flex-wrap:wrap}.fic-sits .chip{cursor:pointer;border:2px solid transparent;font-size:13px;padding:6px 12px}.fic-sits .chip.fic-on{border-color:currentColor;font-weight:700}</style>');
+function profsTurma(vs, tid) {
+  const L = vs.filter(v => v.turma_id === tid && DOCENTE.indexOf(v.funcao) >= 0 && v.pessoa).map(v => (v.pessoa.nome_social || v.pessoa.nome).split(' ').slice(0, 2).join(' '));
+  return L.length ? esc(L.join(', ')) : chip('Sem professor', 'r');
 }
 </script>
 </body>
