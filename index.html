@@ -9506,16 +9506,17 @@ alAcervo = async function () {
   $('corpo').innerHTML = (L.length > 1 ? '<label class="flt">Turma: <select onchange="ACV.tid=this.value;telaAluno(\'acervo\')">' + L.map(y => '<option value="' + y.turma_id + '"' + (y.turma_id === ACV.tid ? ' selected' : '') + '>' + esc(y.turma) + '</option>').join('') + '</select></label>' : '') +
     '<div class="card"><div class="cab"><h3>' + ic('pasta') + esc(x.turma) + '</h3>' + (lib ? chip('Acesso liberado até ' + dataBR(x.liberado_ate), 'v') : x.aguardando ? chip('Comprovantes em conferência', 'a') : chip('Acesso fechado', 'c')) + '</div>' +
     '<p class="suave">' + esc(x.projeto) + ' · Recuperação com as gravações, os materiais e a prova de recuperação da turma.' + (per.fim ? ' Período da recuperação: até <b>' + dataBR(per.fim) + '</b>.' : per.dias ? ' Período da recuperação: ' + per.dias + ' dias a partir da liberação.' : '') + '</p></div>' +
-    (lib ? '<div id="recProvas"></div><div id="recRun"></div><div id="acvCont"><p class="vazio">Carregando o acervo…</p></div>' :
+    (lib ? '<div id="recMods"><p class="vazio">Carregando os módulos…</p></div><div id="recProvas"></div><div id="recRun"></div><div id="recDuv"></div>' :
+     rm && rm.isento ? '<div class="card"><h3 class="ch3">' + ic('capelo') + 'Sua recuperação é sem pagamento</h3><p>Você foi bolsista nesta turma e teve ' + rm.freq + '% de frequência. Por isso, a recuperação é liberada sem pagamento.</p><p style="margin-top:10px"><button class="bt" id="bIse" onclick="recIsento()">Começar a recuperação</button></p><div id="msgIse" class="msg"></div></div>' :
       '<div class="card"><h3 class="ch3">' + ic('cartao') + 'Como liberar o acesso por 1 mês (' + reaisAcv(+x.valor_professor + +x.valor_map) + ')</h3>' +
       (x.ultima && x.ultima.situacao === 'recusado' ? '<p class="destaque">Seu último envio não foi aceito' + (x.ultima.obs ? ': ' + esc(x.ultima.obs) : '') + '. Envie de novo.</p>' : '') +
       '<ol class="passos"><li><b>Pague a parte do professor (' + reaisAcv(x.valor_professor) + ').</b> O valor vai direto para o professor.<br><a class="bt bt-s" href="' + esc(x.link_professor) + '" target="_blank" rel="noopener">Pagar o professor ↗</a></li>' +
       '<li><b>Pague a parte do MAP (' + reaisAcv(x.valor_map) + ').</b> Pelo trabalho da equipe de suporte, que acompanha a sua recuperação.<br><a class="bt bt-s" href="' + esc(x.link_map) + '" target="_blank" rel="noopener">Pagar o MAP ↗</a></li>' +
       '<li><b>Envie os dois comprovantes aqui.</b> Cole o link de cada comprovante (ou do print salvo no Google Drive).</li></ol>' +
-      '<p class="suave">A prova de recuperação já está incluída. Se você não passar, pode fazer uma 2ª tentativa' + (rm && rm.valor_segunda ? ' por ' + reaisAcv(rm.valor_segunda) : '') + '. A sua nota original da turma continua no seu histórico.</p>' +
+      '<p class="suave">Os módulos são liberados um de cada vez: você assiste, entrega as atividades do módulo e a equipe confirma para liberar o próximo. Bolsistas com 90% ou mais de frequência fazem a recuperação sem pagar. A prova de recuperação já está incluída. Se você não passar, pode fazer uma 2ª tentativa' + (rm && rm.valor_segunda ? ' por ' + reaisAcv(rm.valor_segunda) : '') + '. A sua nota original da turma continua no seu histórico.</p>' +
       (x.aguardando ? '<p class="suave">Você já enviou os comprovantes. A equipe confere e libera o acesso.</p>' :
         '<div class="form"><div class="l2"><label for="acvCp">Link do comprovante do professor</label><input id="acvCp" placeholder="https://"></div><div class="l2"><label for="acvCm">Link do comprovante do MAP</label><input id="acvCm" placeholder="https://"></div><div class="l3"><label for="acvOb">Observação (opcional)</label><input id="acvOb"></div></div><p style="margin-top:12px"><button class="bt" id="bAcv" onclick="acvEnviar()">Enviar comprovantes</button></p><div id="msgAcv" class="msg"></div>') + '</div>');
-  if (lib) { recProvasAluno(); acvMostrar(x.turma_id); }
+  if (lib) { recModulosAluno(x.turma_id); recProvasAluno(); recDuvidasAluno(); }
 };
 acvEnviar = async function () {
   const cp = $('acvCp').value.trim(), cm = $('acvCm').value.trim();
@@ -9548,6 +9549,7 @@ function recProvasAluno() {
   el.innerHTML = '<div class="card">' + cab('check', 'Prova de recuperação') +
     '<p class="suave">Quando se sentir preparado(a), faça a prova de recuperação. O sistema corrige pelo gabarito do professor e a equipe de recuperação confere. Aprovado(a), a equipe valida o seu certificado.</p>' +
     (r.certificado ? '<p class="destaque">' + ic('capelo') + ' Seu certificado desta turma já foi emitido (código ' + esc(r.certificado.codigo) + '). Veja em Histórico.</p>' : '') +
+    (r.prova_liberada ? '' : '<p class="destaque">A prova de recuperação abre depois que a equipe confirmar todos os módulos.</p>') +
     (r.provas.length ? r.provas.map(linha).join('') : vazioP('Esta turma não tem provas para a recuperação.')) + '<div id="msgRec" class="msg"></div></div>';
 }
 async function recFazer(avId) {
@@ -9585,8 +9587,7 @@ async function recSegunda(avId, b) {
 }
 
 /* ===== Gestão › Acervo pago: valores novos (R$ 8 + R$ 7) e 2ª tentativa ===== */
-const ACV_S2 = [['ativo', 'Acervo aberto para quem foi aluno desta turma', 'check', { txt: 'Acervo (recuperação) aberto para quem foi aluno desta turma' }, false, 'w'], ['professor_de_acordo', 'O professor concordou', 'check', { txt: 'O professor concordou com o acervo e com o valor' }, false, 'w'],
-  ['valor_professor', 'Valor para o professor (R$ por mês)', 'number', { min: 0 }, true], ['valor_map', 'Parte do MAP – trabalho da equipe de suporte (R$ por mês)', 'number', { min: 0 }, true],
+const ACV_S2 = [['ativo', 'Acervo aberto para quem foi aluno desta turma', 'check', { txt: 'Acervo (recuperação) aberto para quem foi aluno desta turma' }, false, 'w'],   ['valor_professor', 'Valor para o professor (R$ por mês)', 'number', { min: 0 }, true], ['valor_map', 'Parte do MAP – trabalho da equipe de suporte (R$ por mês)', 'number', { min: 0 }, true],
   ['link_professor', 'Link de pagamento do professor (assinatura mensal)', 'url', { ph: 'https://' }, false, 'w'], ['link_map', 'Link de pagamento do MAP', 'url', { ph: 'https://' }, false, 'w'],
   ['valor_segunda', '2ª tentativa da prova (R$, só para o MAP)', 'number', { min: 0 }, true], ['link_segunda', 'Link de pagamento da 2ª tentativa (MAP)', 'url', { ph: 'https://' }, false],
   ['duracao_dias', 'Duração da recuperação (dias)', 'number', { min: 7, ph: 'Em branco: igual à duração da turma' }, false],
@@ -9598,7 +9599,7 @@ acvConfig = async function (tid) {
   const ult = ACV.cfg.filter(x => x.link_map).sort((a, b) => String(b.atualizado_em).localeCompare(String(a.atualizado_em)))[0];
   ACV.tid = tid;
   const o = c || { ativo: false, professor_de_acordo: false, valor_professor: 8, valor_map: 7, valor_segunda: 10, link_map: ult ? ult.link_map : '', link_segunda: ult ? ult.link_segunda || '' : '', abre_gravacoes: true, abre_materiais: true, abre_atividades: true };
-  aeiModal('Acervo da turma (recuperação) – ' + esc(t ? t.nome : ''), '<p class="suave" style="margin-bottom:10px">Converse com o professor antes de abrir. O professor cria no aplicativo dele uma <b>assinatura mensal</b> com a parte dele e passa o link. A parte do MAP paga o trabalho da equipe de suporte da recuperação. A prova de recuperação está incluída; a 2ª tentativa é paga só ao MAP.</p>' + ltCampos('acv', ACV_S2, o) + '<p class="destaque" id="acvTot" style="margin-top:10px"></p>', 'acvSalvar()');
+  aeiModal('Acervo da turma (recuperação) – ' + esc(t ? t.nome : ''), (c && c.professor_de_acordo ? '<p class="destaque">' + ic('check') + ' Aceite do professor em ' + esc(dataBR(c.aceite_em)) + '.</p>' : '<p class="destaque">Aguardando o aceite do professor. Ele aceita no portal, em Área do professor › Recuperação e gravadas, e já informa o link de pagamento dele.</p>') + '<p class="suave" style="margin-bottom:10px">Converse com o professor antes de abrir. O professor cria no aplicativo dele uma <b>assinatura mensal</b> com a parte dele e passa o link. A parte do MAP paga o trabalho da equipe de suporte da recuperação. A prova de recuperação está incluída; a 2ª tentativa é paga só ao MAP.</p>' + ltCampos('acv', ACV_S2, o) + '<p class="destaque" id="acvTot" style="margin-top:10px"></p>', 'acvSalvar()');
   const tot = () => { $('acvTot').textContent = 'Total para o aluno: ' + reaisAcv((+$('acv_valor_professor').value || 0) + (+$('acv_valor_map').value || 0)) + ' por mês.'; };
   ['acv_valor_professor', 'acv_valor_map'].forEach(k => $(k).addEventListener('input', tot)); tot();
 };
@@ -9607,7 +9608,7 @@ acvSalvar = async function () {
   try {
     const o = await ltLer('acv', ACV_S2);
     if (o.ativo && (!o.link_professor || !o.link_map)) throw 'Para abrir o acervo, cole os dois links: o do professor e o do MAP.';
-    if (o.ativo && !o.professor_de_acordo) throw 'Marque que o professor concordou antes de abrir o acervo.';
+    if (o.ativo && !(ACV.cfg.find(x => x.turma_id === ACV.tid) || {}).professor_de_acordo) throw 'O acervo só abre com o aceite do professor. Ele aceita em Área do professor › Recuperação e gravadas.';
     if (o.duracao_dias === '' || o.duracao_dias === 0) o.duracao_dias = null;
     if (o.link_segunda === '') o.link_segunda = null;
     o.turma_id = ACV.tid;
@@ -9713,10 +9714,107 @@ telaGestao = async function (aba) {
   try { if (typeof onlAtualizar === 'function') onlAtualizar(); } catch (e) {}
 };
 
+/* ===== v2: módulos liberados aos poucos, isenção do bolsista e dúvidas ===== */
+async function recIsento() {
+  $('bIse').disabled = true;
+  const { error } = await sb.schema('educa').rpc('rec_isento_iniciar', { p_turma: ACV.tid });
+  if (error) { $('bIse').disabled = false; return msg('msgIse', error.message.length < 200 ? error.message : 'Não foi possível começar agora.', 'erro'); }
+  telaAluno('acervo');
+}
+async function recModulosAluno(tid) {
+  const el = $('recMods'); if (!el) return;
+  const r = REC.minha || {}, { data: ct } = await sb.schema('educa').rpc('acervo_conteudo', { p_turma: tid });
+  const grav = {}; ((ct && ct.gravacoes) || []).forEach(g => { grav[g.aula_id] = g; });
+  const sit = e => !e ? '' : e.situacao === 'confirmada' ? chip('Confirmado pela equipe', 'v') : e.situacao === 'enviada' ? chip('Enviado · aguardando a equipe', 'a') : chip('Devolvido para refazer', 'c');
+  const mods = r.modulos || [];
+  el.innerHTML = '<div class="card">' + cab('video', 'Módulos da recuperação') + '<p class="suave">Assista à gravação, faça as atividades do módulo e envie. A equipe confere e libera o próximo módulo.</p>' +
+    (mods.length ? mods.map(m => {
+      if (!m.liberado) return '<div class="agl"><div style="flex:1"><b>Módulo ' + m.ordem + ' · ' + esc(m.titulo) + '</b><small>Liberado depois que a equipe confirmar o módulo anterior.</small></div>' + chip('Bloqueado', 'c') + '</div>';
+      const e = m.entrega, ok = e && e.situacao === 'confirmada', g = grav[m.aula_id], resp = (e && e.respostas) || {};
+      return '<details class="agl" style="display:block"' + (!ok ? ' open' : '') + '><summary style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer"><b style="flex:1">Módulo ' + m.ordem + ' · ' + esc(m.titulo) + '</b>' + (sit(e) || chip('A fazer', 'l')) + '</summary>' +
+        (g ? '<p style="margin:8px 0"><a class="bt bt-s" href="' + esc(g.link) + '" target="_blank" rel="noopener">Assistir à gravação ↗</a></p>' : '<p class="suave">Este módulo não tem gravação.</p>') +
+        (e && e.situacao === 'devolvida' && e.obs ? '<p class="destaque">A equipe pediu: ' + esc(e.obs) + '</p>' : '') +
+        (m.atividades.map(a => '<div class="qst"><b>' + esc(a.titulo) + '</b>' + (a.enunciado ? '<p style="white-space:pre-line">' + esc(a.enunciado) + '</p>' : '') + (a.link ? '<a class="bt bt-s bt-c" href="' + esc(a.link) + '" target="_blank" rel="noopener">Abrir o material ↗</a>' : '') +
+          '<textarea id="rm-' + a.id + '" rows="3" placeholder="Sua resposta ou o link do seu trabalho"' + (ok || (e && e.situacao === 'enviada') ? ' disabled' : '') + '>' + esc(resp[a.id] || '') + '</textarea></div>').join('')) +
+        '<label for="rmt-' + m.aula_id + '">' + (m.atividades.length ? 'Comentário (opcional)' : 'O que você aprendeu neste módulo') + '</label><textarea id="rmt-' + m.aula_id + '" rows="3"' + (ok || (e && e.situacao === 'enviada') ? ' disabled' : '') + '>' + esc((e && e.texto) || '') + '</textarea>' +
+        (ok || (e && e.situacao === 'enviada') ? '' : '<p style="margin-top:8px"><button class="bt bt-s" onclick="recModEnviar(\'' + m.aula_id + '\',this)">Enviar o módulo</button></p>') + '<div id="msgRm-' + m.aula_id + '" class="msg"></div></details>';
+    }).join('') : vazioP('Esta turma não tem módulos cadastrados.')) +
+    (ct && ct.materiais && ct.materiais.length ? '<h3 class="ch3">' + ic('pasta') + 'Materiais liberados</h3>' + ct.materiais.map(m2 => '<div class="agl"><div style="flex:1;min-width:0"><b>' + esc(m2.titulo) + '</b><small>' + esc(m2.descricao || m2.tipo || '') + '</small></div>' + (m2.link ? '<a class="bt bt-s bt-c" href="' + esc(m2.link) + '" target="_blank" rel="noopener">Abrir ↗</a>' : '') + '</div>').join('') : '') + '</div>';
+}
+async function recModEnviar(aid, b) {
+  const m = (REC.minha.modulos || []).find(x => x.aula_id === aid), resp = {};
+  m.atividades.forEach(a => { const v = $('rm-' + a.id).value.trim(); if (v) resp[a.id] = v; });
+  const txt = $('rmt-' + aid).value.trim();
+  if (m.atividades.length && Object.keys(resp).length < m.atividades.length) return msg('msgRm-' + aid, 'Responda todas as atividades do módulo antes de enviar.', 'erro');
+  if (!m.atividades.length && txt.length < 10) return msg('msgRm-' + aid, 'Escreva o que você aprendeu neste módulo.', 'erro');
+  b.disabled = true;
+  const { error } = await sb.schema('educa').rpc('rec_modulo_enviar', { p_aula: aid, p_respostas: resp, p_texto: txt || null });
+  b.disabled = false;
+  if (error) return msg('msgRm-' + aid, error.message.length < 200 ? error.message : 'Não foi possível enviar agora.', 'erro');
+  const { data: rm } = await sb.schema('educa').rpc('rec_minha', { p_turma: ACV.tid }); REC.minha = rm; recModulosAluno(ACV.tid);
+}
+function duvLista(L) {
+  return (L || []).map(d => '<div class="agl" style="display:block"><p style="margin:0;white-space:pre-line">' + esc(d.texto) + '</p><p class="suave" style="margin:4px 0">Enviada em ' + esc(dataBR(d.em)) + ' · ' +
+    (d.situacao === 'respondida' ? 'respondida' : d.situacao === 'encaminhada' ? 'encaminhada ao professor' : 'recebida pela equipe') + (d.roda && d.situacao !== 'respondida' ? ' · entra na Roda de Dúvidas de ' + esc(dataBR(d.roda.inicio)) : '') + '</p>' +
+    (d.resposta ? '<p class="destaque" style="white-space:pre-line"><b>Resposta do professor:</b> ' + esc(d.resposta) + '</p>' : '') + '</div>').join('');
+}
+function recDuvidasAluno() {
+  const el = $('recDuv'), r = REC.minha; if (!el || !r) return;
+  el.innerHTML = '<div class="card">' + cab('ajuda', 'Dúvidas') + '<p class="suave">Envie as suas dúvidas quando quiser. Toda semana a equipe encaminha as dúvidas ao professor, com o seu nome, e a resposta aparece aqui.</p>' +
+    '<textarea id="recDuvTx" rows="3" placeholder="Escreva a sua dúvida"></textarea><p style="margin-top:8px"><button class="bt bt-s" onclick="duvEnviar(\'' + ACV.tid + '\',\'recuperacao\',\'recDuvTx\',\'msgRecDuv\',this)">Enviar dúvida</button></p><div id="msgRecDuv" class="msg"></div>' + duvLista(r.duvidas) + '</div>';
+}
+async function duvEnviar(tid, ctx, txId, msgId, b) {
+  const v = $(txId).value.trim();
+  if (v.length < 3) return msg(msgId, 'Escreva a sua dúvida.', 'erro');
+  b.disabled = true;
+  const { data, error } = await sb.schema('educa').rpc('duvida_enviar', { p_turma: tid, p_contexto: ctx, p_texto: v });
+  b.disabled = false;
+  if (error) return msg(msgId, error.message.length < 200 ? error.message : 'Não foi possível enviar agora.', 'erro');
+  $(txId).value = '';
+  msg(msgId, data && data.roda ? 'Dúvida enviada. Ela entra na Roda de Dúvidas de ' + dataBR(data.roda.inicio) + '.' : 'Dúvida enviada. A equipe encaminha ao professor.', 'ok');
+  if (ctx === 'recuperacao') { const { data: rm } = await sb.schema('educa').rpc('rec_minha', { p_turma: tid }); REC.minha = rm; setTimeout(recDuvidasAluno, 1500); }
+  else setTimeout(() => telaAluno('aulas'), 1500);
+}
+
+/* Gestão › Recuperação: entregas dos módulos e dúvidas */
+const _gsRecuperacaoV1 = gsRecuperacao;
+gsRecuperacao = async function () {
+  await _gsRecuperacaoV1.apply(this, arguments);
+  const c = $('corpo'); if (!c || !REC.d) return;
+  const e = sb.schema('educa'), pode = !!REC.d.pode;
+  const [{ data: mods }, { data: duv }] = await Promise.all([e.rpc('rec_painel_modulos'), e.rpc('duvidas_painel')]);
+  REC.mods = mods || []; REC.duv = duv || [];
+  const pend = REC.mods.filter(x => x.situacao === 'enviada'), novas = REC.duv.filter(x => x.situacao === 'nova');
+  const html = '<div class="card">' + cab('video', 'Entregas dos módulos para confirmar (' + pend.length + ')') + '<p class="suave">Leia o que o aluno entregou. Confirmar libera o próximo módulo; devolver pede para refazer.</p>' +
+    (pend.length ? pend.map(x => '<div class="turma"><div class="n"><b>' + esc(x.pessoa) + '</b> <span class="suave">' + esc(x.matricula || '') + '</span><p class="suave">' + esc(x.turma) + ' · Módulo ' + x.modulo + ' · ' + esc(x.aula) + ' · enviado em ' + esc(dataBR(x.em)) + '</p>' +
+      Object.keys(x.respostas || {}).map(k => '<p style="margin:4px 0;white-space:pre-line"><b>' + esc((x.atividades || {})[k] || 'Atividade') + ':</b> ' + esc(x.respostas[k]) + '</p>').join('') + (x.texto ? '<p style="margin:4px 0;white-space:pre-line"><b>Comentário:</b> ' + esc(x.texto) + '</p>' : '') + '</div>' +
+      (pode ? '<button class="bt bt-s" onclick="recModDecidir(\'' + x.id + '\',true)">Confirmar e liberar o próximo</button><button class="bt bt-s bt-c" onclick="recModDecidir(\'' + x.id + '\',false)">Devolver</button>' : '') + '</div>').join('') : vazioP('Nenhuma entrega aguardando.')) + '</div>' +
+    '<div class="card">' + cab('ajuda', 'Dúvidas dos alunos (' + novas.length + ' novas)') + '<p class="suave">Encaminhe ao professor ao longo da semana. Na turma gravada, as dúvidas enviadas até 2 dias antes da Roda de Dúvidas, às 12h, entram nela.</p>' +
+    (novas.length && pode ? '<p><button class="bt bt-s" onclick="duvEncaminhar(null)">Encaminhar todas as novas</button></p>' : '') +
+    (REC.duv.length ? REC.duv.map(d => '<div class="turma"><div class="n"><b>' + esc(d.pessoa) + '</b> <span class="suave">' + esc(d.matricula || '') + ' · frequência ' + d.freq + '%</span><p class="suave">' + esc(d.turma) + ' · ' + (d.contexto === 'gravada' ? 'Turma gravada' + (d.roda ? ' · Roda de ' + esc(dataBR(d.roda.inicio)) : '') : 'Recuperação') + ' · ' + esc(dataBR(d.em)) + '</p><p style="white-space:pre-line;margin:4px 0">' + esc(d.texto) + '</p>' + (d.resposta ? '<p class="suave"><b>Resposta:</b> ' + esc(d.resposta) + '</p>' : '') + '</div>' +
+      (d.situacao === 'nova' ? (pode ? '<button class="bt bt-s" onclick="duvEncaminhar([\'' + d.id + '\'])">Encaminhar ao professor</button>' : chip('Nova', 'a')) : d.situacao === 'encaminhada' ? chip('Com o professor', 'a') : chip('Respondida', 'v')) + '</div>').join('') : vazioP('Nenhuma dúvida.')) + '</div>';
+  const ref = c.querySelector('.pvtopo');
+  if (ref) ref.insertAdjacentHTML('afterend', html); else c.insertAdjacentHTML('beforeend', html);
+};
+async function recModDecidir(id, ok) {
+  let obs = null;
+  if (!ok) { obs = prompt('O que o aluno precisa refazer? (ele vê este texto)'); if (obs === null) return; }
+  const { error } = await sb.schema('educa').rpc('rec_modulo_decidir', { p_id: id, p_ok: ok, p_obs: obs });
+  if (error) return alert(error.message);
+  telaGestao('recuperacao');
+}
+async function duvEncaminhar(ids) {
+  ids = ids || (REC.duv || []).filter(d => d.situacao === 'nova').map(d => d.id);
+  if (!ids.length) return;
+  const { data, error } = await sb.schema('educa').rpc('duvida_encaminhar', { p_ids: ids });
+  if (error) return alert(error.message);
+  telaGestao('recuperacao');
+}
+
 /* ---------- Turma gravada (26/12/2026) ----------
    Em qualquer turma do Educa, o professor pode criar a versão gravada: grava os módulos uma vez, sem alunos, com as atividades.
    A turma gravada fica inativa até a curadoria aprovar. Padrão: R$ 25 por mês = R$ 15 professor + R$ 10 MAP pelo trabalho da equipe.
-   O professor faz um plantão semanal na Comunidade para responder as dúvidas. */
+   A cada 15 dias o professor faz a Roda de Dúvidas (encontro ao vivo, gravado) com as dúvidas encaminhadas pela equipe. */
 ABAS_TURMA.push(['gravada', 'video', 'Turma gravada']);
 ABAS_GESTAO.push(['gravadas', 'video', 'Turmas gravadas']);
 SUBMENU.gestao.push(['gestao-gravadas', 'video', 'Turmas gravadas']);
@@ -9724,9 +9822,26 @@ SUB_GESTAO.gravadas = 'Curadoria das turmas gravadas pelos professores, valores 
 const GRV = { info: null, lista: [] };
 const GRV_SIT = { em_preparo: ['Em preparo', 'c'], em_curadoria: ['Em curadoria', 'a'], aprovada: ['Aprovada', 'v'], devolvida: ['Devolvida para ajustes', 'c'] };
 const grvChip = s => chip((GRV_SIT[s] || [s])[0], (GRV_SIT[s] || [])[1] || 'c');
-const GRV_REQ = '<ul class="chk"><li>Vídeo em boa qualidade, sem interrupções, sem alunos aparecendo e sem conversas com alunos.</li><li>O mesmo formato das suas aulas ao vivo, módulo por módulo.</li><li>Cada módulo com o material e as atividades; as provas com o gabarito, para a correção automática.</li><li>Um dia por semana de plantão na Comunidade da turma, para responder as dúvidas.</li><li>O material passa pela curadoria do MAP antes de abrir a primeira turma.</li></ul>';
+const GRV_REQ = '<ul class="chk"><li>Vídeo em boa qualidade, sem interrupções, sem alunos aparecendo e sem conversas com alunos.</li><li>O mesmo formato das suas aulas ao vivo, módulo por módulo.</li><li>Cada módulo com o material e as atividades; as provas com o gabarito, para a correção automática.</li><li>Uma Roda de Dúvidas ao vivo a cada 15 dias (2 por mês), com as dúvidas que a equipe encaminhou.</li><li>O material passa pela curadoria do MAP antes de abrir a primeira turma.</li></ul>';
 
 /* ===== Professor: aba "Turma gravada" no Painel da turma ===== */
+const grvDH = d => d ? dataBR(d) + ' ' + new Date(d).toTimeString().slice(0, 5) : '—';
+function grvAceiteBloco(g) {
+  if (g.desistencia_em) return '<p class="destaque">Você desistiu desta turma gravada em ' + esc(dataBR(g.desistencia_em)) + '. Ela não abre novas inscrições; quem já pagou continua com acesso.</p>';
+  if (g.aceite_em) return '<p class="suave">' + ic('check') + ' Termo aceito em ' + esc(dataBR(g.aceite_em)) + '. Vigência até ' + esc(dataBR(g.vigencia_ate)) + ', renovada por mais 2 anos se ninguém se manifestar.' +
+    (g.termo ? ' <a href="' + esc(g.termo) + '" target="_blank" rel="noopener">Ler o termo ↗</a>' : '') + '</p><p><button class="bt bt-s bt-c" onclick="grvDesistir()">Desistir da turma gravada</button></p>';
+  return '<div class="destaque"><p style="margin:0 0 6px"><b>Termo da turma gravada.</b> Vigência mínima de 2 anos, renovada por mais 2 anos se ninguém se manifestar. O material padronizado passa a ser do MAP e seu. Se você desistir, as inscrições fecham na hora e quem já pagou continua com acesso.</p>' +
+    (g.termo ? '<a class="bt bt-s bt-c" href="' + esc(g.termo) + '" target="_blank" rel="noopener">Ler o termo ↗</a> ' : '<p class="suave" style="margin:0 0 6px">O termo completo está no MAP OS.</p>') +
+    '<button class="bt bt-s" onclick="grvAceitar()">Li e aceito o termo</button></div>';
+}
+function grvRodasBloco(g) {
+  const L = g.rodas || [];
+  return '<h3 class="ch3">' + ic('cal') + 'Roda de Dúvidas · Encontro quinzenal com o professor</h3>' +
+    '<p class="suave">A cada 15 dias você responde ao vivo as dúvidas que a equipe encaminhou, chamando cada aluno pelo nome, e depois abre para perguntas. O encontro fica gravado. Uma Roda pode atender várias turmas gravadas. As dúvidas enviadas até 2 dias antes, às 12h, entram nela; as demais ficam para a próxima.</p>' +
+    (L.length ? L.map(r => '<div class="agl"><div style="flex:1"><b>' + esc(r.titulo) + (r.subtitulo ? ' · ' + esc(r.subtitulo) : '') + '</b><small>' + esc(grvDH(r.inicio)) + ' · dúvidas até ' + esc(grvDH(r.prazo)) + ' · ' + esc((r.turmas || []).join(', ')) + '</small></div>' +
+      chip(r.situacao === 'realizada' ? 'Realizada' : r.situacao === 'cancelada' ? 'Cancelada' : 'Agendada', r.situacao === 'realizada' ? 'v' : r.situacao === 'cancelada' ? 'c' : 'a') + '<button class="bt bt-s bt-c" onclick="rodaForm(\'' + r.id + '\')">Editar</button></div>').join('') : vazioP('Nenhuma Roda de Dúvidas agendada.')) +
+    '<p><button class="bt bt-s" onclick="rodaForm(null)">Agendar Roda de Dúvidas</button></p>';
+}
 async function tpGravada() {
   const c = $('corpo'); if (!c) return;
   c.innerHTML = '<p class="vazio">Carregando…</p>';
@@ -9734,21 +9849,21 @@ async function tpGravada() {
   if (error) { c.innerHTML = '<div class="card">' + vazioP('Não foi possível carregar agora.') + '</div>'; return; }
   GRV.info = g;
   if (g.gravada) {
-    const pode = ['em_preparo', 'devolvida'].indexOf(g.situacao) >= 0;
+    const pode = ['em_preparo', 'devolvida'].indexOf(g.situacao) >= 0 && g.aceite_em && !g.desistencia_em;
     c.innerHTML = '<div class="pvtopo">' + stat('video', g.com_video + ' de ' + g.modulos, 'Módulos com vídeo', 'l') + stat('doc', g.atividades, 'Atividades', 'l') + stat('check', g.avaliacoes, 'Avaliações', 'l') + '</div>' +
       '<div class="card"><div class="cab"><h3>' + ic('video') + 'Turma gravada' + (g.origem ? ' de ' + esc(g.origem) : '') + '</h3>' + grvChip(g.situacao) + '</div>' +
       (g.situacao === 'devolvida' && g.obs ? '<p class="destaque">Ajustes pedidos pela curadoria: ' + esc(g.obs) + '</p>' : '') +
       (g.situacao === 'em_curadoria' ? '<p class="suave">O material está com a curadoria do MAP. Você recebe o retorno aqui.</p>' : '') +
       (g.situacao === 'aprovada' ? '<p class="suave">Aprovada pela curadoria. A coordenação abre as inscrições quando houver turma.</p>' : '') +
-      '<p class="suave">Valor por aluno: ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' por mês (' + reaisAcv(g.valor_professor) + ' para você + ' + reaisAcv(g.valor_map) + ' para o MAP, pelo trabalho da equipe da turma gravada). A sua parte é cobrada pela forma de pagamento da turma, na aba Pagamentos.</p>' +
+      '<p class="suave">Valor por aluno: ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' por mês (' + reaisAcv(g.valor_professor) + ' para você + ' + reaisAcv(g.valor_map) + ' para o MAP, pelo trabalho da equipe da turma gravada). Inclui 2 Rodas de Dúvidas por mês. A sua parte é cobrada pela forma de pagamento da turma, na aba Pagamentos.</p>' +
+      grvAceiteBloco(g) +
       '<h3 class="ch3">' + ic('lista') + 'Como montar a turma gravada</h3><ol class="passos">' +
       '<li><b>Módulos:</b> em <a href="#professor-t-aulas">Aulas e agenda</a>, cadastre cada módulo como uma aula, com o título do módulo, e cole o link do vídeo em <b>link da gravação</b>. A data pode ficar em branco.</li>' +
-      '<li><b>Materiais:</b> em <a href="#professor-t-conteudos">Conteúdos</a>, suba o material de cada módulo.</li>' +
+      '<li><b>Materiais:</b> em <a href="#professor-t-conteudos">Conteúdos</a>, suba o material e a apostila de cada módulo. O MAP padroniza as apostilas.</li>' +
       '<li><b>Atividades e provas:</b> em <a href="#professor-t-atividades">Atividades</a> e <a href="#professor-t-avaliacoes">Avaliações</a>, com o gabarito.</li>' +
-      '<li><b>Plantão:</b> informe abaixo o dia e o horário em que você responde as dúvidas na Comunidade.</li>' +
-      '<li><b>Envie para a curadoria.</b></li></ol>' + GRV_REQ +
-      '<div class="form"><div class="l3"><label for="grvPl">Plantão semanal na Comunidade</label><input id="grvPl" value="' + esc(g.plantao || '') + '" placeholder="Ex.: quarta-feira, das 19h às 20h"' + (pode ? '' : ' disabled') + '></div></div>' +
-      (pode ? '<p style="margin-top:12px"><button class="bt" id="bGrv" onclick="grvEnviar()">Enviar para a curadoria</button></p>' : '') + '<div id="msgGrv" class="msg"></div></div>';
+      '<li><b>Aceite o termo</b> e <b>envie para a curadoria</b>.</li></ol>' + GRV_REQ +
+      (pode ? '<p style="margin-top:12px"><button class="bt" id="bGrv" onclick="grvEnviar()">Enviar para a curadoria</button></p>' : '') + '<div id="msgGrv" class="msg"></div>' +
+      grvRodasBloco(g) + '</div>';
     return;
   }
   if (g.versao) {
@@ -9758,14 +9873,54 @@ async function tpGravada() {
   }
   c.innerHTML = '<div class="card">' + cab('video', 'Turma gravada: grave uma vez e ganhe em várias turmas') +
     '<p>Com a versão gravada, você grava os módulos desta turma uma única vez, sem alunos, e o MAP abre turmas gravadas para quem não pode nos dias das aulas ao vivo. A cada turma, você continua recebendo. É opcional: se não quiser, nada muda.</p>' +
-    '<p class="suave">Valor padrão por aluno: R$ 25,00 por mês (R$ 15,00 para você + R$ 10,00 para o MAP, pelo trabalho da equipe). Feita principalmente para os módulos Iniciante e o seguinte; os demais, combine com a coordenação.</p>' + GRV_REQ +
-    '<div class="form"><div class="l3"><label for="grvPl">Plantão semanal na Comunidade (você pode informar depois)</label><input id="grvPl" placeholder="Ex.: quarta-feira, das 19h às 20h"></div></div>' +
+    '<p class="suave">Valor padrão por aluno: R$ 25,00 por mês (R$ 15,00 para você + R$ 10,00 para o MAP, pelo trabalho da equipe), com 2 Rodas de Dúvidas por mês. Feita principalmente para os módulos Iniciante e o seguinte; os demais, combine com a coordenação.</p>' + GRV_REQ +
     '<p style="margin-top:12px"><button class="bt" id="bGrv" onclick="grvCriar()">Criar a versão gravada desta turma</button></p><div id="msgGrv" class="msg"></div></div>';
+}
+async function grvAceitar() {
+  if (!confirm('Confirmar o aceite do termo da turma gravada (vigência mínima de 2 anos)?')) return;
+  const { error } = await sb.schema('educa').rpc('gravada_aceitar', { p_turma: PROF.turma });
+  if (error) return msg('msgGrv', error.message, 'erro');
+  tpGravada();
+}
+async function grvDesistir() {
+  const m = prompt('Desistir da turma gravada? As inscrições fecham na hora e quem já pagou continua com acesso. Se quiser, escreva o motivo:');
+  if (m === null) return;
+  const { error } = await sb.schema('educa').rpc('gravada_desistir', { p_turma: PROF.turma, p_motivo: m });
+  if (error) return msg('msgGrv', error.message, 'erro');
+  tpGravada();
+}
+async function rodaForm(id) {
+  const { data: pr } = await sb.schema('educa').rpc('prof_recgrav');
+  const minhas = ((pr && pr.turmas) || []).filter(t => t.modalidade === 'gravada');
+  const r = id ? ((pr && pr.rodas) || []).find(x => x.id === id) : null, sel = r ? r.turmas : [PROF.turma];
+  const tAtual = (minhas.find(t => t.turma_id === PROF.turma) || {}).turma || '';
+  const dt = r ? new Date(r.inicio) : null, loc = dt ? new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+  GRV.roda = id;
+  aeiModal(id ? 'Editar Roda de Dúvidas' : 'Agendar Roda de Dúvidas',
+    '<p class="suave" style="margin-bottom:10px">As dúvidas enviadas até 2 dias antes, às 12h, entram nesta Roda. O link da sala aparece para os alunos 1 dia antes.</p><div class="form">' +
+    '<div class="l1"><label for="rdIni">Dia e horário</label><input id="rdIni" type="datetime-local" value="' + loc + '"></div>' +
+    '<div class="l2"><label for="rdSub">Subtítulo</label><input id="rdSub" value="' + esc(r ? r.subtitulo || '' : 'Encontro quinzenal com o professor' + (tAtual ? ' – ' + tAtual : '')) + '"></div>' +
+    '<div class="l3"><label for="rdSala">Link da sala (Google Meet)</label><input id="rdSala" placeholder="https://" value="' + esc(r ? r.link_sala || '' : '') + '"></div>' +
+    '<div class="l3"><label for="rdGrav">Link da gravação (depois do encontro)</label><input id="rdGrav" placeholder="https://" value="' + esc(r ? r.link_gravacao || '' : '') + '"></div>' +
+    '<div class="l1"><label for="rdSit">Situação</label><select id="rdSit"><option value="agendada">Agendada</option><option value="realizada"' + (r && r.situacao === 'realizada' ? ' selected' : '') + '>Realizada</option><option value="cancelada"' + (r && r.situacao === 'cancelada' ? ' selected' : '') + '>Cancelada</option></select></div></div>' +
+    '<p style="margin:10px 0 4px"><b>Turmas que participam</b></p>' + (minhas.length ? minhas.map(t => '<label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" data-rdt="' + t.turma_id + '" style="width:auto"' + (sel.indexOf(t.turma_id) >= 0 ? ' checked' : '') + '> ' + esc(t.turma) + '</label>').join('') : '<p class="suave">' + esc(tAtual) + '</p>'),
+    'rodaSalvar()');
+}
+async function rodaSalvar() {
+  const b = $('bAei'); b.disabled = true;
+  const ts = Array.prototype.slice.call(document.querySelectorAll('[data-rdt]')).filter(x => x.checked).map(x => x.getAttribute('data-rdt'));
+  const v = $('rdIni').value;
+  const { error } = await sb.schema('educa').rpc('roda_salvar', { p_id: GRV.roda, p_turmas: ts.length ? ts : [PROF.turma], p_inicio: v ? new Date(v).toISOString() : null,
+    p_subtitulo: $('rdSub').value, p_link_sala: $('rdSala').value.trim() || null, p_link_gravacao: $('rdGrav').value.trim() || null, p_situacao: $('rdSit').value });
+  b.disabled = false;
+  if (error) return msg('msgAei', error.message.length < 200 ? error.message : 'Não foi possível salvar agora.', 'erro');
+  aeiFechar();
+  if (location.hash.indexOf('recgrav') >= 0) telaProfessor('recgrav'); else tpGravada();
 }
 async function grvCriar() {
   if (!confirm('Criar a versão gravada desta turma? Ela fica inativa até a curadoria aprovar.')) return;
   $('bGrv').disabled = true;
-  const { data, error } = await sb.schema('educa').rpc('gravada_criar', { p_origem: PROF.turma, p_plantao: $('grvPl').value.trim() || null });
+  const { data, error } = await sb.schema('educa').rpc('gravada_criar', { p_origem: PROF.turma, p_plantao: null });
   if (error) { $('bGrv').disabled = false; return msg('msgGrv', error.message.length < 200 ? error.message : 'Não foi possível criar agora.', 'erro'); }
   msg('msgGrv', 'Turma gravada criada. Abrindo…', 'ok');
   setTimeout(() => { try { sessionStorage.setItem('grvAbrir', data); } catch (e) {} location.reload(); }, 900);
@@ -9778,7 +9933,7 @@ function grvAbrir(id) {
 async function grvEnviar() {
   if (!confirm('Enviar a turma gravada para a curadoria do MAP?')) return;
   $('bGrv').disabled = true;
-  const { error } = await sb.schema('educa').rpc('gravada_enviar', { p_turma: PROF.turma, p_plantao: $('grvPl').value.trim() || null });
+  const { error } = await sb.schema('educa').rpc('gravada_enviar', { p_turma: PROF.turma, p_plantao: null });
   $('bGrv').disabled = false;
   if (error) return msg('msgGrv', error.message.length < 200 ? error.message : 'Não foi possível enviar agora.', 'erro');
   tpGravada();
@@ -9801,7 +9956,7 @@ async function gsGravadas() {
   $('corpo').innerHTML = '<div class="pvtopo">' + stat('video', L.length, 'Turmas gravadas', 'l') + stat('relogio', L.filter(g => g.situacao === 'em_curadoria').length, 'Para a curadoria', 'a') + stat('check', L.filter(g => g.situacao === 'aprovada').length, 'Aprovadas', 'v') + stat('cartao', pend, 'Pagamentos do MAP para conferir', 'a') + '</div>' +
     '<div class="card fl" style="gap:14px"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:var(--lil2);display:grid;place-items:center;color:var(--vivo)">' + ic('video') + '</span><p class="suave" style="flex:1 1 360px">O professor cria a versão gravada na própria turma (Área do Professor › turma › Turma gravada), sobe os módulos e envia para a curadoria. Depois de aprovar, abra as inscrições em <b>Turmas › Editar turma</b>. Antes da aprovação, a turma gravada não abre. O aluno paga a parte do professor pela forma de pagamento da turma e a parte do MAP pelo link do MAP; os comprovantes do MAP são conferidos aqui.</p></div>' +
     (L.length ? L.map(g => '<div class="card"><div class="cab"><h3>' + ic('video') + esc(g.turma) + '</h3>' + grvChip(g.situacao) + '</div>' +
-      '<p class="suave">' + esc(g.projeto) + (g.origem ? ' · versão gravada de ' + esc(g.origem) : '') + ' · Professor(a): ' + esc(g.professor || 'sem professor') + ' · Plantão: ' + esc(g.plantao || 'não informado') + '</p>' +
+      '<p class="suave">' + esc(g.projeto) + (g.origem ? ' · versão gravada de ' + esc(g.origem) : '') + ' · Professor(a): ' + esc(g.professor || 'sem professor') + ' · ' + (g.desistencia_em ? '<b>professor desistiu em ' + esc(dataBR(g.desistencia_em)) + '</b>' : g.aceite_em ? 'termo aceito em ' + esc(dataBR(g.aceite_em)) + ', vigência até ' + esc(dataBR(g.vigencia_ate)) : 'termo ainda não aceito') + (g.proxima_roda ? ' · próxima Roda: ' + esc(grvDH(g.proxima_roda.inicio)) : '') + '</p>' +
       '<p class="suave">' + g.com_video + ' de ' + g.modulos + ' módulos com vídeo · ' + g.atividades + ' atividades · ' + g.avaliacoes + ' avaliações · ' + g.alunos + ' alunos · ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' por mês (' + reaisAcv(g.valor_professor) + ' professor + ' + reaisAcv(g.valor_map) + ' MAP)' + (g.link_map ? '' : ' · <b>sem link do MAP</b>') + (g.enviado_em ? ' · enviada em ' + esc(dataBR(g.enviado_em)) : '') + '</p>' +
       (g.obs ? '<p class="destaque">Retorno da curadoria: ' + esc(g.obs) + '</p>' : '') +
       (g.gestao ? '<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + (g.situacao === 'em_curadoria' ? '<button class="bt bt-s" onclick="grvDecidir(\'' + g.turma_id + '\',true)">Aprovar</button><button class="bt bt-s bt-c" onclick="grvDecidir(\'' + g.turma_id + '\',false)">Devolver com ajustes</button>' : '') +
@@ -9818,7 +9973,7 @@ async function grvDecidir(tid, ok) {
   telaGestao('gravadas');
 }
 const GRV_S = [['valor_professor', 'Valor para o professor (R$ por mês)', 'number', { min: 0 }, true], ['valor_map', 'Parte do MAP – trabalho da equipe (R$ por mês)', 'number', { min: 0 }, true],
-  ['link_map', 'Link de pagamento do MAP', 'url', { ph: 'https://' }, false, 'w'], ['plantao', 'Plantão semanal do professor', 'text', { ph: 'Ex.: quarta-feira, das 19h às 20h' }, false, 'w']];
+  ['link_map', 'Link de pagamento do MAP', 'url', { ph: 'https://' }, false, 'w']];
 function grvConfig(tid) {
   const g = GRV.lista.find(x => x.turma_id === tid); GRV.tid = tid;
   aeiModal('Turma gravada – ' + esc(g.turma), '<p class="suave" style="margin-bottom:10px">Valor padrão: R$ 15 para o professor e R$ 10 para o MAP por mês. A parte do professor é cobrada pela forma de pagamento da turma; a do MAP, por este link.</p>' + ltCampos('grv', GRV_S, g), 'grvConfigSalvar()');
@@ -9827,7 +9982,7 @@ async function grvConfigSalvar() {
   const b = $('bAei'); b.disabled = true;
   try {
     const o = await ltLer('grv', GRV_S);
-    const { error } = await sb.schema('educa').rpc('gravada_config', { p_turma: GRV.tid, p_valor_professor: o.valor_professor, p_valor_map: o.valor_map, p_link_map: o.link_map || null, p_plantao: o.plantao || null });
+    const { error } = await sb.schema('educa').rpc('gravada_config', { p_turma: GRV.tid, p_valor_professor: o.valor_professor, p_valor_map: o.valor_map, p_link_map: o.link_map || null, p_plantao: null });
     if (error) throw error.message.length < 200 ? error.message : 'Não foi possível salvar agora.';
     aeiFechar(); telaGestao('gravadas');
   } catch (e) { msg('msgAei', typeof e === 'string' ? e : 'Não foi possível salvar agora.', 'erro'); }
@@ -9851,7 +10006,7 @@ telaAluno = async function (aba) {
     if (!L || !L.length || !$('corpo')) return r;
     $('corpo').insertAdjacentHTML('afterbegin', L.map(g => '<div class="card"><div class="cab"><h3>' + ic('video') + 'Turma gravada: ' + esc(g.turma) + '</h3>' +
       (g.mes ? (g.mes.situacao === 'confirmado' ? chip('Parte do MAP deste mês confirmada', 'v') : g.mes.situacao === 'informado' ? chip('Comprovante do MAP em conferência', 'a') : chip('Comprovante recusado', 'c')) : chip('Parte do MAP deste mês pendente', 'a')) + '</div>' +
-      '<p class="suave">Mensalidade: ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' = ' + reaisAcv(g.valor_professor) + ' do professor (pela forma de pagamento da turma, abaixo) + ' + reaisAcv(g.valor_map) + ' do MAP, pelo trabalho da equipe da turma gravada.' + (g.plantao ? ' Plantão de dúvidas do professor na Comunidade: <b>' + esc(g.plantao) + '</b>.' : '') + '</p>' +
+      '<p class="suave">Mensalidade: ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' = ' + reaisAcv(g.valor_professor) + ' do professor (pela forma de pagamento da turma, abaixo) + ' + reaisAcv(g.valor_map) + ' do MAP, pelo trabalho da equipe da turma gravada.</p>' +
       (g.mes && g.mes.situacao !== 'recusado' ? '' : (g.mes && g.mes.obs ? '<p class="destaque">Motivo: ' + esc(g.mes.obs) + '</p>' : '') + (g.link_map ? '<a class="bt bt-s" href="' + esc(g.link_map) + '" target="_blank" rel="noopener">Pagar a parte do MAP ↗</a>' : '') +
         '<div class="form" style="margin-top:8px"><div class="l3"><label for="grvCp-' + g.turma_id + '">Link do comprovante do MAP</label><input id="grvCp-' + g.turma_id + '" placeholder="https://"></div></div><p style="margin-top:8px"><button class="bt bt-s" onclick="grvPagInformar(\'' + g.turma_id + '\',this)">Enviar comprovante</button></p><div id="msgGrvP-' + g.turma_id + '" class="msg"></div>') + '</div>').join(''));
   } catch (e) {}
@@ -9877,6 +10032,101 @@ telaGestao = async function (aba) {
   await gsGravadas();
   try { if (typeof onlAtualizar === 'function') onlAtualizar(); } catch (e) {}
 };
+
+/* ===== v2: Roda de Dúvidas para o aluno (Área do Aluno › Aulas e agenda) ===== */
+const _telaAlunoRoda = telaAluno;
+telaAluno = async function (aba) {
+  const r = await _telaAlunoRoda.apply(this, arguments);
+  if (aba !== 'aulas' || !$('corpo')) return r;
+  try {
+    const { data: L } = await sb.schema('educa').rpc('gravada_minhas');
+    if (!L || !L.length || !$('corpo')) return r;
+    GRV.minhas = L;
+    $('corpo').insertAdjacentHTML('afterbegin', L.map(g => {
+      const p = g.proxima_roda, ant = (g.rodas || []).filter(x => x.link_gravacao);
+      const prox = (g.rodas || []).find(x => p && x.id === p.id);
+      return '<div class="card"><div class="cab"><h3>' + ic('cal') + 'Roda de Dúvidas · ' + esc(g.turma) + '</h3>' + (p ? chip(esc(grvDH(p.inicio)), 'v') : chip('Próxima Roda a definir', 'c')) + '</div>' +
+        '<p class="suave">' + esc(p && p.subtitulo || 'Encontro quinzenal com o professor') + '. A cada 15 dias o professor responde ao vivo as dúvidas da turma, chamando cada aluno pelo nome, e depois abre para perguntas. O encontro fica gravado.</p>' +
+        (prox && prox.link_sala ? '<p><a class="bt" href="' + esc(prox.link_sala) + '" target="_blank" rel="noopener">Entrar na Roda de Dúvidas ↗</a></p>' : '') +
+        '<label for="grvDuv-' + g.turma_id + '">Envie a sua dúvida</label><textarea id="grvDuv-' + g.turma_id + '" rows="3" placeholder="Escreva a sua dúvida"></textarea>' +
+        '<p class="suave" style="margin:4px 0">' + (p ? 'Dúvidas enviadas até <b>' + esc(grvDH(p.prazo)) + '</b> entram na Roda de ' + esc(dataBR(p.inicio)) + '. Depois desse horário, a dúvida fica para a Roda seguinte.' : 'As dúvidas enviadas até 2 dias antes da Roda, às 12h, entram nela. Depois disso, ficam para a Roda seguinte.') + '</p>' +
+        '<p><button class="bt bt-s" onclick="duvEnviar(\'' + g.turma_id + '\',\'gravada\',\'grvDuv-' + g.turma_id + '\',\'msgGrvDuv-' + g.turma_id + '\',this)">Enviar dúvida</button></p><div id="msgGrvDuv-' + g.turma_id + '" class="msg"></div>' +
+        (g.duvidas && g.duvidas.length ? '<h3 class="ch3">' + ic('ajuda') + 'Minhas dúvidas</h3>' + duvLista(g.duvidas) : '') +
+        (ant.length ? '<h3 class="ch3">' + ic('video') + 'Gravações das Rodas</h3>' + ant.map(x => '<div class="agl"><div style="flex:1"><b>' + esc(x.titulo) + '</b><small>' + esc(dataBR(x.inicio)) + '</small></div><a class="bt bt-s bt-c" href="' + esc(x.link_gravacao) + '" target="_blank" rel="noopener">Assistir ↗</a></div>').join('') : '') + '</div>';
+    }).join(''));
+  } catch (e) {}
+  return r;
+};
+
+/* ===== v2: Área do professor › Recuperação e gravadas ===== */
+ABAS_PROF_G.push(['recgrav', 'video', 'Recuperação e gravadas']);
+const _telaProfessorRG = telaProfessor;
+telaProfessor = async function (aba) {
+  if (aba !== 'recgrav') return _telaProfessorRG.apply(this, arguments);
+  if (!podeProfessor()) return telaAmbientes();
+  $('tela').innerHTML = banner('video', trilha('Área do Professor', 'Recuperação e gravadas'), 'Aceite do acervo (recuperação), dúvidas dos alunos e Rodas de Dúvidas das turmas gravadas.') + abas('professor', ABAS_PROF_G, 'recgrav') + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
+  const { data: d, error } = await sb.schema('educa').rpc('prof_recgrav');
+  if (error || !d) { $('corpo').innerHTML = '<div class="card">' + vazioP('Não foi possível carregar agora.') + '</div>'; return; }
+  GRV.prof = d;
+  const pend = d.duvidas.filter(x => x.situacao === 'encaminhada');
+  $('corpo').innerHTML = '<div class="pvtopo">' + stat('ajuda', pend.length, 'Dúvidas para responder', 'a') + stat('cal', d.rodas.filter(r => r.situacao === 'agendada').length, 'Rodas agendadas', 'l') + stat('pasta', d.turmas.filter(t => t.acervo && t.acervo.aceito).length, 'Turmas no acervo', 'v') + '</div>' +
+    '<div class="card">' + cab('ajuda', 'Dúvidas encaminhadas pela equipe (' + pend.length + ')') + '<p class="suave">Cada dúvida vem com o nome do aluno, a turma e a frequência. Na recuperação, responda por escrito pelo menos uma vez por semana. Na turma gravada, responda ao vivo na Roda de Dúvidas e registre aqui.</p>' +
+      (d.duvidas.length ? d.duvidas.map(x => '<div class="agl" style="display:block"><p style="margin:0"><b>' + esc(x.pessoa) + '</b> <span class="suave">· ' + esc(x.turma) + ' · ' + (x.contexto === 'gravada' ? 'Turma gravada' + (x.roda ? ' · Roda de ' + esc(dataBR(x.roda.inicio)) : '') : 'Recuperação') + ' · frequência ' + x.freq + '%</span></p>' +
+        '<p style="white-space:pre-line;margin:6px 0">' + esc(x.texto) + '</p>' +
+        (x.situacao === 'respondida' ? '<p class="destaque" style="white-space:pre-line"><b>Sua resposta:</b> ' + esc(x.resposta) + '</p>' :
+          '<textarea id="pdr-' + x.id + '" rows="2" placeholder="Sua resposta">' + (x.contexto === 'gravada' && x.roda ? 'Respondida na Roda de Dúvidas de ' + esc(dataBR(x.roda.inicio)) + '.' : '') + '</textarea><p style="margin-top:6px"><button class="bt bt-s" onclick="profResponder(\'' + x.id + '\',this)">Responder</button></p>') + '</div>').join('') : vazioP('Nenhuma dúvida encaminhada.')) + '</div>' +
+    '<div class="card">' + cab('cal', 'Rodas de Dúvidas') + (d.rodas.length ? d.rodas.map(r => '<div class="agl"><div style="flex:1"><b>' + esc(r.titulo) + (r.subtitulo ? ' · ' + esc(r.subtitulo) : '') + '</b><small>' + esc(grvDH(r.inicio)) + ' · dúvidas até ' + esc(grvDH(r.prazo)) + ' · ' + esc((r.nomes || []).join(', ')) + '</small></div>' +
+      chip(r.situacao === 'realizada' ? 'Realizada' : r.situacao === 'cancelada' ? 'Cancelada' : 'Agendada', r.situacao === 'realizada' ? 'v' : r.situacao === 'cancelada' ? 'c' : 'a') + '<button class="bt bt-s bt-c" onclick="PROF.turma=\'' + r.turmas[0] + '\';rodaForm(\'' + r.id + '\')">Editar</button></div>').join('') : vazioP('Para agendar, abra a turma gravada › aba Turma gravada.')) + '</div>' +
+    '<div class="card">' + cab('pasta', 'Acervo das minhas turmas (recuperação)') + '<p class="suave">Depois que a turma termina, o MAP pode abrir o acervo como recuperação: R$ 15 por mês, R$ 8 para você e R$ 7 para o MAP, pelo trabalho da equipe de suporte. O acervo só abre com o seu aceite. Se você retirar o aceite, o acervo fecha para novos alunos e quem já pagou continua até o fim do mês pago.' +
+      (d.termo_acervo ? ' <a href="' + esc(d.termo_acervo) + '" target="_blank" rel="noopener">Ler o termo ↗</a>' : '') + '</p>' +
+      '<div class="rola"><table class="tb"><thead><tr><th>Turma</th><th>Situação</th><th>Acervo</th><th></th></tr></thead><tbody>' + d.turmas.filter(t => t.modalidade !== 'gravada').map(t => '<tr><td><b>' + esc(t.turma) + '</b></td><td>' + esc(SIT_TURMA[t.situacao] || t.situacao) + '</td><td>' +
+        (t.acervo && t.acervo.aceito ? chip('Aceito em ' + esc(dataBR(t.acervo.aceite_em)), 'v') + (t.acervo.ativo ? ' ' + chip('Aberto · ' + t.acervo.assinantes + ' alunos', 'l') : '') : chip('Sem aceite', 'c')) + '</td><td>' +
+        (t.acervo && t.acervo.aceito ? '<button class="bt bt-s bt-c" onclick="acvAceite(\'' + t.turma_id + '\',false)">Retirar o aceite</button>' : '<button class="bt bt-s" onclick="acvAceite(\'' + t.turma_id + '\',true)">Dar o aceite</button>') + '</td></tr>').join('') + '</tbody></table></div><div id="msgAcvA" class="msg"></div></div>';
+};
+async function profResponder(id, b) {
+  const v = $('pdr-' + id).value.trim();
+  if (v.length < 2) return alert('Escreva a resposta.');
+  b.disabled = true;
+  const { error } = await sb.schema('educa').rpc('duvida_responder', { p_id: id, p_resposta: v });
+  b.disabled = false;
+  if (error) return alert(error.message);
+  telaProfessor('recgrav');
+}
+async function acvAceite(tid, ok) {
+  let link = null;
+  if (ok) {
+    if (!confirm('Dar o aceite do acervo desta turma? Os alunos que fizerem a recuperação pagam R$ 8 por mês direto para você.')) return;
+    link = prompt('Cole o link da sua assinatura mensal de R$ 8 no InfinitePay (pode enviar depois para a coordenação):', '');
+    if (link === null) return;
+    link = link.trim() || null;
+    if (link && !urlOk(link)) return alert('O link precisa começar com https://');
+  } else if (!confirm('Retirar o aceite? O acervo fecha para novos alunos; quem já pagou continua até o fim do mês pago.')) return;
+  const { error } = await sb.schema('educa').rpc('acervo_aceitar', { p_turma: tid, p_aceito: ok, p_link_professor: link });
+  if (error) return msg('msgAcvA', error.message, 'erro');
+  telaProfessor('recgrav');
+}
+
+/* ===== v2: Gestão › Turmas gravadas: links dos termos (Gestão Geral) ===== */
+const _gsGravadasV1 = gsGravadas;
+gsGravadas = async function () {
+  await _gsGravadasV1.apply(this, arguments);
+  const c = $('corpo'); if (!c) return;
+  const { data: T } = await sb.schema('educa').from('termos_adesao').select('*');
+  const u = k => ((T || []).find(x => x.chave === k) || {}).url || '';
+  c.insertAdjacentHTML('beforeend', '<div class="card">' + cab('doc', 'Links dos termos de adesão (MAP OS)') + '<p class="suave">O professor vê estes links ao dar o aceite do acervo e da turma gravada. Só a Gestão Geral muda.</p><div class="form">' +
+    '<div class="l3"><label for="tmAcv">Termo do acervo (recuperação)</label><input id="tmAcv" placeholder="https://" value="' + esc(u('acervo')) + '"></div>' +
+    '<div class="l3"><label for="tmGrv">Termo da turma gravada</label><input id="tmGrv" placeholder="https://" value="' + esc(u('gravada')) + '"></div></div>' +
+    '<p style="margin-top:10px"><button class="bt bt-s" onclick="termosSalvar(this)">Salvar os links</button></p><div id="msgTm" class="msg"></div></div>');
+};
+async function termosSalvar(b) {
+  b.disabled = true;
+  const e = sb.schema('educa');
+  const r1 = await e.rpc('termo_link_salvar', { p_chave: 'acervo', p_url: $('tmAcv').value.trim() || null });
+  const r2 = r1.error ? r1 : await e.rpc('termo_link_salvar', { p_chave: 'gravada', p_url: $('tmGrv').value.trim() || null });
+  b.disabled = false;
+  if (r2.error) return msg('msgTm', r2.error.message, 'erro');
+  msg('msgTm', 'Links salvos.', 'ok');
+}
 
 </script>
 </body>
