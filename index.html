@@ -10129,5 +10129,221 @@ async function termosSalvar(b) {
 }
 
 </script>
+<script>
+/* ---------- Termos do professor, contratos e declarações (Educa 030 · 26/12/2026) ----------
+ * Professor: "Quero liberar o acervo das minhas turmas" e "Quero gravar uma turma" (Área do professor › Recuperação e gravadas),
+ *   acompanhamento dos pedidos e declaração de professor.
+ * Coordenação: Gestão › Contratos e termos (pedido de contrato de professor novo, aprovar pedidos, declarações de professor).
+ * O contrato e os termos são montados e assinados (gov.br) pelo MAP OS, que devolve a situação ao portal. */
+const MAPOS_EXEC = 'https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec';
+// Pede ao MAP OS para olhar os pedidos aprovados agora (sem dados: o MAP OS lê o banco com a própria chave)
+function termosAvisarMapos() { try { fetch(MAPOS_EXEC + '?pagina=educa-termos', { mode: 'no-cors' }); } catch (e) {} }
+const TERMO_TIPO = { parceria: 'Termo de Parceria 2027', acervo: 'Termo Aditivo do Acervo', gravada: 'Termo Aditivo da Turma Gravada' };
+const TERMO_SIT = { pedido: ['Aguardando a coordenação', 'a'], aprovado: ['Aprovado · o MAP OS está montando o termo', 'a'], recusado: ['Recusado', 'r'], aguardando_dados: ['Aguardando os dados do professor', 'a'],
+  aguardando_professor: ['Aguardando a assinatura do professor (gov.br)', 'a'], aguardando_map: ['Aguardando a assinatura do MAP (gov.br)', 'a'], assinado: ['Assinado', 'v'], cancelado: ['Cancelado', ''] };
+const DIAS_RODA = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+const TERMOS = {};
+function termoChip(s) { const x = TERMO_SIT[s] || [s, '']; return chip(esc(x[0]), x[1]); }
+function termoDet(p) {
+  const l = [];
+  if (p.tipo === 'acervo') l.push('Turmas: ' + (p.turmas || []).map(esc).join(', ') + (p.anexo ? ' (incluídas no termo já assinado)' : ''));
+  if (p.tipo === 'gravada') l.push('Turma: ' + esc(p.turma || '—') + ' · Módulo: ' + esc(p.modulo || '—') + ' · Roda de Dúvidas: ' + esc((p.roda_dia || '') + ' ' + (p.roda_hora || '')));
+  if (p.tipo === 'parceria') l.push(esc([p.nome, p.email].filter(Boolean).join(' · ')) + '<br>' + esc([p.projeto, p.area, p.idioma, { online: 'Online', presencial: 'Presencial', hibrido: 'Híbrido' }[p.formato]].filter(Boolean).join(' · ')));
+  if (p.observacao) l.push('Observação: ' + esc(p.observacao));
+  if (p.motivo) l.push('<b>Resposta:</b> ' + esc(p.motivo));
+  return l.join('<br>');
+}
+
+/* ---------- Área do professor ---------- */
+async function termosProfCard() {
+  const c = $('corpo'); if (!c) return;
+  const [{ data: t }, { data: dp }] = await Promise.all([sb.schema('educa').rpc('termos_meus'), sb.schema('educa').rpc('decl_prof_minhas')]);
+  TERMOS.prof = t || { pedidos: [] };
+  const ped = TERMOS.prof.pedidos || [];
+  const st = (ok, tipo) => ok ? chip('✓ ' + TERMO_TIPO[tipo] + ' assinado', 'v') : chip(TERMO_TIPO[tipo] + ': ainda não assinado', 'a');
+  const h = '<div class="card">' + cab('doc', 'Meus termos com o MAP') +
+    '<p class="suave" style="margin-bottom:8px">O acervo das suas turmas e a turma gravada são opcionais e cada um tem um termo aditivo próprio. Você pede aqui, a coordenação aprova e o MAP envia o termo para você assinar pelo gov.br. Depois da sua assinatura e da assinatura do MAP, o botão <b>Dar o aceite</b> é liberado.</p>' +
+    '<p style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">' + st(TERMOS.prof.acervo_ok, 'acervo') + st(TERMOS.prof.gravada_ok, 'gravada') + '</p>' +
+    '<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="bt" onclick="termoAcervoAbrir()">' + ic('pasta') + 'Quero liberar o acervo das minhas turmas</button><button class="bt bt-c" onclick="termoGravadaAbrir()">' + ic('video') + 'Quero gravar uma turma</button></p>' +
+    (ped.length ? '<h4 class="sub2">' + ic('relogio') + 'Meus pedidos</h4>' + ped.map(p => '<div class="lst"><div style="flex:1"><b>' + esc(TERMO_TIPO[p.tipo]) + '</b> ' + termoChip(p.situacao) + '<small>' + termoDet(p) + '<br>Pedido em ' + esc(dataBR(p.pedido_em)) + (p.assinado_em ? ' · Assinado em ' + esc(dataBR(p.assinado_em)) : '') + '</small></div>' +
+      (p.situacao === 'pedido' ? '<button class="lk" onclick="termoCancelar(\'' + p.id + '\')">Cancelar</button>' : '') + '</div>').join('') : '') + '</div>' +
+    '<div class="card">' + cab('doc', 'Declaração de professor') + '<p class="suave" style="margin-bottom:8px">Precisa comprovar que dá aulas no Educa Army? Peça aqui. A coordenação confere e libera a declaração, com código de verificação.</p>' +
+    '<div class="form"><div class="l3"><label for="dpFin">Para que você precisa da declaração?</label><input id="dpFin" maxlength="300" placeholder="Ex.: comprovar experiência docente para um processo seletivo"></div></div><div id="msgDp" class="msg"></div><p><button class="bt" onclick="declProfPedir()">Pedir declaração</button></p>' +
+    ((dp || []).length ? (dp || []).map(d => '<div class="lst"><div style="flex:1"><b>' + esc(d.finalidade) + '</b> ' + chip({ pedido: 'Aguardando a coordenação', emitida: '✓ Liberada', recusada: 'Recusada', cancelada: 'Cancelada' }[d.situacao] || d.situacao, d.situacao === 'emitida' ? 'v' : d.situacao === 'pedido' ? 'a' : 'r') +
+      '<small>Pedido em ' + esc(dataBR(d.pedido_em)) + (d.observacao ? ' · ' + esc(d.observacao) : '') + '</small></div>' + (d.codigo ? '<button class="bt bt-s bt-c" onclick="verDocumento(\'' + d.codigo + '\')">Ver / PDF</button>' : '') + '</div>').join('') : '') + '</div>';
+  c.insertAdjacentHTML('afterbegin', h);
+}
+const _telaProfessorTermos = telaProfessor;
+telaProfessor = async function (aba) {
+  const r = await _telaProfessorTermos.apply(this, arguments);
+  if (aba === 'recgrav') { try { await termosProfCard(); } catch (e) { console.log(e); } }
+  return r;
+};
+async function termoMinhasTurmas() {
+  const { data: pr } = await sb.schema('educa').rpc('prof_recgrav');
+  return ((pr && pr.turmas) || []).filter(t => t.modalidade !== 'gravada');
+}
+async function termoAcervoAbrir() {
+  const ts = await termoMinhasTurmas();
+  aeiModal('Quero liberar o acervo das minhas turmas',
+    '<p class="suave" style="margin-bottom:10px">Escolha as turmas cujo acervo (gravações e materiais) pode ser oferecido como recuperação. ' + (TERMOS.prof && TERMOS.prof.acervo_ok ? 'Seu termo do acervo já está assinado: as turmas escolhidas entram nele, sem nova assinatura.' : 'A coordenação aprova e o MAP envia o Termo Aditivo do Acervo para você assinar pelo gov.br.') + '</p>' +
+    (ts.length ? ts.map(t => '<label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" data-tac="' + t.turma_id + '" style="width:auto"> ' + esc(t.turma) + '</label>').join('') : '<p class="suave">Nenhuma turma encontrada.</p>') +
+    '<div class="form" style="margin-top:10px"><div class="l3"><label for="tacObs">Observação para a coordenação (opcional)</label><input id="tacObs" maxlength="800"></div></div>', 'termoAcervoEnviar()');
+  $('bAei').textContent = 'Enviar pedido';
+}
+async function termoAcervoEnviar() {
+  const ts = Array.prototype.slice.call(document.querySelectorAll('[data-tac]')).filter(x => x.checked).map(x => x.getAttribute('data-tac'));
+  if (!ts.length) return msg('msgAei', 'Escolha pelo menos uma turma.', 'erro');
+  $('bAei').disabled = true;
+  const { data, error } = await sb.schema('educa').rpc('termo_pedir', { p_tipo: 'acervo', p_turmas: ts, p_turma: null, p_modulo: null, p_dia: null, p_hora: null, p_obs: $('tacObs').value });
+  $('bAei').disabled = false;
+  if (error) return msg('msgAei', error.message, 'erro');
+  aeiFechar(); alert(data && data.anexo ? 'Pronto! As turmas entraram no seu termo do acervo. Agora é só dar o aceite em cada turma.' : 'Pedido enviado à coordenação. Você recebe o termo por e-mail para assinar pelo gov.br.');
+  telaProfessor('recgrav');
+}
+async function termoGravadaAbrir() {
+  const ts = await termoMinhasTurmas();
+  aeiModal('Quero gravar uma turma',
+    '<p class="suave" style="margin-bottom:10px">A turma gravada é a versão premium do seu curso, com aulas gravadas, material padronizado e a Roda de Dúvidas (encontro quinzenal ao vivo com você). Escolha a turma de base, o módulo e o melhor dia e horário para a Roda.</p><div class="form">' +
+    '<div class="l3"><label for="tgTurma">Turma de base</label><select id="tgTurma">' + ts.map(t => '<option value="' + t.turma_id + '">' + esc(t.turma) + '</option>').join('') + '</select></div>' +
+    '<div class="l3"><label for="tgMod">Módulo que você quer gravar</label><input id="tgMod" maxlength="120" placeholder="Ex.: Iniciante"></div>' +
+    '<div class="l1"><label for="tgDia">Dia da Roda de Dúvidas</label><select id="tgDia">' + DIAS_RODA.map(d => '<option>' + d + '</option>').join('') + '</select></div>' +
+    '<div class="l2"><label for="tgHora">Horário</label><input id="tgHora" type="time" value="19:00"></div>' +
+    '<div class="l3"><label for="tgObs">Observação para a coordenação (opcional)</label><input id="tgObs" maxlength="800"></div></div>', 'termoGravadaEnviar()');
+  $('bAei').textContent = 'Enviar pedido';
+}
+async function termoGravadaEnviar() {
+  if (!$('tgTurma').value) return msg('msgAei', 'Escolha a turma.', 'erro');
+  $('bAei').disabled = true;
+  const { error } = await sb.schema('educa').rpc('termo_pedir', { p_tipo: 'gravada', p_turmas: null, p_turma: $('tgTurma').value, p_modulo: $('tgMod').value, p_dia: $('tgDia').value, p_hora: $('tgHora').value, p_obs: $('tgObs').value });
+  $('bAei').disabled = false;
+  if (error) return msg('msgAei', error.message, 'erro');
+  aeiFechar(); alert('Pedido enviado à coordenação. Você recebe o termo por e-mail para assinar pelo gov.br.');
+  telaProfessor('recgrav');
+}
+async function termoCancelar(id) {
+  if (!confirm('Cancelar este pedido?')) return;
+  const { error } = await sb.schema('educa').rpc('termo_cancelar', { p_id: id });
+  if (error) return alert(error.message);
+  if (location.hash.indexOf('gestao') >= 0) telaGestao('contratos'); else telaProfessor('recgrav');
+}
+async function declProfPedir() {
+  const { error } = await sb.schema('educa').rpc('decl_prof_pedir', { p_finalidade: $('dpFin').value });
+  if (error) return msg('msgDp', error.message, 'erro');
+  telaProfessor('recgrav');
+}
+
+/* ---------- Gestão › Contratos e termos (coordenação) ---------- */
+ABAS_GESTAO.push(['contratos', 'doc', 'Contratos e termos']);
+SUBMENU.gestao.push(['gestao-contratos', 'doc', 'Contratos e termos']);
+SUB_GESTAO.contratos = 'Contrato de professor novo, pedidos de termo do acervo e da turma gravada, assinaturas pelo gov.br e declarações de professor.';
+const _telaGestaoTermos = telaGestao;
+telaGestao = async function (aba) {
+  if (aba !== 'contratos' || !eGestao()) return _telaGestaoTermos.apply(this, arguments);
+  const nm = ABAS_GESTAO.find(a => a[0] === aba);
+  $('tela').innerHTML = banner(nm[1], trilha('Gestão Geral', nm[2]), SUB_GESTAO[aba], relogioHoje()) + abas('gestao', ABAS_GESTAO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
+  const [{ data: t, error }, { data: dp }] = await Promise.all([sb.schema('educa').rpc('termos_painel'), sb.schema('educa').rpc('decl_prof_painel')]);
+  if (error) { $('corpo').innerHTML = '<div class="card">' + vazioP(error.message) + '</div>'; return; }
+  TERMOS.painel = t;
+  const ped = t.pedidos || [], novos = ped.filter(p => p.situacao === 'pedido'), and = ped.filter(p => ['aprovado', 'aguardando_dados', 'aguardando_professor', 'aguardando_map'].indexOf(p.situacao) >= 0), fim = ped.filter(p => ['assinado', 'recusado', 'cancelado'].indexOf(p.situacao) >= 0);
+  const linha = (p, bt) => '<div class="lst"><div style="flex:1"><b>' + esc(TERMO_TIPO[p.tipo]) + (p.tipo !== 'parceria' ? ' · ' + esc(p.nome || '') : '') + '</b> ' + termoChip(p.situacao) + '<small>' + termoDet(p) + '<br>Pedido em ' + esc(dataBR(p.pedido_em)) + (p.ct ? ' · MAP OS: ' + esc(p.ct) : '') + '</small></div>' + (bt || '') + '</div>';
+  const dps = dp || [];
+  $('corpo').innerHTML = '<div class="duas"><div class="a">' +
+    '<div class="card">' + cab('alerta', 'Pedidos dos professores (' + novos.length + ')') + (novos.length ? novos.map(p => linha(p, '<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="bt bt-s" onclick="termoDecidir(\'' + p.id + '\', true)">Aprovar e gerar o termo</button><button class="bt bt-s bt-c" onclick="termoDecidir(\'' + p.id + '\', false)">Recusar</button></span>')).join('') : vazioP('Nenhum pedido aguardando.')) + '</div>' +
+    '<div class="card">' + cab('relogio', 'Em assinatura (' + and.length + ')') + '<p class="suave" style="margin-bottom:8px">O MAP OS envia o link ao professor; depois da assinatura dele pelo gov.br, o documento vai para a representante do MAP, Letícia Morais. A situação muda sozinha.</p>' + (and.length ? and.map(p => linha(p)).join('') : vazioP('Nenhum termo em assinatura.')) + '</div>' +
+    '<div class="card">' + cab('check', 'Concluídos (últimos 60 dias)') + (fim.length ? fim.map(p => linha(p)).join('') : vazioP('Nada por aqui ainda.')) + '</div></div>' +
+    '<div class="b"><div class="card">' + cab('pessoas', 'Pedir contrato de professor novo') + '<p class="suave" style="margin-bottom:8px">Para quem vai começar a dar aulas no Educa Army. O MAP OS envia ao professor o link para preencher os dados e assinar o Termo de Parceria 2027 pelo gov.br. Professores com contrato assinado pelo formulário continuam com o contrato válido.</p><div class="form">' +
+      '<div class="l3"><label for="tcNome">Nome completo</label><input id="tcNome" maxlength="150"></div><div class="l3"><label for="tcEmail">E-mail</label><input id="tcEmail" type="email" maxlength="120"></div>' +
+      '<div class="l3"><label for="tcProj">Projeto</label><select id="tcProj">' + (t.projetos || []).map(u => '<option value="' + u.id + '">' + esc(u.nome) + '</option>').join('') + '</select></div>' +
+      '<div class="l3"><label for="tcArea">Área de atuação (como vai no contrato)</label><input id="tcArea" maxlength="160" placeholder="Ex.: aulas de idioma"></div>' +
+      '<div class="l1"><label for="tcIdi">Idioma (se houver)</label><input id="tcIdi" maxlength="60" placeholder="Ex.: Coreano"></div>' +
+      '<div class="l2"><label for="tcFor">Formato</label><select id="tcFor"><option value="online">Online</option><option value="presencial">Presencial</option><option value="hibrido">Híbrido</option></select></div>' +
+      '<div class="l3"><label for="tcObs">Observação para o RH (opcional)</label><input id="tcObs" maxlength="800"></div></div><div id="msgTc" class="msg"></div><p><button class="bt" onclick="termoContratoPedir()">Pedir contrato</button></p></div>' +
+    '<div class="card">' + cab('doc', 'Declarações de professor') + (dps.length ? dps.map(d => '<div class="lst"><div style="flex:1"><b>' + esc(d.nome) + '</b> ' + chip({ pedido: 'Aguardando', emitida: '✓ Liberada', recusada: 'Recusada', cancelada: 'Cancelada' }[d.situacao] || d.situacao, d.situacao === 'emitida' ? 'v' : d.situacao === 'pedido' ? 'a' : 'r') +
+      '<small>Finalidade: ' + esc(d.finalidade) + '<br>No Educa Army desde ' + esc(dataBR(d.desde) || '—') + ' · ' + (d.turmas || []).length + ' turma(s)' + (d.codigo ? ' · ' + esc(d.codigo) : '') + '</small></div>' +
+      (d.situacao === 'pedido' ? '<button class="bt bt-s" onclick="declProfAbrir(\'' + d.id + '\')">Conferir e liberar</button>' : '') + '</div>').join('') : vazioP('Nenhum pedido de declaração.')) + '</div></div></div>';
+};
+async function termoDecidir(id, aprovar) {
+  let motivo = null;
+  if (!aprovar) { motivo = prompt('Motivo (o professor vê esta resposta):'); if (!motivo) return; }
+  const { error } = await sb.schema('educa').rpc('termo_decidir', { p_id: id, p_aprovar: aprovar, p_motivo: motivo });
+  if (error) return alert(error.message);
+  if (aprovar) termosAvisarMapos();
+  telaGestao('contratos');
+}
+async function termoContratoPedir() {
+  const { error } = await sb.schema('educa').rpc('termo_contrato_pedir', { p_unidade: $('tcProj').value, p_nome: $('tcNome').value, p_email: $('tcEmail').value, p_area: $('tcArea').value, p_idioma: $('tcIdi').value, p_formato: $('tcFor').value, p_obs: $('tcObs').value });
+  if (error) return msg('msgTc', error.message, 'erro');
+  termosAvisarMapos();
+  alert('Pedido registrado. O MAP OS envia ao professor o link para preencher os dados e assinar.');
+  telaGestao('contratos');
+}
+function declProfAbrir(id) {
+  sb.schema('educa').rpc('decl_prof_painel').then(({ data }) => {
+    const x = (data || []).find(y => y.id === id); if (!x) return;
+    TERMOS.dp = id;
+    aeiModal('Declaração de professor – ' + esc(x.nome),
+      '<p class="suave" style="margin-bottom:8px">Finalidade informada: <b>' + esc(x.finalidade) + '</b>. A declaração sai com o nome, a matrícula, o início no Educa Army e as turmas abaixo, mais a sua observação.</p>' +
+      ((x.turmas || []).length ? '<div class="rola"><table class="tb"><thead><tr><th>Turma</th><th>Projeto</th><th>Período</th><th>Aulas dadas</th></tr></thead><tbody>' + x.turmas.map(t => '<tr><td>' + esc(t.turma) + '</td><td>' + esc(t.projeto) + '</td><td>' + esc((dataBR(t.inicio) || '—') + (t.fim ? ' a ' + dataBR(t.fim) : '')) + '</td><td>' + t.aulas + '</td></tr>').join('') + '</tbody></table></div>' : vazioP('Sem turmas registradas no portal.')) +
+      '<div class="form" style="margin-top:10px"><div class="l3"><label for="dpObs">Observação que vai na declaração (opcional; obrigatória para recusar)</label><textarea id="dpObs" rows="3" maxlength="800"></textarea></div></div>' +
+      '<p><button class="bt bt-c" onclick="declProfDecidir(false)">Recusar</button></p>', 'declProfDecidir(true)');
+    $('bAei').textContent = 'Liberar declaração';
+  });
+}
+async function declProfDecidir(emitir) {
+  const { error } = await sb.schema('educa').rpc('decl_prof_decidir', { p_id: TERMOS.dp, p_emitir: emitir, p_obs: $('dpObs').value });
+  if (error) return msg('msgAei', error.message, 'erro');
+  aeiFechar(); telaGestao('contratos');
+}
+
+/* ---------- Declarações: matrícula (com módulo e frequência), participação com horas, professor ---------- */
+TIPO_DOC.declaracao_participacao = 'Declaração de participação';
+TIPO_DOC.declaracao_professor = 'Declaração de professor';
+const _alHistoricoTermos = alHistorico;
+alHistorico = async function (D) {
+  const r = await _alHistoricoTermos.apply(this, arguments);
+  const a = document.querySelector('a.acl[onclick*="declaracao_matricula"]');
+  if (a && !document.querySelector('a.acl[onclick*="declaracao_participacao"]'))
+    a.insertAdjacentHTML('afterend', '<a class="acl" href="#aluno-historico" onclick="emitirDeclaracao(\'declaracao_participacao\');return false">' + ic('relogio') + 'Declaração de participação (com horas)</a>');
+  return r;
+};
+emitirDeclaracao = async function (tipo) {
+  let turma = null;
+  if (tipo === 'declaracao_matricula' || tipo === 'declaracao_participacao') { turma = $('decTurma') && $('decTurma').value; if (!turma) return alert('Escolha a turma.'); }
+  const { data: cod, error } = await sb.schema('educa').rpc('emitir_declaracao', { p_tipo: tipo, p_turma: turma });
+  if (error) return alert('Não foi possível emitir: ' + error.message);
+  const docs = await meusDocumentos(), d = docs.find(x => x.codigo === cod); if (d) abrirDocumento(d);
+  telaAluno('historico');
+};
+abrirDocumento = function (doc) {
+  const d = doc.dados || {}, w = window.open('', '_blank');
+  if (!w) return alert('Permita a abertura de janelas para ver o documento.');
+  const cert = doc.tipo.indexOf('certificado') === 0, ver = URL_PORTAL + '?verificar=' + doc.codigo;
+  const per = (d.inicio ? dataBR(d.inicio) : '') + (d.fim ? ' a ' + dataBR(d.fim) : '');
+  const num = v => String(v).replace('.', ',');
+  let miolo;
+  if (cert) miolo = '<p class="k">Certificamos que</p><h1>' + esc(d.nome) + '</h1><p class="t">' + (doc.tipo === 'certificado_conclusao' ? 'concluiu' : 'participou de') + ' <b>' + esc(d.turma) + '</b>, do projeto <b>' + esc(d.projeto) + '</b>, oferecido pelo Educa Army – Movimento Army Power' + (per ? ', no período de ' + esc(per) : '') + ', com carga horária de <b>' + esc(d.carga_horaria) + ' horas</b>' +
+    (d.frequencia != null ? ', frequência de ' + esc(d.frequencia) + '%' : '') + (d.nota_final != null ? ' e nota final ' + num(d.nota_final) : '') + '.</p>' + (d.professor ? '<div class="ass"><span></span><b>' + esc(d.professor) + '</b><small>Professor(a) da turma</small></div>' : '');
+  else if (doc.tipo === 'declaracao_matricula') miolo = '<h2>Declaração de matrícula</h2><p class="t">Declaramos, para os devidos fins, que <b>' + esc(d.nome) + '</b>, matrícula ' + esc(d.matricula || '—') + ', está regularmente matriculada(o) na turma <b>' + esc(d.turma) + '</b> do projeto <b>' + esc(d.projeto) + '</b> do Educa Army – Movimento Army Power' +
+    (d.matriculado_em ? ', desde ' + esc(dataBR(d.matriculado_em)) : '') + (d.modulo ? ', cursando o módulo <b>' + esc(d.modulo) + '</b>' : '') + (per ? ', com período da turma ' + esc(per) : '') + '.' + (d.frequencia != null ? ' Frequência registrada até a data de emissão: ' + esc(d.frequencia) + '%.' : '') + '</p>' +
+    '<p class="t" style="font-size:13px;font-family:Arial;color:#555;margin-top:2mm"><b>Atenção:</b> ' + esc(d.aviso || 'Esta declaração comprova a matrícula. Ela não comprova frequência nem conclusão do curso.') + '</p>';
+  else if (doc.tipo === 'declaracao_participacao') miolo = '<h2>Declaração de participação</h2><p class="t">Declaramos, para os devidos fins, que <b>' + esc(d.nome) + '</b>, matrícula ' + esc(d.matricula || '—') + ', participou da turma <b>' + esc(d.turma) + '</b> do projeto <b>' + esc(d.projeto) + '</b> do Educa Army – Movimento Army Power' +
+    (d.periodo_inicio ? ', no período de ' + esc(dataBR(d.periodo_inicio)) + (d.periodo_fim && d.periodo_fim !== d.periodo_inicio ? ' a ' + esc(dataBR(d.periodo_fim)) : '') : '') + ', com presença em <b>' + esc(d.aulas_assistidas) + ' aula(s)</b>' + (d.aulas_registradas ? ' de ' + esc(d.aulas_registradas) + ' registradas' : '') + ', totalizando <b>' + num(d.horas) + ' hora(s)</b> de atividades, conforme a frequência registrada pelo professor.</p>';
+  else if (doc.tipo === 'declaracao_professor') miolo = '<h2>Declaração</h2><p class="t">Declaramos, para os devidos fins, que <b>' + esc(d.nome) + '</b>, matrícula ' + esc(d.matricula || '—') + ', atua como professor(a) parceiro(a) do Educa Army – Movimento Army Power' + (d.desde ? ' desde ' + esc(dataBR(d.desde)) : '') + ((d.turmas || []).length ? ', nas turmas listadas abaixo' : '') + '.</p>' +
+    ((d.turmas || []).length ? '<table><thead><tr><th>Turma</th><th>Projeto</th><th>Período</th><th>Aulas dadas</th></tr></thead><tbody>' + d.turmas.map(t => '<tr><td>' + esc(t.turma) + '</td><td>' + esc(t.projeto) + '</td><td>' + esc((t.inicio ? dataBR(t.inicio) : '—') + (t.fim ? ' a ' + dataBR(t.fim) : '')) + '</td><td>' + esc(t.aulas) + '</td></tr>').join('') + '</tbody></table>' : '') +
+    (d.observacao ? '<p class="t" style="margin-top:6mm">' + esc(d.observacao) + '</p>' : '') + '<div class="ass"><span></span><b>Coordenação do Educa Army</b><small>Movimento Army Power</small></div>';
+  else if (doc.tipo === 'declaracao_vinculo') miolo = '<h2>Declaração de vínculo</h2><p class="t">Declaramos, para os devidos fins, que <b>' + esc(d.nome) + '</b>, matrícula ' + esc(d.matricula || '—') + ', é aluna(o) do Educa Army – Movimento Army Power' + ((d.turmas || []).length ? ', com participação nas turmas listadas abaixo' : '') + '.</p>' + tabelaHist(d.turmas);
+  else miolo = '<h2>Histórico escolar</h2><p class="t"><b>' + esc(d.nome) + '</b> · Matrícula ' + esc(d.matricula || '—') + '</p>' + tabelaHist(d.turmas);
+  w.document.write('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + TIPO_DOC[doc.tipo] + ' – ' + esc(d.nome) + '</title><style>@page{size:A4 ' + (cert ? 'landscape' : 'portrait') + ';margin:0}body{margin:0;font-family:Georgia,serif;color:#2a0b31}' +
+    '.f{box-sizing:border-box;width:' + (cert ? '297mm;height:210mm' : '210mm;min-height:297mm') + ';padding:18mm 22mm;position:relative;border:10px solid #61246d;outline:3px solid #f4b52a;outline-offset:-22px;display:flex;flex-direction:column;align-items:center;text-align:center}' +
+    'img{height:' + (cert ? '34mm' : '26mm') + '}.k{letter-spacing:.3em;text-transform:uppercase;font-family:Arial;font-size:13px;color:#7b2a92;margin-top:8mm}h1{font-size:40px;margin:4mm 0;color:#61246d}h2{font-size:28px;color:#61246d;margin:8mm 0 4mm}.t{font-size:' + (cert ? '18px' : '16px') + ';line-height:1.7;max-width:220mm}' +
+    'table{border-collapse:collapse;width:100%;margin-top:6mm;font-family:Arial;font-size:13px}th,td{border:1px solid #e3d4e5;padding:7px;text-align:left}th{background:#f3e4f2}.rod{margin-top:auto;font-family:Arial;font-size:11.5px;color:#555;line-height:1.6}.data{margin-top:8mm;font-size:15px}.cod{font-family:monospace;font-weight:bold;color:#61246d}.ass{margin-top:10mm;display:flex;flex-direction:column;align-items:center;font-family:Arial}.ass span{width:80mm;border-top:1px solid #2a0b31;margin-bottom:6px}.ass b{font-size:15px}.ass small{font-size:12px;color:#555}' +
+    '@media screen{body{background:#eee}.f{margin:20px auto;background:#fff}.bp{display:block;margin:10px auto;padding:10px 20px;background:#61246d;color:#fff;border:0;border-radius:10px;font-size:15px;cursor:pointer}}@media print{.bp{display:none}}</style></head><body><button class="bp" onclick="print()">Imprimir ou salvar em PDF</button><div class="f">' +
+    '<img src="' + logoData() + '" alt="Educa Army">' + miolo + '<p class="data">Emitido em ' + mesExtenso(doc.emitido_em) + '.</p>' +
+    '<div class="rod">' + (doc.situacao === 'cancelado' ? '<b style="color:#b3261e">DOCUMENTO CANCELADO</b><br>' : '') + 'Código de verificação: <span class="cod">' + esc(doc.codigo) + '</span> · Confira a autenticidade em ' + esc(ver) + '<br>Educa Army – Movimento Army Power · CNPJ 66.019.457/0001-56 · @movimentoarmypower</div></div></body></html>');
+  w.document.close();
+};
+
+</script>
 </body>
 </html>
