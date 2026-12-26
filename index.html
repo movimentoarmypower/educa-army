@@ -10345,5 +10345,18 @@ abrirDocumento = function (doc) {
 };
 
 </script>
+<script>
+/* ---------- Área do professor › Contratos e declarações (26/12/2026) ----------
+ * Aba própria para os termos aditivos (acervo e turma gravada) e a declaração de professor. */
+ABAS_PROF_G.push(['documentos', 'doc', 'Contratos e declarações']);
+const _telaProfessorDocs = telaProfessor;
+telaProfessor = async function (aba) {
+  if (aba !== 'documentos') return _telaProfessorDocs.apply(this, arguments);
+  $('tela').innerHTML = banner('doc', trilha('Área do Professor', 'Contratos e declarações'), 'Termos aditivos opcionais com o MAP (acervo da turma e turma gravada) e declaração de professor.') +
+    abas('professor', ABAS_PROF_G, 'documentos') + '<div id="corpo" class="corpo"></div>';
+  await termosProfCard();
+};
+
+</script>
 </body>
 </html>
