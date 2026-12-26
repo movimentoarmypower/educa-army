@@ -9481,5 +9481,403 @@ function vcCabecalho(id) {
 }
 
 </script>
+<script>
+/* ---------- Fim da turma e recuperação pelo acervo (26/12/2026) ----------
+   Acervo = recuperação: R$ 15 por mês (R$ 8 professor + R$ 7 MAP pelo trabalho da equipe de suporte).
+   Prova de recuperação incluída; 2ª tentativa por R$ 10, só para o MAP. A equipe de recuperação confere e valida o certificado. */
+SUB_GESTAO.acervo = 'Recuperação pelo acervo: gravações, materiais e prova de recuperação das turmas encerradas, por uma mensalidade combinada com o professor.';
+SUB_ALUNO.acervo = 'Recuperação: reveja as aulas das turmas que você já fez e faça a prova de recuperação.';
+ABAS_GESTAO.push(['recuperacao', 'check', 'Recuperação']);
+SUBMENU.gestao.push(['gestao-recuperacao', 'check', 'Recuperação']);
+SUB_GESTAO.recuperacao = 'Área da equipe de recuperação: pagamentos do acervo, provas de recuperação, 2ª tentativa e certificados.';
+const REC = { d: null, prova: null, run: null, tid: '' };
+const recDia = d => d ? dataBR(d) : '—';
+
+/* ===== Aluno ===== */
+alAcervo = async function () {
+  const { data, error } = await sb.schema('educa').rpc('acervo_disponiveis');
+  const L = error ? [] : (data || []), hoje = new Date().toISOString().slice(0, 10);
+  if (!L.length) { $('corpo').innerHTML = '<div class="card">' + vazioBox('pasta', 'Nenhuma recuperação disponível', 'Quando uma turma que você fez terminar e a coordenação abrir o acervo, você pode assinar para rever as aulas e fazer a prova de recuperação.') + '</div>'; return; }
+  if (!ACV.tid || !L.find(x => x.turma_id === ACV.tid)) ACV.tid = L[0].turma_id;
+  const x = L.find(y => y.turma_id === ACV.tid), lib = x.liberado_ate && x.liberado_ate >= hoje;
+  const { data: rm } = await sb.schema('educa').rpc('rec_minha', { p_turma: x.turma_id });
+  REC.minha = rm || null;
+  const per = rm && rm.periodo || {};
+  $('corpo').innerHTML = (L.length > 1 ? '<label class="flt">Turma: <select onchange="ACV.tid=this.value;telaAluno(\'acervo\')">' + L.map(y => '<option value="' + y.turma_id + '"' + (y.turma_id === ACV.tid ? ' selected' : '') + '>' + esc(y.turma) + '</option>').join('') + '</select></label>' : '') +
+    '<div class="card"><div class="cab"><h3>' + ic('pasta') + esc(x.turma) + '</h3>' + (lib ? chip('Acesso liberado até ' + dataBR(x.liberado_ate), 'v') : x.aguardando ? chip('Comprovantes em conferência', 'a') : chip('Acesso fechado', 'c')) + '</div>' +
+    '<p class="suave">' + esc(x.projeto) + ' · Recuperação com as gravações, os materiais e a prova de recuperação da turma.' + (per.fim ? ' Período da recuperação: até <b>' + dataBR(per.fim) + '</b>.' : per.dias ? ' Período da recuperação: ' + per.dias + ' dias a partir da liberação.' : '') + '</p></div>' +
+    (lib ? '<div id="recProvas"></div><div id="recRun"></div><div id="acvCont"><p class="vazio">Carregando o acervo…</p></div>' :
+      '<div class="card"><h3 class="ch3">' + ic('cartao') + 'Como liberar o acesso por 1 mês (' + reaisAcv(+x.valor_professor + +x.valor_map) + ')</h3>' +
+      (x.ultima && x.ultima.situacao === 'recusado' ? '<p class="destaque">Seu último envio não foi aceito' + (x.ultima.obs ? ': ' + esc(x.ultima.obs) : '') + '. Envie de novo.</p>' : '') +
+      '<ol class="passos"><li><b>Pague a parte do professor (' + reaisAcv(x.valor_professor) + ').</b> O valor vai direto para o professor.<br><a class="bt bt-s" href="' + esc(x.link_professor) + '" target="_blank" rel="noopener">Pagar o professor ↗</a></li>' +
+      '<li><b>Pague a parte do MAP (' + reaisAcv(x.valor_map) + ').</b> Pelo trabalho da equipe de suporte, que acompanha a sua recuperação.<br><a class="bt bt-s" href="' + esc(x.link_map) + '" target="_blank" rel="noopener">Pagar o MAP ↗</a></li>' +
+      '<li><b>Envie os dois comprovantes aqui.</b> Cole o link de cada comprovante (ou do print salvo no Google Drive).</li></ol>' +
+      '<p class="suave">A prova de recuperação já está incluída. Se você não passar, pode fazer uma 2ª tentativa' + (rm && rm.valor_segunda ? ' por ' + reaisAcv(rm.valor_segunda) : '') + '. A sua nota original da turma continua no seu histórico.</p>' +
+      (x.aguardando ? '<p class="suave">Você já enviou os comprovantes. A equipe confere e libera o acesso.</p>' :
+        '<div class="form"><div class="l2"><label for="acvCp">Link do comprovante do professor</label><input id="acvCp" placeholder="https://"></div><div class="l2"><label for="acvCm">Link do comprovante do MAP</label><input id="acvCm" placeholder="https://"></div><div class="l3"><label for="acvOb">Observação (opcional)</label><input id="acvOb"></div></div><p style="margin-top:12px"><button class="bt" id="bAcv" onclick="acvEnviar()">Enviar comprovantes</button></p><div id="msgAcv" class="msg"></div>') + '</div>');
+  if (lib) { recProvasAluno(); acvMostrar(x.turma_id); }
+};
+acvEnviar = async function () {
+  const cp = $('acvCp').value.trim(), cm = $('acvCm').value.trim();
+  if (!cp || !cm) return msg('msgAcv', 'Cole os dois comprovantes: o do professor e o do MAP.', 'erro');
+  if (!urlOk(cp) || !urlOk(cm)) return msg('msgAcv', 'Os links precisam começar com https://', 'erro');
+  $('bAcv').disabled = true;
+  const { error } = await sb.schema('educa').from('acervo_assinaturas').insert({ turma_id: ACV.tid, comprovante_professor: cp, comprovante_map: cm, observacao: $('acvOb').value.trim() || null });
+  $('bAcv').disabled = false;
+  if (error) return msg('msgAcv', 'Não foi possível enviar: ' + error.message, 'erro');
+  telaAluno('acervo');
+};
+function recProvasAluno() {
+  const r = REC.minha, el = $('recProvas'); if (!el) return;
+  if (!r || !r.ok) { el.innerHTML = ''; return; }
+  const sitT = t => t.situacao === 'em_andamento' ? chip('Em andamento', 'a') : t.situacao === 'enviada' ? chip('Enviada · em conferência pela equipe', 'a')
+    : t.resultado === 'aprovado' ? chip('Aprovado(a) · nota ' + f1(t.nota), 'v') : chip('Não aprovado(a) · nota ' + f1(t.nota), 'c');
+  const linha = p => {
+    const t1 = p.tentativas.find(t => t.n === 1), t2 = p.tentativas.find(t => t.n === 2), seg = p.segunda;
+    let acao = '';
+    if (p.pode) acao = '<button class="bt bt-s" onclick="recFazer(\'' + p.avaliacao_id + '\')">' + ((p.pode === 1 && t1 || p.pode === 2 && t2) ? 'Continuar a prova' : p.pode === 2 ? 'Fazer a 2ª tentativa' : 'Fazer a prova de recuperação') + '</button>';
+    else if (t1 && t1.resultado === 'nao_aprovado' && !t2) {
+      if (seg && seg.situacao === 'informado') acao = chip('Comprovante da 2ª tentativa em conferência', 'a');
+      else acao = '<div class="form" style="margin-top:8px;width:100%"><p class="suave" style="margin:0 0 6px">2ª tentativa: ' + reaisAcv(r.valor_segunda) + ', pagos ao MAP' + (seg && seg.situacao === 'recusado' ? '. Seu último comprovante não foi aceito' + (seg.obs ? ': ' + esc(seg.obs) : '') : '') + '.</p>' +
+        (r.link_segunda ? '<a class="bt bt-s" href="' + esc(r.link_segunda) + '" target="_blank" rel="noopener">Pagar a 2ª tentativa ↗</a> ' : '') +
+        '<div class="l3"><label for="recSeg-' + p.avaliacao_id + '">Link do comprovante</label><input id="recSeg-' + p.avaliacao_id + '" placeholder="https://"></div><p style="margin-top:8px"><button class="bt bt-s" onclick="recSegunda(\'' + p.avaliacao_id + '\',this)">Enviar comprovante</button></p></div>';
+    }
+    return '<div class="agl" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>' + esc(p.titulo) + '</b><small>Nota original na turma: ' + f1(p.nota_original) + (p.nota_max ? ' / ' + f1(p.nota_max) : '') + '</small>' +
+      (p.tentativas.length ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">' + p.tentativas.map(t => '<span class="suave" style="font-size:12px">' + t.n + 'ª tentativa:</span> ' + sitT(t) + (t.obs && t.situacao === 'conferida' ? ' <span class="suave" style="font-size:12px">' + esc(t.obs) + '</span>' : '')).join(' ') + '</div>' : '') + '</div>' + acao + '</div>';
+  };
+  el.innerHTML = '<div class="card">' + cab('check', 'Prova de recuperação') +
+    '<p class="suave">Quando se sentir preparado(a), faça a prova de recuperação. O sistema corrige pelo gabarito do professor e a equipe de recuperação confere. Aprovado(a), a equipe valida o seu certificado.</p>' +
+    (r.certificado ? '<p class="destaque">' + ic('capelo') + ' Seu certificado desta turma já foi emitido (código ' + esc(r.certificado.codigo) + '). Veja em Histórico.</p>' : '') +
+    (r.provas.length ? r.provas.map(linha).join('') : vazioP('Esta turma não tem provas para a recuperação.')) + '<div id="msgRec" class="msg"></div></div>';
+}
+async function recFazer(avId) {
+  const { data, error } = await sb.schema('educa').rpc('rec_iniciar', { p_avaliacao: avId });
+  if (error) return msg('msgRec', error.message.length < 200 ? error.message : 'Não foi possível abrir a prova agora.', 'erro');
+  REC.run = data; const resp = data.respostas || {};
+  $('recRun').innerHTML = '<div class="card run"><div class="cab"><h3>' + ic('check') + esc(data.titulo) + ' · ' + data.tentativa + 'ª tentativa da recuperação</h3><button class="bt bt-s bt-c" onclick="$(\'recRun\').innerHTML=\'\'">Fechar</button></div>' +
+    (data.instrucoes ? '<p class="destaque" style="white-space:pre-line">' + esc(data.instrucoes) + '</p>' : '') +
+    (data.questoes || []).map((q, i) => '<div class="qst"><b>' + (i + 1) + '. ' + esc(q.enunciado) + ' <small class="suave">(' + f1(q.valor || 1) + ' pt)</small></b>' +
+      (q.tipo === 'aberta' ? '<textarea id="rr-' + q.id + '" rows="3" aria-label="Resposta da questão ' + (i + 1) + '">' + esc(resp[q.id] || '') + '</textarea>'
+        : (q.alternativas || []).map((t, j) => '<label class="alt ' + (String(resp[q.id]) === String(j) ? 'on' : '') + '"><input type="radio" name="rr-' + q.id + '" value="' + j + '" ' + (String(resp[q.id]) === String(j) ? 'checked' : '') + ' onchange="this.closest(\'.qst\').querySelectorAll(\'.alt\').forEach(x=>x.classList.remove(\'on\'));this.parentNode.classList.add(\'on\')"><i>' + LETRAS[j] + '</i>' + esc(t) + '</label>').join('')) + '</div>').join('') +
+    '<p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="bt" onclick="recSalvar(true,this)">Enviar respostas</button><button class="bt bt-c" onclick="recSalvar(false,this)">Salvar e continuar depois</button></p><div id="msgRun" class="msg"></div></div>';
+  $('recRun').scrollIntoView({ behavior: 'smooth' });
+}
+async function recSalvar(enviar, b) {
+  const d = REC.run, resp = {}; let falta = 0;
+  (d.questoes || []).forEach(q => { if (q.tipo === 'aberta') { const v = $('rr-' + q.id).value.trim(); if (v) resp[q.id] = v; else falta++; } else { const m = document.querySelector('input[name="rr-' + q.id + '"]:checked'); if (m) resp[q.id] = +m.value; else falta++; } });
+  if (enviar && !confirm((falta ? 'Faltam ' + falta + ' questão(ões) sem resposta. ' : '') + 'Depois de enviar, as respostas não mudam mais. Enviar agora?')) return;
+  b.disabled = true;
+  const { data, error } = await sb.schema('educa').rpc('rec_salvar', { p_id: d.id, p_respostas: resp, p_enviar: enviar });
+  b.disabled = false;
+  if (error) return msg('msgRun', error.message.length < 200 ? error.message : 'Não foi possível salvar agora.', 'erro');
+  if (!enviar) return msg('msgRun', 'Respostas salvas. Você pode continuar depois.', 'ok');
+  $('recRun').innerHTML = '<div class="card"><p class="destaque">' + ic('check') + ' Prova enviada. A equipe de recuperação confere a correção e você vê o resultado aqui.</p></div>';
+  const { data: rm } = await sb.schema('educa').rpc('rec_minha', { p_turma: ACV.tid }); REC.minha = rm; recProvasAluno();
+}
+async function recSegunda(avId, b) {
+  const v = $('recSeg-' + avId).value.trim();
+  if (!urlOk(v)) return msg('msgRec', 'Cole o link do comprovante, começando com https://', 'erro');
+  b.disabled = true;
+  const { error } = await sb.schema('educa').rpc('rec_segunda_informar', { p_avaliacao: avId, p_comprovante: v });
+  b.disabled = false;
+  if (error) return msg('msgRec', error.message.length < 200 ? error.message : 'Não foi possível enviar agora.', 'erro');
+  const { data: rm } = await sb.schema('educa').rpc('rec_minha', { p_turma: ACV.tid }); REC.minha = rm; recProvasAluno();
+}
+
+/* ===== Gestão › Acervo pago: valores novos (R$ 8 + R$ 7) e 2ª tentativa ===== */
+const ACV_S2 = [['ativo', 'Acervo aberto para quem foi aluno desta turma', 'check', { txt: 'Acervo (recuperação) aberto para quem foi aluno desta turma' }, false, 'w'], ['professor_de_acordo', 'O professor concordou', 'check', { txt: 'O professor concordou com o acervo e com o valor' }, false, 'w'],
+  ['valor_professor', 'Valor para o professor (R$ por mês)', 'number', { min: 0 }, true], ['valor_map', 'Parte do MAP – trabalho da equipe de suporte (R$ por mês)', 'number', { min: 0 }, true],
+  ['link_professor', 'Link de pagamento do professor (assinatura mensal)', 'url', { ph: 'https://' }, false, 'w'], ['link_map', 'Link de pagamento do MAP', 'url', { ph: 'https://' }, false, 'w'],
+  ['valor_segunda', '2ª tentativa da prova (R$, só para o MAP)', 'number', { min: 0 }, true], ['link_segunda', 'Link de pagamento da 2ª tentativa (MAP)', 'url', { ph: 'https://' }, false],
+  ['duracao_dias', 'Duração da recuperação (dias)', 'number', { min: 7, ph: 'Em branco: igual à duração da turma' }, false],
+  ['abre_gravacoes', 'Gravações', 'check', { txt: 'Abrir as gravações das aulas' }], ['abre_materiais', 'Materiais', 'check', { txt: 'Abrir os materiais e apostilas' }], ['abre_atividades', 'Atividades', 'check', { txt: 'Abrir atividades e avaliações (só para rever)' }],
+  ['observacao', 'Combinado com o professor (anotação interna)', 'textarea', { max: 500 }, false, 'w']];
+acvConfig = async function (tid) {
+  if (!ACV.cfg.length) { const { data } = await sb.schema('educa').from('acervo_turma').select('*'); ACV.cfg = data || []; }
+  const t = EQ.turmas.find(x => x.id === tid), c = ACV.cfg.find(x => x.turma_id === tid);
+  const ult = ACV.cfg.filter(x => x.link_map).sort((a, b) => String(b.atualizado_em).localeCompare(String(a.atualizado_em)))[0];
+  ACV.tid = tid;
+  const o = c || { ativo: false, professor_de_acordo: false, valor_professor: 8, valor_map: 7, valor_segunda: 10, link_map: ult ? ult.link_map : '', link_segunda: ult ? ult.link_segunda || '' : '', abre_gravacoes: true, abre_materiais: true, abre_atividades: true };
+  aeiModal('Acervo da turma (recuperação) – ' + esc(t ? t.nome : ''), '<p class="suave" style="margin-bottom:10px">Converse com o professor antes de abrir. O professor cria no aplicativo dele uma <b>assinatura mensal</b> com a parte dele e passa o link. A parte do MAP paga o trabalho da equipe de suporte da recuperação. A prova de recuperação está incluída; a 2ª tentativa é paga só ao MAP.</p>' + ltCampos('acv', ACV_S2, o) + '<p class="destaque" id="acvTot" style="margin-top:10px"></p>', 'acvSalvar()');
+  const tot = () => { $('acvTot').textContent = 'Total para o aluno: ' + reaisAcv((+$('acv_valor_professor').value || 0) + (+$('acv_valor_map').value || 0)) + ' por mês.'; };
+  ['acv_valor_professor', 'acv_valor_map'].forEach(k => $(k).addEventListener('input', tot)); tot();
+};
+acvSalvar = async function () {
+  const b = $('bAei'); b.disabled = true;
+  try {
+    const o = await ltLer('acv', ACV_S2);
+    if (o.ativo && (!o.link_professor || !o.link_map)) throw 'Para abrir o acervo, cole os dois links: o do professor e o do MAP.';
+    if (o.ativo && !o.professor_de_acordo) throw 'Marque que o professor concordou antes de abrir o acervo.';
+    if (o.duracao_dias === '' || o.duracao_dias === 0) o.duracao_dias = null;
+    if (o.link_segunda === '') o.link_segunda = null;
+    o.turma_id = ACV.tid;
+    const { error } = await sb.schema('educa').from('acervo_turma').upsert(o, { onConflict: 'turma_id' });
+    if (error) throw /policy|permission/i.test(error.message) ? 'Só a Gestão Geral, o Conselho e a coordenação do projeto podem configurar o acervo.' : (error.message.length < 200 ? error.message : 'Não foi possível salvar agora.');
+    aeiFechar(); telaGestao('acervo');
+  } catch (e) { msg('msgAei', typeof e === 'string' ? e : 'Não foi possível salvar agora.', 'erro'); }
+  b.disabled = false;
+};
+const _gsAcervoRec = gsAcervo;
+gsAcervo = async function () {
+  await _gsAcervoRec.apply(this, arguments);
+  const c = $('corpo'); if (!c) return;
+  c.innerHTML = c.innerHTML.replace('Como funciona: a coordenação combina com o professor e abre o acervo da turma. Quem foi aluno da turma paga <b>dois links</b>: a parte do professor vai direto para ele e a doação vai direto para o MAP. Ninguém repassa dinheiro. Depois de conferir os dois comprovantes, toque em <b>Liberar 1 mês</b>.',
+    'Como funciona: o acervo é a <b>recuperação</b> da turma. A coordenação combina com o professor e abre o acervo. Quem foi aluno da turma paga <b>dois links</b>: a parte do professor vai direto para ele e a parte do MAP paga o trabalho da equipe de suporte. Ninguém repassa dinheiro. Depois de conferir os dois comprovantes, toque em <b>Liberar 1 mês</b>. As provas de recuperação, a 2ª tentativa e os certificados ficam em <b>Gestão › Recuperação</b>.')
+    .split('Comprovante da doação').join('Comprovante do MAP').split('Sem comprovante da doação').join('Sem comprovante do MAP');
+};
+
+/* ===== Gestão › Recuperação (equipe de recuperação) ===== */
+async function gsRecuperacao() {
+  const e = sb.schema('educa');
+  const [{ data: d, error }, { data: ass }] = await Promise.all([e.rpc('rec_painel'), e.from('acervo_assinaturas').select('*').eq('situacao', 'informado').order('criado_em')]);
+  if (error) { $('corpo').innerHTML = '<div class="card">' + vazioP('Não foi possível carregar a recuperação agora.') + '</div>'; return; }
+  REC.d = d; const pode = !!d.pode;
+  const pids = Array.from(new Set((ass || []).map(a => a.pessoa_id)));
+  const { data: ps } = pids.length ? await sb.schema('nucleo').from('pessoas').select('id, nome, nome_social, codigo_map').in('id', pids) : { data: [] };
+  const nomeP = id => { const p = (ps || []).find(x => x.id === id); return p ? (p.nome_social || p.nome) : 'Aluno(a)'; };
+  const nomeT = id => { const t = EQ.turmas.find(x => x.id === id); return t ? t.nome : 'Turma'; };
+  const conferir = d.provas.filter(p => p.situacao === 'enviada'), seg = d.segundas.filter(g => g.situacao === 'informado');
+  const semCert = d.alunos.filter(a => a.aprovado && !a.certificado);
+  $('corpo').innerHTML = '<div class="pvtopo">' + stat('pessoas', d.alunos.length, 'Alunos em recuperação', 'l') + stat('relogio', (ass || []).length, 'Mensalidades para conferir', 'a') + stat('check', conferir.length, 'Provas para conferir', 'a') + stat('cartao', seg.length, '2ª tentativa para conferir', 'a') + stat('capelo', semCert.length, 'Aprovados sem certificado', 'v') + '</div>' +
+    (pode || !d.alunos.length ? '' : '<div class="card"><p class="suave">Você pode acompanhar a recuperação. Conferir e liberar é com a equipe de recuperação e a coordenação.</p></div>') +
+    '<div class="card">' + cab('relogio', 'Mensalidades do acervo para conferir (' + (ass || []).length + ')') + ((ass || []).length ? ass.map(a => '<div class="turma"><div class="n"><b>' + esc(nomeP(a.pessoa_id)) + '</b><p class="suave">' + esc(nomeT(a.turma_id)) + ' · enviado em ' + esc(dataBR(a.criado_em)) + (a.observacao ? ' · ' + esc(a.observacao) : '') + '</p></div>' +
+      (a.comprovante_professor ? '<a class="bt bt-s bt-c" href="' + esc(a.comprovante_professor) + '" target="_blank" rel="noopener">Comprovante do professor</a>' : '') +
+      (a.comprovante_map ? '<a class="bt bt-s bt-c" href="' + esc(a.comprovante_map) + '" target="_blank" rel="noopener">Comprovante do MAP</a>' : '') +
+      (pode ? '<button class="bt bt-s" onclick="recAss(\'' + a.id + '\',\'liberado\')">Liberar 1 mês</button><button class="bt bt-s bt-c" onclick="recAss(\'' + a.id + '\',\'recusado\')">Recusar</button>' : '') + '</div>').join('') : vazioP('Nenhuma mensalidade aguardando.')) + '</div>' +
+    '<div class="card">' + cab('check', 'Provas de recuperação para conferir (' + conferir.length + ')') + '<p class="suave">O sistema já corrigiu pelo gabarito do professor. Confira, ajuste a nota se for preciso e marque o resultado.</p>' +
+      (conferir.length ? conferir.map(p => '<div class="turma"><div class="n"><b>' + esc(p.pessoa) + '</b> <span class="suave">' + esc(p.matricula || '') + '</span><p class="suave">' + esc(p.turma) + ' · ' + esc(p.avaliacao) + ' · ' + p.tentativa + 'ª tentativa · enviada em ' + recDia(p.enviada_em) + ' · nota automática ' + f1(p.nota_auto) + (p.nota_max ? ' / ' + f1(p.nota_max) : '') + '</p></div>' +
+        '<button class="bt bt-s" onclick="recConferir(\'' + p.id + '\')">' + (pode ? 'Conferir' : 'Ver') + '</button></div>').join('') : vazioP('Nenhuma prova aguardando conferência.')) + '</div>' +
+    '<div class="card">' + cab('cartao', '2ª tentativa: pagamentos para conferir (' + seg.length + ')') + (seg.length ? seg.map(g => '<div class="turma"><div class="n"><b>' + esc(g.pessoa) + '</b><p class="suave">' + esc(g.turma) + ' · ' + esc(g.avaliacao) + ' · enviado em ' + recDia(g.em) + '</p></div>' +
+      '<a class="bt bt-s bt-c" href="' + esc(g.comprovante) + '" target="_blank" rel="noopener">Ver comprovante</a>' +
+      (pode ? '<button class="bt bt-s" onclick="recSeg(\'' + g.id + '\',true)">Liberar 2ª tentativa</button><button class="bt bt-s bt-c" onclick="recSeg(\'' + g.id + '\',false)">Recusar</button>' : '') + '</div>').join('') : vazioP('Nenhum pagamento aguardando.')) + '</div>' +
+    '<div class="card">' + cab('pessoas', 'Alunos em recuperação (' + d.alunos.length + ')') + (d.alunos.length ? '<div class="rola"><table class="tb"><thead><tr><th>Aluno</th><th>Turma</th><th>Período até</th><th>Acesso até</th><th>Resultado</th><th>Certificado</th></tr></thead><tbody>' +
+      d.alunos.map(a => '<tr><td><b>' + esc(a.pessoa) + '</b><br><span class="suave">' + esc(a.matricula || '') + '</span></td><td>' + esc(a.turma) + '</td><td>' + recDia(a.periodo && a.periodo.fim) + '</td><td>' + recDia(a.liberado_ate) + '</td><td>' + (a.aprovado ? chip('Aprovado(a)', 'v') : chip('Em recuperação', 'a')) + '</td><td>' +
+        (a.certificado ? chip(esc(a.certificado), 'l') : a.aprovado && pode ? '<button class="bt bt-s" onclick="recCert(\'' + a.turma_id + '\',\'' + a.pessoa_id + '\')">Validar certificado</button>' : '—') + '</td></tr>').join('') + '</tbody></table></div>' : vazioP('Ninguém em recuperação no momento.')) + '</div>' +
+    (d.provas.some(p => p.situacao === 'conferida') ? '<div class="card"><details><summary><b>Provas já conferidas (' + d.provas.filter(p => p.situacao === 'conferida').length + ')</b></summary>' + d.provas.filter(p => p.situacao === 'conferida').map(p => '<div class="turma"><div class="n"><b>' + esc(p.pessoa) + '</b><p class="suave">' + esc(p.turma) + ' · ' + esc(p.avaliacao) + ' · ' + p.tentativa + 'ª tentativa · nota ' + f1(p.nota) + (p.obs ? ' · ' + esc(p.obs) : '') + '</p></div>' + (p.resultado === 'aprovado' ? chip('Aprovado(a)', 'v') : chip('Não aprovado(a)', 'c')) + '<button class="bt bt-s bt-c" onclick="recConferir(\'' + p.id + '\')">Ver</button></div>').join('') + '</details></div>' : '');
+}
+async function recAss(id, sit) {
+  let obs = null;
+  if (sit === 'recusado') { obs = prompt('Motivo (o aluno vai ver):', 'Comprovante não confere.'); if (obs === null) return; }
+  const o = { situacao: sit }; if (obs) o.observacao = obs;
+  const { error } = await sb.schema('educa').from('acervo_assinaturas').update(o).eq('id', id);
+  if (error) return alert('Não foi possível: ' + error.message);
+  telaGestao('recuperacao');
+}
+async function recConferir(id) {
+  const { data: p, error } = await sb.schema('educa').rpc('rec_prova_ver', { p_id: id });
+  if (error) return alert(error.message);
+  REC.prova = p; const g = p.gabarito || {}, r = p.respostas || {}, pode = REC.d && REC.d.pode && p.resultado == null;
+  const corpo = (p.questoes || []).map((q, i) => {
+    if (q.tipo === 'aberta') return '<div class="qst"><b>' + (i + 1) + '. ' + esc(q.enunciado) + ' <small class="suave">(' + f1(q.valor || 1) + ' pt · questão aberta)</small></b><p style="white-space:pre-line">' + esc(r[q.id] || '— sem resposta —') + '</p></div>';
+    const ok = r[q.id] != null && String(r[q.id]) === String(g[q.id]);
+    return '<div class="qst"><b>' + (i + 1) + '. ' + esc(q.enunciado) + ' <small class="suave">(' + f1(q.valor || 1) + ' pt)</small></b> ' + (r[q.id] == null ? chip('Sem resposta', 'c') : ok ? chip('Certa', 'v') : chip('Errada', 'c')) +
+      (q.alternativas || []).map((t, j) => '<div class="alt ' + (String(r[q.id]) === String(j) ? 'on' : '') + '"><i>' + LETRAS[j] + '</i>' + esc(t) + (String(g[q.id]) === String(j) ? ' <b class="suave">(gabarito)</b>' : '') + '</div>').join('') + '</div>';
+  }).join('');
+  aeiModal('Prova de recuperação – ' + esc(p.titulo), corpo +
+    '<div class="form" style="margin-top:12px"><div class="l1"><label for="recNota">Nota' + (p.nota_max ? ' (de ' + f1(p.nota_max) + ')' : '') + '</label><input id="recNota" type="number" step="0.1" min="0" value="' + (p.nota != null ? p.nota : p.nota_auto != null ? p.nota_auto : '') + '"' + (pode ? '' : ' disabled') + '></div>' +
+    '<div class="l1"><label for="recRes">Resultado</label><select id="recRes"' + (pode ? '' : ' disabled') + '><option value="">Escolha</option><option value="aprovado"' + (p.resultado === 'aprovado' ? ' selected' : '') + '>Aprovado(a)</option><option value="nao_aprovado"' + (p.resultado === 'nao_aprovado' ? ' selected' : '') + '>Não aprovado(a)</option></select></div>' +
+    '<div class="l3"><label for="recObs">Observação para o aluno</label><input id="recObs" value="' + esc(p.obs || '') + '"' + (pode ? '' : ' disabled') + '></div></div>' +
+    '<p class="suave">Nota automática pelo gabarito: ' + f1(p.nota_auto) + '. Não aprovado(a) pode pedir a 2ª tentativa, paga ao MAP.</p>', pode ? 'recConferirSalvar()' : 'aeiFechar()');
+  if (!pode && $('bAei')) $('bAei').textContent = 'Fechar';
+}
+async function recConferirSalvar() {
+  const b = $('bAei'); b.disabled = true;
+  const { error } = await sb.schema('educa').rpc('rec_conferir', { p_id: REC.prova.id, p_nota: $('recNota').value === '' ? null : +$('recNota').value, p_resultado: $('recRes').value, p_obs: $('recObs').value });
+  b.disabled = false;
+  if (error) return msg('msgAei', error.message.length < 200 ? error.message : 'Não foi possível salvar agora.', 'erro');
+  aeiFechar(); telaGestao('recuperacao');
+}
+async function recSeg(id, ok) {
+  let obs = null;
+  if (!ok) { obs = prompt('Motivo (o aluno vai ver):', 'Comprovante não confere.'); if (obs === null) return; }
+  const { error } = await sb.schema('educa').rpc('rec_segunda_decidir', { p_id: id, p_liberar: ok, p_obs: obs });
+  if (error) return alert(error.message);
+  telaGestao('recuperacao');
+}
+async function recCert(tid, pid) {
+  const h = prompt('Carga horária do certificado (em horas):', '');
+  if (h === null) return;
+  if (!(+h > 0)) return alert('Informe a carga horária em horas.');
+  const { data, error } = await sb.schema('educa').rpc('rec_certificar', { p_turma: tid, p_pessoa: pid, p_carga: Math.round(+h) });
+  if (error) return alert(error.message);
+  alert('Certificado validado. Código: ' + data + '. O aluno vê em Histórico.');
+  telaGestao('recuperacao');
+}
+const _telaGestaoRec = telaGestao;
+telaGestao = async function (aba) {
+  if (aba !== 'recuperacao' || !eGestao()) return _telaGestaoRec.apply(this, arguments);
+  const nm = ABAS_GESTAO.find(a => a[0] === aba);
+  $('tela').innerHTML = banner(nm[1], trilha('Gestão Geral', nm[2]), SUB_GESTAO[aba], relogioHoje()) + abas('gestao', ABAS_GESTAO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
+  await carregarGestao();
+  await gsRecuperacao();
+  try { if (typeof onlAtualizar === 'function') onlAtualizar(); } catch (e) {}
+};
+
+/* ---------- Turma gravada (26/12/2026) ----------
+   Em qualquer turma do Educa, o professor pode criar a versão gravada: grava os módulos uma vez, sem alunos, com as atividades.
+   A turma gravada fica inativa até a curadoria aprovar. Padrão: R$ 25 por mês = R$ 15 professor + R$ 10 MAP pelo trabalho da equipe.
+   O professor faz um plantão semanal na Comunidade para responder as dúvidas. */
+ABAS_TURMA.push(['gravada', 'video', 'Turma gravada']);
+ABAS_GESTAO.push(['gravadas', 'video', 'Turmas gravadas']);
+SUBMENU.gestao.push(['gestao-gravadas', 'video', 'Turmas gravadas']);
+SUB_GESTAO.gravadas = 'Curadoria das turmas gravadas pelos professores, valores e pagamentos da parte do MAP.';
+const GRV = { info: null, lista: [] };
+const GRV_SIT = { em_preparo: ['Em preparo', 'c'], em_curadoria: ['Em curadoria', 'a'], aprovada: ['Aprovada', 'v'], devolvida: ['Devolvida para ajustes', 'c'] };
+const grvChip = s => chip((GRV_SIT[s] || [s])[0], (GRV_SIT[s] || [])[1] || 'c');
+const GRV_REQ = '<ul class="chk"><li>Vídeo em boa qualidade, sem interrupções, sem alunos aparecendo e sem conversas com alunos.</li><li>O mesmo formato das suas aulas ao vivo, módulo por módulo.</li><li>Cada módulo com o material e as atividades; as provas com o gabarito, para a correção automática.</li><li>Um dia por semana de plantão na Comunidade da turma, para responder as dúvidas.</li><li>O material passa pela curadoria do MAP antes de abrir a primeira turma.</li></ul>';
+
+/* ===== Professor: aba "Turma gravada" no Painel da turma ===== */
+async function tpGravada() {
+  const c = $('corpo'); if (!c) return;
+  c.innerHTML = '<p class="vazio">Carregando…</p>';
+  const { data: g, error } = await sb.schema('educa').rpc('gravada_info', { p_turma: PROF.turma });
+  if (error) { c.innerHTML = '<div class="card">' + vazioP('Não foi possível carregar agora.') + '</div>'; return; }
+  GRV.info = g;
+  if (g.gravada) {
+    const pode = ['em_preparo', 'devolvida'].indexOf(g.situacao) >= 0;
+    c.innerHTML = '<div class="pvtopo">' + stat('video', g.com_video + ' de ' + g.modulos, 'Módulos com vídeo', 'l') + stat('doc', g.atividades, 'Atividades', 'l') + stat('check', g.avaliacoes, 'Avaliações', 'l') + '</div>' +
+      '<div class="card"><div class="cab"><h3>' + ic('video') + 'Turma gravada' + (g.origem ? ' de ' + esc(g.origem) : '') + '</h3>' + grvChip(g.situacao) + '</div>' +
+      (g.situacao === 'devolvida' && g.obs ? '<p class="destaque">Ajustes pedidos pela curadoria: ' + esc(g.obs) + '</p>' : '') +
+      (g.situacao === 'em_curadoria' ? '<p class="suave">O material está com a curadoria do MAP. Você recebe o retorno aqui.</p>' : '') +
+      (g.situacao === 'aprovada' ? '<p class="suave">Aprovada pela curadoria. A coordenação abre as inscrições quando houver turma.</p>' : '') +
+      '<p class="suave">Valor por aluno: ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' por mês (' + reaisAcv(g.valor_professor) + ' para você + ' + reaisAcv(g.valor_map) + ' para o MAP, pelo trabalho da equipe da turma gravada). A sua parte é cobrada pela forma de pagamento da turma, na aba Pagamentos.</p>' +
+      '<h3 class="ch3">' + ic('lista') + 'Como montar a turma gravada</h3><ol class="passos">' +
+      '<li><b>Módulos:</b> em <a href="#professor-t-aulas">Aulas e agenda</a>, cadastre cada módulo como uma aula, com o título do módulo, e cole o link do vídeo em <b>link da gravação</b>. A data pode ficar em branco.</li>' +
+      '<li><b>Materiais:</b> em <a href="#professor-t-conteudos">Conteúdos</a>, suba o material de cada módulo.</li>' +
+      '<li><b>Atividades e provas:</b> em <a href="#professor-t-atividades">Atividades</a> e <a href="#professor-t-avaliacoes">Avaliações</a>, com o gabarito.</li>' +
+      '<li><b>Plantão:</b> informe abaixo o dia e o horário em que você responde as dúvidas na Comunidade.</li>' +
+      '<li><b>Envie para a curadoria.</b></li></ol>' + GRV_REQ +
+      '<div class="form"><div class="l3"><label for="grvPl">Plantão semanal na Comunidade</label><input id="grvPl" value="' + esc(g.plantao || '') + '" placeholder="Ex.: quarta-feira, das 19h às 20h"' + (pode ? '' : ' disabled') + '></div></div>' +
+      (pode ? '<p style="margin-top:12px"><button class="bt" id="bGrv" onclick="grvEnviar()">Enviar para a curadoria</button></p>' : '') + '<div id="msgGrv" class="msg"></div></div>';
+    return;
+  }
+  if (g.versao) {
+    c.innerHTML = '<div class="card"><div class="cab"><h3>' + ic('video') + 'Versão gravada desta turma</h3>' + grvChip(g.versao.situacao) + '</div><p class="suave">' + esc(g.versao.nome) + '</p>' +
+      '<p style="margin-top:10px"><button class="bt" onclick="grvAbrir(\'' + g.versao.turma_id + '\')">Abrir a turma gravada</button></p></div>';
+    return;
+  }
+  c.innerHTML = '<div class="card">' + cab('video', 'Turma gravada: grave uma vez e ganhe em várias turmas') +
+    '<p>Com a versão gravada, você grava os módulos desta turma uma única vez, sem alunos, e o MAP abre turmas gravadas para quem não pode nos dias das aulas ao vivo. A cada turma, você continua recebendo. É opcional: se não quiser, nada muda.</p>' +
+    '<p class="suave">Valor padrão por aluno: R$ 25,00 por mês (R$ 15,00 para você + R$ 10,00 para o MAP, pelo trabalho da equipe). Feita principalmente para os módulos Iniciante e o seguinte; os demais, combine com a coordenação.</p>' + GRV_REQ +
+    '<div class="form"><div class="l3"><label for="grvPl">Plantão semanal na Comunidade (você pode informar depois)</label><input id="grvPl" placeholder="Ex.: quarta-feira, das 19h às 20h"></div></div>' +
+    '<p style="margin-top:12px"><button class="bt" id="bGrv" onclick="grvCriar()">Criar a versão gravada desta turma</button></p><div id="msgGrv" class="msg"></div></div>';
+}
+async function grvCriar() {
+  if (!confirm('Criar a versão gravada desta turma? Ela fica inativa até a curadoria aprovar.')) return;
+  $('bGrv').disabled = true;
+  const { data, error } = await sb.schema('educa').rpc('gravada_criar', { p_origem: PROF.turma, p_plantao: $('grvPl').value.trim() || null });
+  if (error) { $('bGrv').disabled = false; return msg('msgGrv', error.message.length < 200 ? error.message : 'Não foi possível criar agora.', 'erro'); }
+  msg('msgGrv', 'Turma gravada criada. Abrindo…', 'ok');
+  setTimeout(() => { try { sessionStorage.setItem('grvAbrir', data); } catch (e) {} location.reload(); }, 900);
+}
+function grvAbrir(id) {
+  if (PROF.turmas && PROF.turmas.find(t => t.id === id)) { PROF.turma = id; return telaProfessor('t-gravada'); }
+  try { sessionStorage.setItem('grvAbrir', id); } catch (e) {}
+  location.reload();
+}
+async function grvEnviar() {
+  if (!confirm('Enviar a turma gravada para a curadoria do MAP?')) return;
+  $('bGrv').disabled = true;
+  const { error } = await sb.schema('educa').rpc('gravada_enviar', { p_turma: PROF.turma, p_plantao: $('grvPl').value.trim() || null });
+  $('bGrv').disabled = false;
+  if (error) return msg('msgGrv', error.message.length < 200 ? error.message : 'Não foi possível enviar agora.', 'erro');
+  tpGravada();
+}
+const _telaProfessorGrv = telaProfessor;
+telaProfessor = async function (aba) {
+  let ab = null; try { ab = sessionStorage.getItem('grvAbrir'); if (ab) sessionStorage.removeItem('grvAbrir'); } catch (e) {}
+  if (ab) { PROF.turmas = null; PROF.turma = ab; aba = 't-gravada'; }
+  const r = await _telaProfessorGrv.call(this, aba);
+  if (aba === 't-gravada' && $('corpo')) await tpGravada();
+  return r;
+};
+
+/* ===== Gestão › Turmas gravadas ===== */
+async function gsGravadas() {
+  const { data, error } = await sb.schema('educa').rpc('gravada_lista');
+  if (error) { $('corpo').innerHTML = '<div class="card">' + vazioP('Não foi possível carregar agora.') + '</div>'; return; }
+  const L = GRV.lista = data || [];
+  const pend = L.reduce((s, g) => s + g.pagamentos.length, 0);
+  $('corpo').innerHTML = '<div class="pvtopo">' + stat('video', L.length, 'Turmas gravadas', 'l') + stat('relogio', L.filter(g => g.situacao === 'em_curadoria').length, 'Para a curadoria', 'a') + stat('check', L.filter(g => g.situacao === 'aprovada').length, 'Aprovadas', 'v') + stat('cartao', pend, 'Pagamentos do MAP para conferir', 'a') + '</div>' +
+    '<div class="card fl" style="gap:14px"><span style="flex:none;width:46px;height:46px;border-radius:14px;background:var(--lil2);display:grid;place-items:center;color:var(--vivo)">' + ic('video') + '</span><p class="suave" style="flex:1 1 360px">O professor cria a versão gravada na própria turma (Área do Professor › turma › Turma gravada), sobe os módulos e envia para a curadoria. Depois de aprovar, abra as inscrições em <b>Turmas › Editar turma</b>. Antes da aprovação, a turma gravada não abre. O aluno paga a parte do professor pela forma de pagamento da turma e a parte do MAP pelo link do MAP; os comprovantes do MAP são conferidos aqui.</p></div>' +
+    (L.length ? L.map(g => '<div class="card"><div class="cab"><h3>' + ic('video') + esc(g.turma) + '</h3>' + grvChip(g.situacao) + '</div>' +
+      '<p class="suave">' + esc(g.projeto) + (g.origem ? ' · versão gravada de ' + esc(g.origem) : '') + ' · Professor(a): ' + esc(g.professor || 'sem professor') + ' · Plantão: ' + esc(g.plantao || 'não informado') + '</p>' +
+      '<p class="suave">' + g.com_video + ' de ' + g.modulos + ' módulos com vídeo · ' + g.atividades + ' atividades · ' + g.avaliacoes + ' avaliações · ' + g.alunos + ' alunos · ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' por mês (' + reaisAcv(g.valor_professor) + ' professor + ' + reaisAcv(g.valor_map) + ' MAP)' + (g.link_map ? '' : ' · <b>sem link do MAP</b>') + (g.enviado_em ? ' · enviada em ' + esc(dataBR(g.enviado_em)) : '') + '</p>' +
+      (g.obs ? '<p class="destaque">Retorno da curadoria: ' + esc(g.obs) + '</p>' : '') +
+      (g.gestao ? '<p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + (g.situacao === 'em_curadoria' ? '<button class="bt bt-s" onclick="grvDecidir(\'' + g.turma_id + '\',true)">Aprovar</button><button class="bt bt-s bt-c" onclick="grvDecidir(\'' + g.turma_id + '\',false)">Devolver com ajustes</button>' : '') +
+        '<button class="bt bt-s bt-c" onclick="grvConfig(\'' + g.turma_id + '\')">Valores e link do MAP</button></p>' : '') +
+      (g.pagamentos.length ? '<h3 class="ch3">' + ic('cartao') + 'Pagamentos do MAP para conferir</h3>' + g.pagamentos.map(p => '<div class="turma"><div class="n"><b>' + esc(p.pessoa) + '</b><p class="suave">Mês ' + esc(dataBR(p.mes).slice(3)) + ' · enviado em ' + esc(dataBR(p.em)) + '</p></div><a class="bt bt-s bt-c" href="' + esc(p.comprovante) + '" target="_blank" rel="noopener">Ver comprovante</a><button class="bt bt-s" onclick="grvPag(\'' + p.id + '\',true)">Confirmar</button><button class="bt bt-s bt-c" onclick="grvPag(\'' + p.id + '\',false)">Recusar</button></div>').join('') : '') + '</div>').join('')
+      : '<div class="card">' + vazioBox('video', 'Nenhuma turma gravada ainda', 'Quando um professor criar a versão gravada de uma turma, ela aparece aqui para a curadoria.') + '</div>');
+}
+async function grvDecidir(tid, ok) {
+  let obs = null;
+  if (!ok) { obs = prompt('O que o professor precisa ajustar? (ele vê este texto)'); if (obs === null) return; }
+  else if (!confirm('Aprovar esta turma gravada? Depois, abra as inscrições em Turmas › Editar turma.')) return;
+  const { error } = await sb.schema('educa').rpc('gravada_decidir', { p_turma: tid, p_aprovar: ok, p_obs: obs });
+  if (error) return alert(error.message);
+  telaGestao('gravadas');
+}
+const GRV_S = [['valor_professor', 'Valor para o professor (R$ por mês)', 'number', { min: 0 }, true], ['valor_map', 'Parte do MAP – trabalho da equipe (R$ por mês)', 'number', { min: 0 }, true],
+  ['link_map', 'Link de pagamento do MAP', 'url', { ph: 'https://' }, false, 'w'], ['plantao', 'Plantão semanal do professor', 'text', { ph: 'Ex.: quarta-feira, das 19h às 20h' }, false, 'w']];
+function grvConfig(tid) {
+  const g = GRV.lista.find(x => x.turma_id === tid); GRV.tid = tid;
+  aeiModal('Turma gravada – ' + esc(g.turma), '<p class="suave" style="margin-bottom:10px">Valor padrão: R$ 15 para o professor e R$ 10 para o MAP por mês. A parte do professor é cobrada pela forma de pagamento da turma; a do MAP, por este link.</p>' + ltCampos('grv', GRV_S, g), 'grvConfigSalvar()');
+}
+async function grvConfigSalvar() {
+  const b = $('bAei'); b.disabled = true;
+  try {
+    const o = await ltLer('grv', GRV_S);
+    const { error } = await sb.schema('educa').rpc('gravada_config', { p_turma: GRV.tid, p_valor_professor: o.valor_professor, p_valor_map: o.valor_map, p_link_map: o.link_map || null, p_plantao: o.plantao || null });
+    if (error) throw error.message.length < 200 ? error.message : 'Não foi possível salvar agora.';
+    aeiFechar(); telaGestao('gravadas');
+  } catch (e) { msg('msgAei', typeof e === 'string' ? e : 'Não foi possível salvar agora.', 'erro'); }
+  b.disabled = false;
+}
+async function grvPag(id, ok) {
+  let obs = null;
+  if (!ok) { obs = prompt('Motivo (o aluno vai ver):', 'Comprovante não confere.'); if (obs === null) return; }
+  const { error } = await sb.schema('educa').rpc('gravada_pag_decidir', { p_id: id, p_ok: ok, p_obs: obs });
+  if (error) return alert(error.message);
+  telaGestao('gravadas');
+}
+
+/* ===== Aluno: parte do MAP da turma gravada, em Pagamentos ===== */
+const _telaAlunoGrv = telaAluno;
+telaAluno = async function (aba) {
+  const r = await _telaAlunoGrv.apply(this, arguments);
+  if (aba !== 'pagamentos' || !$('corpo')) return r;
+  try {
+    const { data: L } = await sb.schema('educa').rpc('gravada_minhas');
+    if (!L || !L.length || !$('corpo')) return r;
+    $('corpo').insertAdjacentHTML('afterbegin', L.map(g => '<div class="card"><div class="cab"><h3>' + ic('video') + 'Turma gravada: ' + esc(g.turma) + '</h3>' +
+      (g.mes ? (g.mes.situacao === 'confirmado' ? chip('Parte do MAP deste mês confirmada', 'v') : g.mes.situacao === 'informado' ? chip('Comprovante do MAP em conferência', 'a') : chip('Comprovante recusado', 'c')) : chip('Parte do MAP deste mês pendente', 'a')) + '</div>' +
+      '<p class="suave">Mensalidade: ' + reaisAcv(+g.valor_professor + +g.valor_map) + ' = ' + reaisAcv(g.valor_professor) + ' do professor (pela forma de pagamento da turma, abaixo) + ' + reaisAcv(g.valor_map) + ' do MAP, pelo trabalho da equipe da turma gravada.' + (g.plantao ? ' Plantão de dúvidas do professor na Comunidade: <b>' + esc(g.plantao) + '</b>.' : '') + '</p>' +
+      (g.mes && g.mes.situacao !== 'recusado' ? '' : (g.mes && g.mes.obs ? '<p class="destaque">Motivo: ' + esc(g.mes.obs) + '</p>' : '') + (g.link_map ? '<a class="bt bt-s" href="' + esc(g.link_map) + '" target="_blank" rel="noopener">Pagar a parte do MAP ↗</a>' : '') +
+        '<div class="form" style="margin-top:8px"><div class="l3"><label for="grvCp-' + g.turma_id + '">Link do comprovante do MAP</label><input id="grvCp-' + g.turma_id + '" placeholder="https://"></div></div><p style="margin-top:8px"><button class="bt bt-s" onclick="grvPagInformar(\'' + g.turma_id + '\',this)">Enviar comprovante</button></p><div id="msgGrvP-' + g.turma_id + '" class="msg"></div>') + '</div>').join(''));
+  } catch (e) {}
+  return r;
+};
+async function grvPagInformar(tid, b) {
+  const v = $('grvCp-' + tid).value.trim();
+  if (!urlOk(v)) return msg('msgGrvP-' + tid, 'Cole o link do comprovante, começando com https://', 'erro');
+  b.disabled = true;
+  const { error } = await sb.schema('educa').rpc('gravada_pag_informar', { p_turma: tid, p_comprovante: v });
+  b.disabled = false;
+  if (error) return msg('msgGrvP-' + tid, error.message.length < 200 ? error.message : 'Não foi possível enviar agora.', 'erro');
+  telaAluno('pagamentos');
+}
+
+/* Gestão: abas novas (Recuperação e Turmas gravadas) */
+const _telaGestaoGrv = telaGestao;
+telaGestao = async function (aba) {
+  if (aba !== 'gravadas' || !eGestao()) return _telaGestaoGrv.apply(this, arguments);
+  const nm = ABAS_GESTAO.find(a => a[0] === aba);
+  $('tela').innerHTML = banner(nm[1], trilha('Gestão Geral', nm[2]), SUB_GESTAO[aba], relogioHoje()) + abas('gestao', ABAS_GESTAO, aba) + '<div id="corpo" class="corpo"><p class="vazio">Carregando…</p></div>';
+  await carregarGestao();
+  await gsGravadas();
+  try { if (typeof onlAtualizar === 'function') onlAtualizar(); } catch (e) {}
+};
+
+</script>
 </body>
 </html>
